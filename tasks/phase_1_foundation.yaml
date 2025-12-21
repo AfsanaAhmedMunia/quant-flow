@@ -362,15 +362,18 @@ phase:
           tasks:
             - id: "P1.2.1a"
               title: "Create DataQualityChecker base class"
+              status: "COMPLETE"
+              started_date: "2025-12-21"
+              completed_date: "2025-12-21"
               description: |
                 Foundation for data quality monitoring.
 
                 **Acceptance Criteria:**
-                - [ ] File: src/data_quality/checker.py
-                - [ ] Class: DataQualityChecker
-                - [ ] Methods: check_completeness(), check_consistency(), calculate_score()
-                - [ ] Returns: DataQualityResult with score 0-1
-                - [ ] Type hints for all methods
+                - [x] File: src/data_quality/checker.py
+                - [x] Class: DataQualityChecker
+                - [x] Methods: check_completeness(), check_consistency(), calculate_score()
+                - [x] Returns: DataQualityResult with score 0-1
+                - [x] Type hints for all methods
 
               estimate_hours: 2
               labels: ["~type::feature", "~priority::high"]
