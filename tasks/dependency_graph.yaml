@@ -1,0 +1,412 @@
+# Task Dependency Graph
+# Defines critical paths and parallel execution opportunities
+
+metadata:
+  total_tasks: ~220
+  total_phases: 7  # Including Phase 0
+  critical_path_hours: ~280  # Serialized critical tasks only
+  total_hours: 585  # Including Phase 0
+
+# Critical Path Definition
+# These tasks MUST complete before dependent tasks can start
+# Serialized execution required
+
+critical_paths:
+  # Phase 0 → Phase 1 Blocker
+  - path_id: "CP-0-TO-1"
+    description: "Phase 0 setup must complete before Phase 1"
+    tasks:
+      - "P0.2.1"  # pyproject.toml
+      - "P0.2.4"  # pytest configuration
+      - "P0.3.1"  # AGENT.md
+    blocks_phase: "PHASE-1"
+    estimated_hours: 6
+
+  # Phase 1 Foundation Chain
+  - path_id: "CP-1-DATABASE"
+    description: "Database foundation for all future phases"
+    tasks:
+      - "P1.3.1a"  # Database connection class
+      - "P1.3.1b"  # Connection pooling
+      - "P1.3.2a"  # Base models (scrips, stock_data)
+      - "P1.3.2b"  # indicators table
+      - "P1.3.2c"  # stock_profiles table
+      - "P1.3.2d"  # signal_history table
+      - "P1.3.2e"  # market_regimes table
+      - "P1.3.2f"  # Create Alembic migrations
+      - "P1.3.3a"  # Apply migrations to dev DB
+    blocks_phase: "PHASE-2"
+    estimated_hours: 24
+
+  # Phase 1 Security Chain
+  - path_id: "CP-1-SECURITY"
+    description: "Security fixes before any API/CLI work"
+    tasks:
+      - "P1.1.1a"  # SQL injection fixes
+      - "P1.1.1b"  # Input validation
+      - "P1.1.2a"  # XSS prevention
+      - "P1.1.3a"  # Secrets management
+    blocks:
+      - "P1.4.1a"  # CLI commands use validated DB
+      - "P4.2.1a"  # API endpoints (Phase 4)
+    estimated_hours: 12
+
+  # Phase 2 Calculator Foundation Chain
+  - path_id: "CP-2-CALCULATORS"
+    description: "Core calculator classes for all indicators"
+    tasks:
+      - "P2.1.1a"  # Multi-timeframe base class
+      - "P2.1.1b"  # 5-day calculation
+      - "P2.1.1c"  # 20-day calculation
+      - "P2.1.1d"  # 50-day calculation
+      - "P2.1.1e"  # 200-day calculation
+      - "P2.1.1f"  # Alignment checker
+      - "P2.1.1g"  # Integration tests
+    blocks:
+      - "P2.2.1a"  # Indicator pipeline integration
+      - "P2.4.5a"  # Weekly timeframe (extends multi-timeframe)
+    estimated_hours: 16
+
+  # Phase 2 Trend Detection Chain
+  - path_id: "CP-2-TRENDS"
+    description: "Trend detection foundation"
+    tasks:
+      - "P2.1.2a"  # TrendDetector base class
+      - "P2.1.2b"  # RSI reversal detection
+      - "P2.1.2c"  # Bollinger Band squeeze
+      - "P2.1.2d"  # Volume trend detection
+      - "P2.4.6a"  # Trend quality score (R²)
+    blocks:
+      - "P2.2.1b"  # Trend integration in pipeline
+      - "P3.3.1b"  # Signal engine uses trends
+    estimated_hours: 24
+
+  # Phase 2 Pipeline Chain
+  - path_id: "CP-2-PIPELINE"
+    description: "Complete indicator pipeline"
+    tasks:
+      - "P2.2.1a"  # Pipeline base (needs calculators + trends)
+      - "P2.2.1b"  # Integrate trend detection
+      - "P2.2.1c"  # Cache integration
+      - "P2.2.1d"  # Data quality checks
+      - "P2.2.1e"  # Error handling
+      - "P2.2.1f"  # Integration tests
+    depends_on: ["CP-2-CALCULATORS", "CP-2-TRENDS"]
+    blocks_phase: "PHASE-3"
+    estimated_hours: 20
+
+  # Phase 3 Stock Profiling Chain
+  - path_id: "CP-3-PROFILING"
+    description: "Stock profiles for adaptive thresholds"
+    tasks:
+      - "P3.1.1a"  # StockCalibrator base
+      - "P3.1.1b"  # Reversal detection (scipy)
+      - "P3.1.1c"  # Support/resistance clustering
+      - "P3.1.1d"  # Threshold calculation
+      - "P3.1.1e"  # Integration tests
+      - "P3.1.2a"  # Batch calibration script
+      - "P3.1.2b"  # Run calibration for all DSE stocks
+    blocks:
+      - "P3.3.1a"  # Signal engine (needs profiles)
+    estimated_hours: 26
+
+  # Phase 3 Signal Engine Chain
+  - path_id: "CP-3-SIGNALS"
+    description: "Adaptive signal generation"
+    tasks:
+      - "P3.3.1a"  # AdaptiveSignalEngine base
+      - "P3.3.1b"  # Momentum scoring
+      - "P3.3.1c"  # Trend scoring
+      - "P3.3.1d"  # Volume scoring
+      - "P3.3.1e"  # Sector adjustment
+      - "P3.3.1f"  # Support/resistance adjustment
+      - "P3.3.1g"  # Target calculation
+      - "P3.3.1h"  # Decision tree builder
+      - "P3.3.1i"  # Integration tests
+    depends_on: ["CP-2-PIPELINE", "CP-3-PROFILING"]
+    blocks:
+      - "P4.1.1a"  # Backtesting (needs signals)
+      - "P4.3.1a"  # Exit checker (needs signal format)
+    estimated_hours: 24
+
+  # Phase 4 Backtesting Chain
+  - path_id: "CP-4-BACKTESTING"
+    description: "Signal outcome tracking for validation"
+    tasks:
+      - "P4.1.1a"  # SignalOutcomeTracker base
+      - "P4.1.1b"  # Track signal storage
+      - "P4.1.1c"  # Outcome evaluation logic
+      - "P4.1.1d"  # Update outcomes method
+      - "P4.1.2a"  # BacktestAnalyzer base
+      - "P4.1.2b"  # Performance metrics
+      - "P4.1.2c"  # Analysis by confidence/sector
+    blocks:
+      - "P4.2.2a"  # Backtesting Celery tasks
+    estimated_hours: 30
+
+  # Phase 4 Exit System Chain
+  - path_id: "CP-4-EXITS"
+    description: "Comprehensive exit signal system"
+    tasks:
+      - "P4.3.1a"  # Exit checker base
+      - "P4.3.1b"  # RSI reversal exit
+      - "P4.3.1c"  # Partial profit exit
+      - "P4.3.1d"  # Time stop exit
+      - "P4.3.1e"  # Stop-loss exit
+      - "P4.3.1f"  # Sector rotation exit
+      - "P4.3.1g"  # Index breakdown exit
+      - "P4.3.1h"  # Flat price exit
+      - "P4.3.1i"  # Chandelier trailing stop
+      - "P4.3.3a"  # Position tracker enhancement
+    blocks:
+      - "P4.2.2b"  # Exit Celery task
+    estimated_hours: 18
+
+# Parallel Execution Opportunities
+# Tasks that can run simultaneously (no dependencies between them)
+
+parallel_groups:
+  # Phase 1: Security and Database can partially overlap
+  - group_id: "PAR-1-SETUP"
+    description: "Initial setup tasks"
+    tasks:
+      - "P1.1.1a"  # SQL injection
+      - "P1.2.1a"  # Data quality monitoring setup
+    max_parallel: 2
+    estimated_hours: 8
+
+  # Phase 2: Tool selector independent of calculator work
+  - group_id: "PAR-2-SELECTORS"
+    description: "Tool selection can happen while calculators being built"
+    tasks:
+      - "P2.1.3a"  # Tool selector base
+      - "P2.1.3b"  # Core tools definition
+      - "P2.1.3c"  # Context triggers
+      - "P2.1.3d"  # Pattern tools
+    parallel_with: ["CP-2-CALCULATORS"]
+    estimated_hours: 12
+
+  # Phase 2: Swing trading enhancements (some independent)
+  - group_id: "PAR-2-SWING"
+    description: "Independent swing trading indicators"
+    tasks:
+      - "P2.4.1a"  # Stochastic crossover
+      - "P2.4.2a"  # MACD crossover
+      - "P2.4.3a"  # Consolidation detection
+      - "P2.4.4a"  # Adaptive RVOL
+    parallel_with: ["CP-2-CALCULATORS"]
+    max_parallel: 4
+    estimated_hours: 16
+
+  # Phase 3: Sector manager independent of calibration
+  - group_id: "PAR-3-SECTOR"
+    description: "Sector analysis parallel to calibration"
+    tasks:
+      - "P3.2.1a"  # SectorManager base
+      - "P3.2.1b"  # Sector definitions
+      - "P3.2.1c"  # Performance calculation
+      - "P3.2.1d"  # Relative strength
+    parallel_with: ["CP-3-PROFILING"]
+    max_parallel: 2
+    estimated_hours: 14
+
+  # Phase 3: Swing trading signal enhancements (independent)
+  - group_id: "PAR-3-SWING"
+    description: "Swing trading features"
+    tasks:
+      - "P3.4.1a"  # Hold period recommendation
+      - "P3.4.2a"  # Earnings calendar
+      - "P3.4.3a"  # ATR targets
+      - "P3.4.4a"  # Peer correlation
+      - "P3.4.5a"  # Index trend filter
+    parallel_with: ["CP-3-SIGNALS"]
+    max_parallel: 3
+    estimated_hours: 30
+
+  # Phase 4: Celery tasks independent while backtesting built
+  - group_id: "PAR-4-CELERY"
+    description: "Celery infrastructure"
+    tasks:
+      - "P4.2.1a"  # Core Celery tasks
+      - "P4.2.1b"  # Task scheduling
+      - "P4.2.1c"  # Error handling
+    parallel_with: ["CP-4-BACKTESTING"]
+    max_parallel: 2
+    estimated_hours: 12
+
+  # Phase 5: Regime detection independent of incremental calc
+  - group_id: "PAR-5-REGIME"
+    description: "Market regime detection"
+    tasks:
+      - "P5.2.1a"  # RegimeDetector base
+      - "P5.2.1b"  # DSEX analysis
+      - "P5.2.1c"  # Volatility classification
+      - "P5.2.1d"  # Adaptive rules
+    parallel_with: ["P5.1.1a", "P5.1.1b"]  # Incremental calc
+    max_parallel: 2
+    estimated_hours: 14
+
+  # Phase 6: Monitoring setup independent of risk mgmt
+  - group_id: "PAR-6-OPS"
+    description: "Production operations"
+    tasks:
+      - "P6.2.1a"  # Prometheus setup
+      - "P6.2.1b"  # Grafana dashboards
+      - "P6.2.2a"  # Docker Compose
+      - "P6.1.1a"  # Position sizing (risk)
+    max_parallel: 3
+    estimated_hours: 32
+
+# Phase Gates
+# Automated validation between phases
+
+gates:
+  - gate_id: "GATE-0-TO-1"
+    from_phase: "PHASE-0"
+    to_phase: "PHASE-1"
+    required_checks:
+      automated:
+        - check: "all_phase_0_tasks_closed"
+          command: "python scripts/gitlab_setup/check_phase_complete.py --phase 0"
+        - check: "development_environment_ready"
+          command: "pip install -e .[dev] && pytest --co -q"
+        - check: "linting_configured"
+          command: "pre-commit run --all-files"
+      manual: []
+    auto_approve: true
+
+  - gate_id: "GATE-1-TO-2"
+    from_phase: "PHASE-1"
+    to_phase: "PHASE-2"
+    required_checks:
+      automated:
+        - check: "database_schema_complete"
+          command: "alembic current | grep head"
+        - check: "security_fixes_applied"
+          command: "bandit -r src/ -lll -f json | jq '.results | length == 0'"
+        - check: "data_quality_monitoring_operational"
+          command: "pytest test/integration/test_data_quality.py -v"
+        - check: "all_integration_tests_pass"
+          command: "pytest test/integration/ --maxfail=0"
+      manual: []
+    auto_approve: true
+
+  - gate_id: "GATE-2-TO-3"
+    from_phase: "PHASE-2"
+    to_phase: "PHASE-3"
+    required_checks:
+      automated:
+        - check: "indicator_pipeline_performance"
+          command: "pytest test/performance/test_indicator_pipeline.py -v"
+          threshold: "<500ms for single stock (p95)"
+        - check: "batch_calculator_performance"
+          command: "pytest test/performance/test_batch_calculator.py -v"
+          threshold: "<60s for 300 stocks"
+        - check: "cache_hit_rate"
+          command: "pytest test/integration/test_caching.py -v"
+          threshold: ">85%"
+        - check: "trend_detectors_coverage"
+          command: "pytest --cov=src.fast_track.analyzers.trend_detector --cov-report=json && jq '.totals.percent_covered >= 90' coverage.json"
+      manual:
+        - check: "architecture_review"
+          reviewer: "@tech-lead"
+          description: "Review indicator pipeline architecture for scalability"
+    auto_approve: false  # Requires manual review
+
+  - gate_id: "GATE-3-TO-4"
+    from_phase: "PHASE-3"
+    to_phase: "PHASE-4"
+    required_checks:
+      automated:
+        - check: "stock_profiles_calibrated"
+          command: "psql -c 'SELECT COUNT(*) FROM stock_profiles' | grep -v '^0$'"
+        - check: "signal_engine_tested"
+          command: "pytest test/integration/test_signal_engine.py -v --maxfail=0"
+        - check: "sector_manager_operational"
+          command: "pytest test/integration/test_sector_manager.py -v"
+      manual: []
+    auto_approve: true
+
+  - gate_id: "GATE-4-TO-5"
+    from_phase: "PHASE-4"
+    to_phase: "PHASE-5"
+    required_checks:
+      automated:
+        - check: "backtesting_framework_functional"
+          command: "pytest test/integration/test_backtesting.py -v"
+        - check: "celery_tasks_scheduled"
+          command: "celery -A src.tasks.app inspect scheduled | grep -q 'update_signal_outcomes'"
+        - check: "exit_signal_system_tested"
+          command: "pytest test/integration/test_exit_checker.py -v"
+      manual:
+        - check: "backtest_results_review"
+          reviewer: "@quant-lead"
+          description: "Review initial backtest win rate and metrics"
+    auto_approve: false  # Review backtest performance
+
+  - gate_id: "GATE-5-TO-6"
+    from_phase: "PHASE-5"
+    to_phase: "PHASE-6"
+    required_checks:
+      automated:
+        - check: "incremental_calculation_accuracy"
+          command: "pytest test/unit/test_incremental_calculator.py -v"
+        - check: "market_regime_detection_tested"
+          command: "pytest test/integration/test_regime_detector.py -v"
+        - check: "cache_optimizations_validated"
+          command: "pytest test/performance/test_cache_performance.py -v"
+      manual: []
+    auto_approve: true
+
+# Merge Conflict Protocol
+
+merge_conflict_resolution:
+  default_assignee: "claude-code"
+  notification:
+    gitlab_label: "~status::merge-conflict"
+    mention_agents: ["@agent-copilot", "@agent-gemini"]
+    comment_template: |
+      🚨 **Merge Conflict Detected**
+
+      This MR has conflicts with the base branch.
+
+      **Auto-assigned to:** @claude-code for resolution
+      **Blocked tasks:** {{blocked_task_list}}
+
+      **Other agents:** Please pause work on dependent tasks until resolved.
+
+      **Claude Code:** Please resolve conflicts and update this MR.
+      Target resolution: Within flexible timeline (no hard SLA).
+
+  resolution_workflow:
+    - step: "GitLab CI detects conflict"
+    - step: "Auto-add ~status::merge-conflict label"
+    - step: "Auto-assign to @claude-code"
+    - step: "Post notification comment mentioning other agents"
+    - step: "Update dependency graph to mark blocked tasks"
+    - step: "Claude Code resolves conflict"
+    - step: "Claude Code posts resolution notes in MR"
+    - step: "Remove ~status::merge-conflict label"
+    - step: "Notify other agents that blocking is cleared"
+
+# Task Estimation Summary
+
+estimation_summary:
+  total_tasks: ~220
+  total_hours: 585  # Including Phase 0
+
+  by_phase:
+    phase_0: 15 tasks, 16 hours
+    phase_1: ~40 tasks, 92 hours
+    phase_2: ~50 tasks, 136 hours
+    phase_3: ~45 tasks, 122 hours
+    phase_4: ~30 tasks, 75 hours
+    phase_5: ~25 tasks, 70 hours
+    phase_6: ~30 tasks, 74 hours
+
+  critical_path_only: ~280 hours (47% of total)
+  parallel_opportunities: ~305 hours (53% of total)
+
+  with_3_agents_parallel:
+    estimated_calendar_weeks: 10-12 weeks (vs 14.5 weeks with 1 agent)
+    assuming_optimal_load_balancing: true

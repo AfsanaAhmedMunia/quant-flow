@@ -1,0 +1,391 @@
+# Agent Specialization and Assignment Matrix
+
+metadata:
+  agents:
+    count: 3
+    names: ["claude-code", "copilot", "gemini"]
+  assignment_strategy: "specialist_with_dynamic_overflow"
+
+# Agent Capabilities and Specializations
+
+agents:
+  - id: "claude-code"
+    name: "Claude Code"
+    role: "Primary - Core Logic & Architecture"
+    specializations:
+      - "Complex algorithms"
+      - "Signal generation logic"
+      - "Adaptive thresholds"
+      - "Multi-timeframe calculations"
+      - "Trend detection algorithms"
+      - "Stock profiling and calibration"
+      - "Architecture decisions"
+      - "Merge conflict resolution (ALWAYS)"
+
+    preferred_task_types:
+      - "Core calculator classes"
+      - "Signal engine logic"
+      - "Adaptive algorithms"
+      - "Complex business logic"
+      - "Architecture refactoring"
+
+    assigned_tasks_pattern:
+      labels: ["~agent::claude", "~priority::critical"]
+      keywords: ["algorithm", "signal", "adaptive", "calibration", "engine"]
+
+    conflict_resolution_role: "primary_resolver"
+    sla:
+      merge_conflicts: "flexible (no hard deadline)"
+      critical_bugs: "same day"
+
+  - id: "copilot"
+    name: "GitHub Copilot"
+    role: "Secondary - Infrastructure & Boilerplate"
+    specializations:
+      - "FastAPI endpoints"
+      - "Database models (SQLAlchemy)"
+      - "Alembic migrations"
+      - "Celery task definitions"
+      - "Docker configurations"
+      - "API routing and middleware"
+      - "Redis caching setup"
+
+    preferred_task_types:
+      - "API endpoint implementation"
+      - "Database schema changes"
+      - "Infrastructure configuration"
+      - "Celery task wiring"
+      - "Docker and deployment setup"
+
+    assigned_tasks_pattern:
+      labels: ["~agent::copilot", "~type::feature"]
+      keywords: ["API", "endpoint", "database", "model", "migration", "celery", "docker"]
+
+    overflow_capacity: true
+
+  - id: "gemini"
+    name: "Gemini Code Assist"
+    role: "Tertiary - Testing & Quality"
+    specializations:
+      - "Unit test generation"
+      - "Integration test scenarios"
+      - "Performance benchmarks"
+      - "Documentation (docstrings, README)"
+      - "Data validation logic"
+      - "Test fixture creation"
+      - "Code coverage analysis"
+
+    preferred_task_types:
+      - "Test file creation"
+      - "Documentation writing"
+      - "Validation logic"
+      - "Performance test scripts"
+      - "Test coverage improvements"
+
+    assigned_tasks_pattern:
+      labels: ["~agent::gemini", "~type::test", "~type::docs"]
+      keywords: ["test", "documentation", "validation", "benchmark", "coverage"]
+
+    overflow_capacity: true
+
+# Assignment Rules
+
+assignment_rules:
+  critical_path_tasks:
+    rule: "pre_assign_to_specialist"
+    description: "Critical path tasks are pre-assigned to specialist agents"
+    no_dynamic_assignment: true
+    examples:
+      - "P2.1.1a assigned to claude-code (calculator base)"
+      - "P4.2.1a assigned to copilot (Celery tasks)"
+      - "P2.1.1g assigned to gemini (integration tests)"
+
+  merge_conflicts:
+    rule: "always_assign_to_claude_code"
+    description: "All merge conflicts auto-assigned to Claude Code"
+    override_current_assignment: true
+    notification:
+      other_agents: true
+      add_label: "~status::merge-conflict"
+
+  overflow_tasks:
+    rule: "dynamic_assignment_with_overflow_label"
+    description: "Non-critical tasks can be picked up by any agent if specialist is busy"
+    add_label: "~agent::overflow"
+    conditions:
+      - "Specialist has >3 tasks in progress"
+      - "Task is not on critical path"
+      - "Task dependencies are met"
+
+  blocked_tasks:
+    rule: "reassign_if_blocker_persists"
+    description: "If task is blocked >24 hours, escalate to Claude Code"
+    add_label: "~status::blocked"
+    escalation_after_hours: 24
+
+# Workload Distribution
+
+workload_targets:
+  phase_0:
+    claude-code: 4 tasks, ~6 hours
+    copilot: 7 tasks, ~7 hours
+    gemini: 4 tasks, ~3 hours
+
+  phase_1:
+    claude-code: 15 tasks, ~40 hours  # Core logic, security
+    copilot: 15 tasks, ~35 hours  # Database, API skeleton
+    gemini: 10 tasks, ~17 hours  # Tests, validation
+
+  phase_2:
+    claude-code: 22 tasks, ~70 hours  # Calculators, trends, signal engine
+    copilot: 15 tasks, ~40 hours  # Pipeline, CLI, batch
+    gemini: 13 tasks, ~26 hours  # Tests, swing trading validation
+
+  phase_3:
+    claude-code: 20 tasks, ~60 hours  # Calibration, signal engine
+    copilot: 12 tasks, ~30 hours  # Sector manager, APIs
+    gemini: 13 tasks, ~32 hours  # Tests, swing trading features
+
+  phase_4:
+    claude-code: 10 tasks, ~30 hours  # Backtesting logic, exit system
+    copilot: 12 tasks, ~30 hours  # Celery tasks, API endpoints
+    gemini: 8 tasks, ~15 hours  # Tests, benchmarks
+
+  phase_5:
+    claude-code: 12 tasks, ~40 hours  # Incremental calc, regime detection
+    copilot: 8 tasks, ~20 hours  # Cache optimization
+    gemini: 5 tasks, ~10 hours  # Performance tests
+
+  phase_6:
+    claude-code: 8 tasks, ~20 hours  # Risk management
+    copilot: 15 tasks, ~40 hours  # Docker, deployment, monitoring
+    gemini: 7 tasks, ~14 hours  # Explainability, docs
+
+# Load Balancing
+
+load_balancing:
+  strategy: "specialist_first_overflow_second"
+
+  decision_tree:
+    - condition: "Is task on critical path?"
+      yes: "Assign to pre-defined specialist"
+      no: "Continue to next condition"
+
+    - condition: "Does task match agent specialty?"
+      yes: "Check specialist availability"
+      no: "Add to overflow pool"
+
+    - condition: "Is specialist available (<3 active tasks)?"
+      yes: "Assign to specialist"
+      no: "Add ~agent::overflow label and move to pool"
+
+    - condition: "Task in overflow pool"
+      action: "Any agent can pick up from 'Ready' column in GitLab board"
+
+  overflow_pool_management:
+    visibility: "GitLab board column 'Overflow - Ready'"
+    assignment: "First-come-first-served"
+    priority: "Process high priority first"
+    notification: "Post in team channel when new task added to overflow"
+
+# Collaboration Patterns
+
+collaboration:
+  handoffs:
+    - scenario: "Claude implements core logic, Gemini writes tests"
+      workflow:
+        - "Claude completes P2.1.1a (calculator base)"
+        - "Claude creates stub test file with TODOs"
+        - "Claude mentions @gemini in MR comment"
+        - "Gemini picks up P2.1.1g (write comprehensive tests)"
+      example_tasks: ["P2.1.1a → P2.1.1g", "P3.3.1a → P3.3.1i"]
+
+    - scenario: "Copilot implements API, Gemini writes endpoint tests"
+      workflow:
+        - "Copilot completes P4.3.2a (exit signal API endpoint)"
+        - "Copilot creates stub integration test"
+        - "Gemini picks up P4.3.2b (API integration tests)"
+      example_tasks: ["P4.3.2a → P4.3.2b"]
+
+  code_review:
+    reviewer_assignment:
+      claude-code_changes: "Reviewed by copilot or gemini"
+      copilot_changes: "Reviewed by claude-code (if core logic affected) or gemini"
+      gemini_changes: "Reviewed by claude-code or copilot"
+
+    auto_approval_conditions:
+      - "All tests pass"
+      - "Coverage >80%"
+      - "Linting passes"
+      - "No security issues (Bandit)"
+      - "Task is ~priority::low or ~priority::medium"
+
+    manual_review_required:
+      - "~priority::critical tasks"
+      - "Architecture changes"
+      - "Security-sensitive code"
+      - "Database migrations"
+
+# Task Assignment Examples
+
+task_examples:
+  phase_0:
+    - task_id: "P0.1.1"
+      title: "Initialize Git repository"
+      assigned: "claude-code"
+      reason: "Architecture decision for branching strategy"
+
+    - task_id: "P0.2.1"
+      title: "Create pyproject.toml"
+      assigned: "claude-code"
+      reason: "Core project configuration"
+
+    - task_id: "P0.1.2"
+      title: "Create directory structure"
+      assigned: "copilot"
+      reason: "Boilerplate directory setup"
+
+    - task_id: "P0.2.4"
+      title: "Set up pytest configuration"
+      assigned: "gemini"
+      reason: "Testing infrastructure"
+
+  phase_1:
+    - task_id: "P1.1.1a"
+      title: "Fix SQL injection vulnerabilities"
+      assigned: "claude-code"
+      reason: "Security-critical, requires deep understanding"
+
+    - task_id: "P1.3.2a"
+      title: "Create base database models"
+      assigned: "copilot"
+      reason: "SQLAlchemy model boilerplate"
+
+    - task_id: "P1.2.1e"
+      title: "Write data quality tests"
+      assigned: "gemini"
+      reason: "Test generation"
+
+  phase_2:
+    - task_id: "P2.1.1a"
+      title: "Base MultiTimeframeCalculator class"
+      assigned: "claude-code"
+      reason: "Core algorithm, critical path"
+
+    - task_id: "P2.2.2a"
+      title: "Batch calculator implementation"
+      assigned: "copilot"
+      reason: "Infrastructure for parallel processing"
+
+    - task_id: "P2.1.1g"
+      title: "Multi-timeframe integration tests"
+      assigned: "gemini"
+      reason: "Comprehensive test scenarios"
+
+  phase_3:
+    - task_id: "P3.1.1a"
+      title: "StockCalibrator base class"
+      assigned: "claude-code"
+      reason: "Complex calibration algorithm"
+
+    - task_id: "P3.2.1a"
+      title: "SectorManager implementation"
+      assigned: "copilot"
+      reason: "Infrastructure for sector data management"
+
+    - task_id: "P3.4.1a"
+      title: "Hold period recommendation logic"
+      assigned: "gemini"
+      reason: "Validation logic (ADX + ATR)"
+
+# Communication Protocols
+
+communication:
+  gitlab_comments:
+    mention_for_handoff: true
+    example: "@gemini - Core logic complete, ready for comprehensive tests"
+
+  conflict_notification:
+    auto_mention: true
+    example: "🚨 @claude-code - Merge conflict detected, please resolve"
+
+  daily_updates:
+    format: "GitLab comment on epic"
+    content:
+      - "Tasks completed today"
+      - "Tasks in progress"
+      - "Blockers encountered"
+    agent_responsibility: "Each agent posts their own update"
+
+  weekly_sync:
+    format: "Async via GitLab issue comments"
+    review_items:
+      - "Overall progress vs plan"
+      - "Blocked tasks"
+      - "Architecture decisions needed"
+      - "Adjustments to assignment strategy"
+
+# Success Metrics (Per Agent)
+
+agent_metrics:
+  tracked_metrics:
+    - "Tasks completed"
+    - "Total hours"
+    - "Test pass rate (first attempt)"
+    - "Code coverage of contributions"
+    - "Merge conflict resolution time (Claude only)"
+    - "Average task completion time vs estimate"
+
+  target_performance:
+    claude-code:
+      tasks_completed: ~70
+      test_pass_rate: ">95%"
+      merge_conflicts_resolved: "All assigned"
+
+    copilot:
+      tasks_completed: ~70
+      test_pass_rate: ">90%"
+      infrastructure_uptime: "100% (no broken deployments)"
+
+    gemini:
+      tasks_completed: ~50
+      test_coverage_contributed: ">85% on tested modules"
+      test_pass_rate: "100% (all tests should pass)"
+
+# Overflow Scenarios
+
+overflow_scenarios:
+  - scenario: "Claude Code overwhelmed with critical path tasks"
+    solution:
+      - "Copilot takes overflow ~agent::overflow tasks from Claude's queue"
+      - "Focus: Less complex algorithm tasks"
+      - "Claude reviews Copilot's PRs for these tasks"
+
+  - scenario: "Copilot finishes infrastructure early"
+    solution:
+      - "Pick up Gemini's test tasks from overflow pool"
+      - "Or start next phase's infrastructure tasks (if gate passed)"
+
+  - scenario: "Gemini finishes test coverage early"
+    solution:
+      - "Documentation improvements (README, API docs)"
+      - "Additional performance benchmarks"
+      - "Help with data validation tasks"
+
+# Emergency Protocols
+
+emergency:
+  critical_bug_in_production:
+    assignee: "claude-code"
+    label: "~priority::critical ~type::bugfix"
+    other_agents_action: "Pause non-critical work, assist if needed"
+
+  gate_failure:
+    assignee: "Responsible agent for failed check"
+    label: "~status::gate-failure"
+    resolution_priority: "Highest (blocks entire phase)"
+
+  dependency_cycle_detected:
+    assignee: "claude-code"
+    action: "Refactor to break cycle"
+    notify: "All agents affected by cycle"

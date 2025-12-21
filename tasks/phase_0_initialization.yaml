@@ -1,0 +1,714 @@
+# Phase 0: Greenfield Project Initialization
+# Duration: Week 0 (before Phase 1)
+# Total Effort: 16 hours
+# Purpose: Bootstrap new project from scratch
+
+phase:
+  id: "PHASE-0"
+  name: "Project Initialization"
+  duration_weeks: 0.5
+  total_hours: 16
+  prerequisites: []
+
+  epics:
+    - id: "EPIC-0.1"
+      title: "Project Bootstrap"
+      description: "Initialize greenfield project structure, tooling, and environment"
+      labels: ["~phase::0", "~priority::critical"]
+
+      stories:
+        - id: "STORY-0.1"
+          title: "Repository Setup"
+          description: "Create git repository, branching strategy, and basic structure"
+          estimate_hours: 4
+
+          tasks:
+            - id: "P0.1.1"
+              title: "Initialize Git repository with branching strategy"
+              description: |
+                Create new Git repository for greenfield project.
+
+                **Acceptance Criteria:**
+                - [ ] Git repository initialized
+                - [ ] .gitignore configured for Python (venv, __pycache__, .env, etc.)
+                - [ ] README.md created with project overview
+                - [ ] Branching strategy documented (main, develop, feature/*, hotfix/*)
+                - [ ] Protected branches configured (main, develop)
+                - [ ] .gitattributes for line ending normalization
+
+                **Commands:**
+                ```bash
+                git init
+                git checkout -b main
+                # Create initial structure
+                git add .
+                git commit -m "feat: Initialize GIBD Quant Agent project"
+                ```
+
+                **Files to Create:**
+                - .gitignore
+                - .gitattributes
+                - README.md
+                - CONTRIBUTING.md
+
+              estimate_hours: 1
+              labels: ["~type::setup", "~priority::critical"]
+              assigned_agent: "claude-code"
+              critical_path: true
+              blocks: ["P0.1.2", "P0.2.1"]
+
+              validation:
+                pre_work: []
+                post_work:
+                  - "git status shows clean working tree"
+                  - "README.md exists and has content"
+                  - ".gitignore contains Python patterns"
+
+            - id: "P0.1.2"
+              title: "Create directory structure"
+              description: |
+                Set up standard Python project directory structure.
+
+                **Acceptance Criteria:**
+                - [ ] All directories created as per structure below
+                - [ ] Each package has __init__.py
+                - [ ] Placeholder files added to prevent empty dirs from being ignored
+
+                **Directory Structure:**
+                ```
+                gibd-quant-agent/
+                ├── src/
+                │   ├── __init__.py
+                │   ├── agent/ (swarm architecture - legacy, will deprecate)
+                │   ├── fast_track/ (NEW - deterministic pipeline)
+                │   │   ├── __init__.py
+                │   │   ├── calculators/
+                │   │   ├── analyzers/
+                │   │   ├── selectors/
+                │   │   └── signal_engine.py
+                │   ├── profiling/ (stock profiles)
+                │   ├── sectors/ (sector management)
+                │   ├── regime/ (market regime detection)
+                │   ├── backtesting/
+                │   ├── risk/
+                │   ├── api/ (FastAPI)
+                │   ├── cli/
+                │   ├── tasks/ (Celery)
+                │   ├── tools/ (TA-Lib wrappers)
+                │   ├── trend_report/
+                │   │   ├── chat/
+                │   │   ├── database/
+                │   │   └── models/
+                │   ├── types/
+                │   └── utils/
+                ├── tests/
+                │   ├── __init__.py
+                │   ├── unit/
+                │   ├── integration/
+                │   ├── performance/
+                │   ├── fixtures/
+                │   └── templates/
+                ├── scripts/
+                │   ├── gitlab_setup/
+                │   ├── agent_workflow/
+                │   └── init_project.py
+                ├── configs/
+                ├── docs/
+                ├── tasks/ (this directory)
+                ├── .chainlit/
+                └── alembic/ (database migrations)
+                ```
+
+                **Commands:**
+                ```bash
+                python scripts/create_structure.py
+                # OR manually:
+                mkdir -p src/fast_track/{calculators,analyzers,selectors}
+                # ... etc
+                find src -type d -exec touch {}/__init__.py \;
+                ```
+
+              estimate_hours: 1
+              labels: ["~type::setup", "~priority::critical"]
+              assigned_agent: "copilot"
+              critical_path: true
+              depends_on: ["P0.1.1"]
+              blocks: ["P0.2.1", "P0.3.1"]
+
+              validation:
+                pre_work:
+                  - "P0.1.1 complete"
+                post_work:
+                  - "All directories exist: ls -R src/ tests/"
+                  - "All __init__.py files created"
+
+            - id: "P0.1.3"
+              title: "Set up pre-commit hooks and git worktree support"
+              description: |
+                Configure git hooks for multi-agent workflow.
+
+                **Acceptance Criteria:**
+                - [ ] pre-commit framework installed
+                - [ ] Hooks configured: ruff, mypy, trailing-whitespace, etc.
+                - [ ] Git worktree locations configured (.gitignore excludes ../agent-work/)
+                - [ ] Hook scripts test successfully
+
+                **pre-commit hooks:**
+                - Ruff linting
+                - Mypy type checking (on changed files only)
+                - Trailing whitespace removal
+                - YAML validation
+                - End-of-file fixer
+                - Check for merge conflict markers
+
+                **Files:**
+                - .pre-commit-config.yaml
+                - .git/hooks/pre-commit (auto-generated)
+
+              estimate_hours: 1
+              labels: ["~type::setup", "~priority::high"]
+              assigned_agent: "copilot"
+              depends_on: ["P0.1.1"]
+
+              validation:
+                pre_work:
+                  - "P0.1.1 complete"
+                post_work:
+                  - "pre-commit run --all-files succeeds"
+                  - "git commit triggers hooks"
+
+            - id: "P0.1.4"
+              title: "Configure GitLab CI/CD pipeline skeleton"
+              description: |
+                Create basic CI/CD configuration for automated testing.
+
+                **Acceptance Criteria:**
+                - [ ] .gitlab-ci.yml created
+                - [ ] Stages defined: validate, test, build, deploy
+                - [ ] Lint job configured
+                - [ ] Test job configured
+                - [ ] Merge conflict detection job configured
+                - [ ] Docker image build job (skeleton)
+
+                **Stages:**
+                1. validate: Lint, type check, dependency check
+                2. test: Unit, integration tests
+                3. build: Docker image
+                4. deploy: (placeholder for Phase 6)
+
+              estimate_hours: 1
+              labels: ["~type::setup", "~priority::high"]
+              assigned_agent: "copilot"
+              depends_on: ["P0.1.2"]
+
+              validation:
+                pre_work:
+                  - "P0.1.2 complete"
+                post_work:
+                  - ".gitlab-ci.yml valid: gitlab-ci-lint .gitlab-ci.yml"
+
+        - id: "STORY-0.2"
+          title: "Python Environment Setup"
+          description: "Configure Python tooling, dependencies, and coding standards"
+          estimate_hours: 5
+
+          tasks:
+            - id: "P0.2.1"
+              title: "Create pyproject.toml with tool configurations"
+              description: |
+                Configure Python project metadata and all dev tools.
+
+                **Acceptance Criteria:**
+                - [ ] pyproject.toml created with project metadata
+                - [ ] Dependencies defined (see list below)
+                - [ ] Ruff configured (line length 100, select rules)
+                - [ ] mypy configured (strict mode for new code)
+                - [ ] pytest configured (markers, coverage)
+                - [ ] Black configured (line length 100)
+                - [ ] isort configured (compatible with Black)
+
+                **Core Dependencies:**
+                ```toml
+                [project]
+                name = "gibd-quant-agent"
+                version = "0.1.0"
+                requires-python = ">=3.11"
+
+                dependencies = [
+                    "langgraph>=0.2.0",
+                    "langchain>=0.3.0",
+                    "pandas>=2.0.0",
+                    "numpy>=1.24.0",
+                    "ta-lib>=0.4.0",
+                    "fastapi>=0.100.0",
+                    "sqlalchemy>=2.0.0",
+                    "alembic>=1.12.0",
+                    "psycopg2-binary>=2.9.0",
+                    "celery>=5.3.0",
+                    "redis>=5.0.0",
+                    "chainlit>=1.0.0",
+                    "pydantic>=2.0.0",
+                    "python-dotenv>=1.0.0",
+                    "typer>=0.12.0",
+                    "httpx>=0.27.0",
+                ]
+
+                [project.optional-dependencies]
+                dev = [
+                    "pytest>=8.0.0",
+                    "pytest-cov>=4.1.0",
+                    "pytest-asyncio>=0.23.0",
+                    "ruff>=0.1.0",
+                    "mypy>=1.8.0",
+                    "black>=24.0.0",
+                    "isort>=5.13.0",
+                    "pre-commit>=3.6.0",
+                ]
+                ```
+
+                **Tool Configurations:**
+                - Ruff: Select E, F, W, I, N, UP, B rules
+                - Mypy: Strict mode, no implicit optional
+                - Pytest: Markers for unit, integration, performance
+                - Coverage: Minimum 80% for new code
+
+              estimate_hours: 2
+              labels: ["~type::setup", "~priority::critical"]
+              assigned_agent: "claude-code"
+              critical_path: true
+              depends_on: ["P0.1.2"]
+              blocks: ["P0.2.2", "P0.2.3"]
+
+              validation:
+                pre_work:
+                  - "P0.1.2 complete"
+                post_work:
+                  - "pyproject.toml is valid TOML"
+                  - "pip install -e .[dev] succeeds"
+                  - "ruff check . succeeds (no files to check yet)"
+
+            - id: "P0.2.2"
+              title: "Create requirements.txt and dev-requirements.txt"
+              description: |
+                Generate pinned requirements files from pyproject.toml.
+
+                **Acceptance Criteria:**
+                - [ ] requirements.txt with pinned versions
+                - [ ] dev-requirements.txt with dev dependencies
+                - [ ] README updated with installation instructions
+
+                **Commands:**
+                ```bash
+                pip-compile pyproject.toml -o requirements.txt
+                pip-compile --extra dev pyproject.toml -o dev-requirements.txt
+                ```
+
+              estimate_hours: 0.5
+              labels: ["~type::setup", "~priority::high"]
+              assigned_agent: "copilot"
+              depends_on: ["P0.2.1"]
+
+              validation:
+                pre_work:
+                  - "P0.2.1 complete"
+                post_work:
+                  - "requirements.txt exists with pinned versions"
+                  - "pip install -r requirements.txt succeeds in clean venv"
+
+            - id: "P0.2.3"
+              title: "Create .env.example with all configuration variables"
+              description: |
+                Template environment file for configuration.
+
+                **Acceptance Criteria:**
+                - [ ] .env.example created with all variables
+                - [ ] Variables documented with comments
+                - [ ] .env added to .gitignore
+                - [ ] README includes setup instructions
+
+                **Variables:**
+                ```bash
+                # Database
+                DATABASE_URL=postgresql://user:pass@localhost:5432/gibd_quant
+                DATABASE_POOL_SIZE=10
+
+                # Ollama LLM
+                OLLAMA_BASE_URL=http://localhost:11434
+                OLLAMA_MODEL_PLANNER=qwen3:1.7b
+                OLLAMA_MODEL_ANALYST=mistral:7b
+                OLLAMA_MODEL_CODER=qwen2.5-coder:7b
+
+                # Redis Cache
+                REDIS_URL=redis://localhost:6379/0
+                CACHE_TTL_SECONDS=3600
+
+                # Celery
+                CELERY_BROKER_URL=redis://localhost:6379/1
+                CELERY_RESULT_BACKEND=redis://localhost:6379/2
+
+                # API
+                API_HOST=0.0.0.0
+                API_PORT=8000
+                API_WORKERS=4
+
+                # Chainlit
+                CHAINLIT_PORT=8000
+                CHAINLIT_HOST=0.0.0.0
+
+                # Email (for reports)
+                SMTP_HOST=smtp.gmail.com
+                SMTP_PORT=587
+                SMTP_USER=
+                SMTP_PASSWORD=
+
+                # Security
+                SECRET_KEY=  # Generate with: openssl rand -hex 32
+                JWT_ALGORITHM=HS256
+                JWT_EXPIRATION_HOURS=24
+
+                # Logging
+                LOG_LEVEL=INFO
+                LOG_FILE=logs/gibd_quant.log
+                ```
+
+              estimate_hours: 1
+              labels: ["~type::setup", "~priority::high"]
+              assigned_agent: "gemini"
+              depends_on: ["P0.2.1"]
+
+              validation:
+                pre_work:
+                  - "P0.2.1 complete"
+                post_work:
+                  - ".env.example exists with all variables"
+                  - ".env in .gitignore"
+
+            - id: "P0.2.4"
+              title: "Set up pytest configuration and test fixtures"
+              description: |
+                Configure pytest with markers, fixtures, and coverage.
+
+                **Acceptance Criteria:**
+                - [ ] pytest.ini or pyproject.toml [tool.pytest] configured
+                - [ ] Markers defined: unit, integration, performance, slow, critical
+                - [ ] tests/conftest.py with base fixtures
+                - [ ] tests/fixtures/ directory with sample data
+                - [ ] Coverage configuration (80% threshold)
+
+                **Markers:**
+                ```ini
+                [tool.pytest.ini_options]
+                markers = [
+                    "unit: Unit tests",
+                    "integration: Integration tests",
+                    "performance: Performance/benchmark tests",
+                    "slow: Slow-running tests",
+                    "critical: Critical path tests",
+                ]
+                testpaths = ["tests"]
+                python_files = "test_*.py"
+                python_functions = "test_*"
+                addopts = "-v --strict-markers --cov=src --cov-report=html"
+                ```
+
+                **Base Fixtures (tests/conftest.py):**
+                - db_session: Test database session
+                - sample_stock_data: GP stock data fixture
+                - mock_ollama: Mock Ollama responses
+
+              estimate_hours: 1.5
+              labels: ["~type::setup", "~priority::critical"]
+              assigned_agent: "gemini"
+              depends_on: ["P0.2.1"]
+              blocks: ["P1.1.1"]  # Phase 1 tests need this
+
+              validation:
+                pre_work:
+                  - "P0.2.1 complete"
+                post_work:
+                  - "pytest --co -q shows test collection works"
+                  - "pytest --markers shows all custom markers"
+
+        - id: "STORY-0.3"
+          title: "Documentation & Agent Guidelines"
+          description: "Create AGENT.md and documentation structure"
+          estimate_hours: 4
+
+          tasks:
+            - id: "P0.3.1"
+              title: "Rename CLAUDE.md to AGENT.md with multi-agent guidelines"
+              description: |
+                Update documentation for multi-agent environment.
+
+                **Acceptance Criteria:**
+                - [ ] CLAUDE.md renamed to AGENT.md
+                - [ ] Multi-agent sections added (Claude, Copilot, Gemini)
+                - [ ] Git worktree workflow documented
+                - [ ] Merge conflict resolution protocol documented
+                - [ ] Code style remains unchanged
+
+                **New Sections to Add:**
+
+                ### Multi-Agent Coordination
+                - Agent roles and specializations
+                - Task assignment protocol
+                - Git worktree usage
+                - Merge conflict resolution (always assign to Claude Code)
+                - Communication via GitLab comments
+
+                ### Agent-Specific Best Practices
+
+                **Claude Code:**
+                - Focus on complex algorithms and core logic
+                - Use ReAct pattern for tool-using agents
+                - Always resolve merge conflicts
+                - Make architecture decisions
+
+                **GitHub Copilot:**
+                - Focus on infrastructure and boilerplate
+                - FastAPI endpoint patterns
+                - Database models and migrations
+                - Docker configurations
+
+                **Gemini Code Assist:**
+                - Focus on testing and documentation
+                - Generate comprehensive test suites
+                - Write detailed docstrings
+                - Create performance benchmarks
+
+              estimate_hours: 2
+              labels: ["~type::docs", "~priority::high"]
+              assigned_agent: "claude-code"
+              depends_on: ["P0.1.2"]
+
+              validation:
+                pre_work:
+                  - "P0.1.2 complete"
+                post_work:
+                  - "AGENT.md exists (CLAUDE.md renamed)"
+                  - "Multi-agent sections present"
+                  - "Git worktree workflow documented"
+
+            - id: "P0.3.2"
+              title: "Create GitLab issue and MR templates"
+              description: |
+                Templates for consistent issues and merge requests.
+
+                **Acceptance Criteria:**
+                - [ ] .gitlab/issue_templates/task.md created
+                - [ ] .gitlab/merge_request_templates/default.md created
+                - [ ] Templates include all required sections
+
+                **Issue Template Sections:**
+                - Context (What, Why, Dependencies)
+                - Acceptance Criteria
+                - Technical Specs
+                - Pre-Work Checklist
+                - Post-Work Checklist
+                - Agent Notes (filled during work)
+
+                **MR Template Sections:**
+                - Task ID and Title
+                - Changes Summary
+                - Testing Performed
+                - Checklist (tests pass, linting, coverage)
+                - Screenshots (if UI changes)
+                - Related Issues
+
+              estimate_hours: 1
+              labels: ["~type::docs", "~priority::medium"]
+              assigned_agent: "gemini"
+              depends_on: ["P0.1.1"]
+
+              validation:
+                pre_work:
+                  - "P0.1.1 complete"
+                post_work:
+                  - ".gitlab/issue_templates/task.md exists"
+                  - ".gitlab/merge_request_templates/default.md exists"
+
+            - id: "P0.3.3"
+              title: "Create test templates for common patterns"
+              description: |
+                Reusable test file templates for agents.
+
+                **Acceptance Criteria:**
+                - [ ] tests/templates/test_calculator_template.py
+                - [ ] tests/templates/test_api_endpoint_template.py
+                - [ ] tests/templates/test_celery_task_template.py
+                - [ ] tests/templates/README.md (usage instructions)
+
+                **Templates Include:**
+                - Fixture setup
+                - Common test scenarios (normal, error, edge cases)
+                - Performance test pattern
+                - Mocking patterns
+                - Assertions patterns
+
+              estimate_hours: 1
+              labels: ["~type::docs", "~priority::medium"]
+              assigned_agent: "gemini"
+              depends_on: ["P0.2.4"]
+
+              validation:
+                pre_work:
+                  - "P0.2.4 complete"
+                post_work:
+                  - "All template files exist in tests/templates/"
+                  - "Templates have placeholder TODOs for customization"
+
+        - id: "STORY-0.4"
+          title: "Automation Scripts"
+          description: "GitLab integration and agent workflow automation"
+          estimate_hours: 3
+
+          tasks:
+            - id: "P0.4.1"
+              title: "Create GitLab project initialization script"
+              description: |
+                Automate GitLab project setup (epics, issues, labels).
+
+                **Acceptance Criteria:**
+                - [ ] scripts/gitlab_setup/init_project.py created
+                - [ ] Script creates all 6 epics
+                - [ ] Script creates ~220 issues from YAML files
+                - [ ] Script creates labels
+                - [ ] Script creates milestones
+                - [ ] Script creates boards
+                - [ ] Dry-run mode available
+
+                **Usage:**
+                ```bash
+                python scripts/gitlab_setup/init_project.py \
+                  --project-url https://gitlab.com/org/gibd-quant-agent \
+                  --token $GITLAB_TOKEN \
+                  --dry-run  # Preview without creating
+                ```
+
+                **Dependencies:**
+                - python-gitlab library
+                - Reads from tasks/*.yaml files
+
+              estimate_hours: 2
+              labels: ["~type::automation", "~priority::high"]
+              assigned_agent: "copilot"
+              depends_on: ["P0.2.1"]
+              blocks: ["P0.4.2"]
+
+              validation:
+                pre_work:
+                  - "P0.2.1 complete"
+                  - "tasks/*.yaml files exist"
+                post_work:
+                  - "Script runs with --dry-run successfully"
+                  - "Script validates YAML structure"
+
+            - id: "P0.4.2"
+              title: "Create agent workflow helper scripts"
+              description: |
+                Scripts for pre-work validation, post-work validation, and task retrieval.
+
+                **Acceptance Criteria:**
+                - [ ] scripts/agent_workflow/pre_work_check.py
+                - [ ] scripts/agent_workflow/post_work_check.py
+                - [ ] scripts/agent_workflow/get_next_task.py
+                - [ ] scripts/agent_workflow/update_handoff.py
+                - [ ] All scripts have --help documentation
+
+                **Scripts:**
+
+                1. **pre_work_check.py**: Validate environment before starting task
+                   - Check git worktree clean
+                   - Verify dependencies complete
+                   - Run last-failed tests
+                   - Check database migrations current
+
+                2. **post_work_check.py**: Validate task completion
+                   - Run new tests
+                   - Check code coverage
+                   - Lint changed files
+                   - Type check changed files
+
+                3. **get_next_task.py**: Fetch next task for agent
+                   - Query GitLab API
+                   - Filter by agent specialty
+                   - Check dependencies met
+                   - Return task with full context
+
+                4. **update_handoff.py**: Update project_handoff.json
+                   - Log task completion
+                   - Record files modified
+                   - Capture notes
+
+              estimate_hours: 2
+              labels: ["~type::automation", "~priority::high"]
+              assigned_agent: "copilot"
+              depends_on: ["P0.4.1"]
+
+              validation:
+                pre_work:
+                  - "P0.4.1 complete"
+                post_work:
+                  - "All scripts have --help"
+                  - "Scripts can be imported as modules"
+                  - "Error handling for missing GitLab token"
+
+            - id: "P0.4.3"
+              title: "Create dependency graph validator"
+              description: |
+                Validate task dependencies and detect cycles.
+
+                **Acceptance Criteria:**
+                - [ ] scripts/gitlab_setup/validate_dependencies.py
+                - [ ] Detects circular dependencies
+                - [ ] Validates all 'depends_on' tasks exist
+                - [ ] Validates all 'blocks' tasks exist
+                - [ ] Generates dependency graph visualization
+                - [ ] Runs in CI/CD pipeline
+
+                **Output:**
+                - Text report of dependency issues
+                - GraphViz .dot file for visualization
+                - Exit code 0 if valid, 1 if issues found
+
+              estimate_hours: 1
+              labels: ["~type::automation", "~priority::medium"]
+              assigned_agent: "gemini"
+              depends_on: ["P0.4.1"]
+
+              validation:
+                pre_work:
+                  - "P0.4.1 complete"
+                post_work:
+                  - "Script validates tasks/*.yaml successfully"
+                  - "Script generates dependency graph"
+
+# Phase 0 Summary
+summary:
+  total_tasks: 15
+  total_hours: 16
+  critical_path_hours: 10
+
+  deliverables:
+    - "Git repository initialized with branching strategy"
+    - "Complete Python project structure"
+    - "Development tooling configured (ruff, mypy, pytest)"
+    - "AGENT.md with multi-agent guidelines"
+    - "GitLab CI/CD pipeline skeleton"
+    - "Automation scripts for agent workflow"
+    - "Test templates for common patterns"
+
+  success_criteria:
+    - "pip install -e .[dev] succeeds"
+    - "pytest --co -q shows test collection works"
+    - "pre-commit run --all-files succeeds"
+    - "GitLab init script runs with --dry-run"
+    - "All agents can read AGENT.md and understand workflow"
+
+  next_phase:
+    id: "PHASE-1"
+    prerequisites_from_phase_0:
+      - "P0.2.1 complete (pyproject.toml)"
+      - "P0.2.4 complete (pytest configured)"
+      - "P0.3.1 complete (AGENT.md)"
+      - "P0.4.1 complete (GitLab setup)"
