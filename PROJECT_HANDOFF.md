@@ -4,6 +4,73 @@ This document tracks the completion of Phase 0 initialization tasks for the Quan
 
 ## Completed Tasks
 
+### P0.2.4: Set up pytest configuration and test fixtures
+**Date:** 2025-12-21
+**Status:** ✅ COMPLETED
+**Commit:** 1fdb783
+
+**Work Completed:**
+- Created comprehensive conftest.py with 19 fixtures
+- Created sample market data CSV with DSE stocks
+- Created fixtures README with documentation
+- pytest already configured in pyproject.toml
+
+**Validation:**
+- ✅ pytest collection works
+- ✅ All markers configured
+- ✅ Fixtures documented
+- ✅ Pre-commit hooks pass
+
+### P0.2.3: Create .env.example with all configuration variables
+**Date:** 2025-12-21
+**Status:** ✅ COMPLETED
+**Commit:** 7c591f1
+
+**Work Completed:**
+- Created comprehensive .env.example with 136 variables
+- Organized into 24 sections
+- Includes security notes and best practices
+
+### P0.2.2: Create requirements.txt and dev-requirements.txt
+**Date:** 2025-12-21
+**Status:** ✅ COMPLETED
+**Commit:** b31b8cf
+
+**Work Completed:**
+- Generated pinned requirements.txt (728 lines)
+- Generated dev-requirements.txt (1071 lines)
+- Updated README with installation instructions
+
+### P0.2.1: Create pyproject.toml with tool configurations
+**Date:** 2025-12-21
+**Status:** ✅ COMPLETED
+**Commit:** 08e1782
+
+**Work Completed:**
+- Created comprehensive pyproject.toml
+- 22 core dependencies, 16 dev dependencies
+- Configured 6 development tools (ruff, black, isort, mypy, pytest, coverage)
+
+### P0.1.4: Configure GitLab CI/CD pipeline skeleton
+**Date:** 2025-12-21
+**Status:** ✅ COMPLETED
+**Commit:** 3f2daec
+
+**Work Completed:**
+- Created .gitlab-ci.yml with 4 stages, 14 jobs
+- Configured validate, test, build, deploy stages
+- Service containers for integration tests
+
+### P0.1.3: Set up pre-commit hooks and git worktree support
+**Date:** 2025-12-21
+**Status:** ✅ COMPLETED
+**Commit:** 57f025d
+
+**Work Completed:**
+- Created .pre-commit-config.yaml
+- Installed pre-commit framework
+- Created Git Worktree Guide documentation
+
 ### P0.1.2: Create Directory Structure
 **Date:** 2025-12-21
 **Status:** ✅ COMPLETED
