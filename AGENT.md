@@ -173,6 +173,46 @@ Post a comment on your phase's epic EACH day:
 @gemini Need test fixture for sparse stock data - can you create?
 ```
 
+### Updating Task Status (CRITICAL)
+
+**MANDATORY:** All agents MUST update task status in YAML files at the beginning and end of each task.
+
+#### At Task Start
+```yaml
+- id: "P2.1.1a"
+  title: "Task name"
+  status: "IN_PROGRESS"  # Add this line
+  started_date: "2025-12-21"  # Add this line
+```
+
+#### At Task Completion
+```yaml
+- id: "P2.1.1a"
+  title: "Task name"
+  status: "COMPLETE"  # Update from IN_PROGRESS
+  started_date: "2025-12-21"
+  completed_date: "2025-12-21"  # Add this line
+
+  **Acceptance Criteria:**
+  - [x] All criteria marked as complete  # Change [ ] to [x]
+  - [x] Tests pass
+  - [x] Documentation updated
+```
+
+#### Status Values
+- `TODO` - Not started (default)
+- `IN_PROGRESS` - Currently being worked on
+- `BLOCKED` - Waiting on dependencies or external factors
+- `COMPLETE` - Fully implemented and validated
+- `SKIPPED` - Not needed (document reason)
+
+**Why This Matters:**
+- Other agents can see what's being worked on
+- Prevents duplicate work
+- Shows project progress
+- Enables dependency tracking
+- Required for automated GitLab sync
+
 ### Task Assignment Rules
 
 #### Critical Path Tasks
@@ -188,13 +228,16 @@ Post a comment on your phase's epic EACH day:
 #### Your Daily Workflow
 1. Check GitLab board for your assigned tasks
 2. Pick highest priority task where dependencies are met
-3. Run pre-work validation
-4. Create worktree
-5. Implement following AGENT.md guidelines (this file)
-6. Run post-work validation
-7. Create MR
-8. Move to next task (don't wait for review)
-9. Post daily update comment
+3. **UPDATE TASK STATUS TO "IN_PROGRESS"** in `tasks/phase_N_*.yaml`
+4. Run pre-work validation
+5. Create worktree
+6. Implement following AGENT.md guidelines (this file)
+7. Run post-work validation
+8. **UPDATE TASK STATUS TO "COMPLETE"** in `tasks/phase_N_*.yaml` with completion date
+9. **UPDATE ACCEPTANCE CRITERIA** - Mark all `- [ ]` as `- [x]` in YAML
+10. Create MR
+11. Move to next task (don't wait for review)
+12. Post daily update comment
 
 ---
 
