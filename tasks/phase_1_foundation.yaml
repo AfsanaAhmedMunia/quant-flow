@@ -293,15 +293,18 @@ phase:
           tasks:
             - id: "P1.1.3a"
               title: "Implement environment variable-based secrets"
+              status: "COMPLETE"
+              started_date: "2025-12-21"
+              completed_date: "2025-12-21"
               description: |
                 Load all secrets from .env file, never hardcode.
 
                 **Acceptance Criteria:**
-                - [ ] Use python-dotenv to load .env
-                - [ ] Create secrets module: src/utils/secrets.py
-                - [ ] Environment variables for: DB_PASSWORD, API_KEYS, JWT_SECRET
-                - [ ] Raise error if required secrets missing
-                - [ ] Update .env.example with all secret placeholders
+                - [x] Use python-dotenv to load .env
+                - [x] Create secrets module: src/utils/secrets.py
+                - [x] Environment variables for: DB_PASSWORD, API_KEYS, JWT_SECRET
+                - [x] Raise error if required secrets missing
+                - [x] Update .env.example with all secret placeholders
 
                 **No secrets in:**
                 - Git repository (checked by pre-commit hook)
@@ -322,14 +325,17 @@ phase:
 
             - id: "P1.1.3b"
               title: "Add pre-commit hook to prevent secret commits"
+              status: "COMPLETE"
+              started_date: "2025-12-21"
+              completed_date: "2025-12-21"
               description: |
                 Detect and block secrets in git commits.
 
                 **Acceptance Criteria:**
-                - [ ] Add detect-secrets to pre-commit config
-                - [ ] Configure patterns: API keys, passwords, tokens
-                - [ ] Test hook blocks commits with secrets
-                - [ ] Create baseline: detect-secrets scan > .secrets.baseline
+                - [x] Add detect-secrets to pre-commit config
+                - [x] Configure patterns: API keys, passwords, tokens
+                - [x] Test hook blocks commits with secrets
+                - [x] Create baseline: detect-secrets scan > .secrets.baseline
 
               estimate_hours: 1
               labels: ["~type::security", "~priority::high"]
