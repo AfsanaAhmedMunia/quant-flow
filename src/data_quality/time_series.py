@@ -111,6 +111,87 @@ class TimeSeriesQualityChecker(DataQualityChecker):
 
         return results
 
+    def check_ohlcv_consistency(self, df: pd.DataFrame) -> tuple[float, list[str]]:
+        """Check OHLCV data consistency rules.
+
+        Validates:
+        - High >= Low
+        - Close within [Low, High]
+        - Open within [Low, High]
+        - Volume outliers (>10x average)
+        - Price spike detection (>20% change)
+
+        Args:
+            df: DataFrame with OHLCV columns
+
+        Returns:
+            Tuple of (consistency_score, list_of_issues)
+            - score: 0.0 to 1.0 (percentage of rows passing all checks)
+            - issues: detailed descriptions of consistency violations
+        """
+        if df.empty:
+            return 1.0, []  # No data = no inconsistencies
+
+        required = ["open", "high", "low", "close", "volume"]
+        missing = [f for f in required if f not in df.columns]
+        if missing:
+            return 0.0, [f"Missing required columns: {', '.join(missing)}"]
+
+        issues = []
+        total_rows = len(df)
+
+        # Check High >= Low
+        high_low_valid = df["high"] >= df["low"]
+        high_low_failures = (~high_low_valid).sum()
+        if high_low_failures > 0:
+            issues.append(
+                f"High < Low in {high_low_failures} rows ({high_low_failures/total_rows*100:.1f}%)"
+            )
+
+        # Check Close within [Low, High]
+        close_valid = (df["close"] >= df["low"]) & (df["close"] <= df["high"])
+        close_failures = (~close_valid).sum()
+        if close_failures > 0:
+            issues.append(
+                f"Close outside [Low,High] in {close_failures} rows ({close_failures/total_rows*100:.1f}%)"
+            )
+
+        # Check Open within [Low, High]
+        open_valid = (df["open"] >= df["low"]) & (df["open"] <= df["high"])
+        open_failures = (~open_valid).sum()
+        if open_failures > 0:
+            issues.append(
+                f"Open outside [Low,High] in {open_failures} rows ({open_failures/total_rows*100:.1f}%)"
+            )
+
+        # Check volume outliers (>10x average)
+        if "volume" in df.columns:
+            avg_volume = df["volume"].mean()
+            if avg_volume > 0:
+                volume_outliers = (df["volume"] > 10 * avg_volume).sum()
+                if volume_outliers > 0:
+                    issues.append(
+                        f"Volume outliers (>10x avg) in {volume_outliers} rows ({volume_outliers/total_rows*100:.1f}%)"
+                    )
+
+        # Check price spike detection (>20% change from previous close)
+        if len(df) > 1:
+            df_sorted = df.sort_values("date") if "date" in df.columns else df
+            price_changes = df_sorted["close"].pct_change().abs()
+            price_spikes = (price_changes > 0.20).sum()
+            if price_spikes > 0:
+                issues.append(
+                    f"Price spikes (>20% change) in {price_spikes} rows ({price_spikes/total_rows*100:.1f}%)"
+                )
+
+        # Count rows passing ALL checks
+        all_valid = high_low_valid & close_valid & open_valid
+        passed_rows = all_valid.sum()
+
+        consistency_score = passed_rows / total_rows if total_rows > 0 else 1.0
+
+        return consistency_score, issues
+
     def check_ohlcv_dataframe(
         self,
         df: pd.DataFrame,
@@ -158,6 +239,10 @@ class TimeSeriesQualityChecker(DataQualityChecker):
         # Combine time and field completeness
         completeness = (time_completeness + field_completeness) / 2
 
+        # Check consistency (OHLCV rules)
+        consistency, consistency_issues = self.check_ohlcv_consistency(df)
+        issues.extend(consistency_issues)
+
         # Check freshness
         if not df.empty and "date" in df.columns:
             latest_date = pd.to_datetime(df["date"]).max()
@@ -173,9 +258,6 @@ class TimeSeriesQualityChecker(DataQualityChecker):
         else:
             freshness = 0.0
             issues.append("No date data for freshness check")
-
-        # For now, consistency is 1.0 (will implement in P1.2.1c)
-        consistency = 1.0
 
         # Calculate overall score
         score = self.calculate_score(completeness, consistency, freshness)
