@@ -77,6 +77,9 @@ celerybeat.pid
 .dmypy.json
 dmypy.json
 
+# ruff
+.ruff_cache/
+
 # Jupyter
 .ipynb_checkpoints/
 *.ipynb
