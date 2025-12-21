@@ -390,6 +390,9 @@ phase:
 
             - id: "P1.2.1b"
               title: "Implement completeness checks"
+              status: "COMPLETE"
+              started_date: "2025-12-21"
+              completed_date: "2025-12-21"
               description: |
                 Check for missing data (gaps, nulls).
 
