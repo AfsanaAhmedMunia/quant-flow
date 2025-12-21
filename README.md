@@ -126,6 +126,63 @@ quant-flow/
 - Redis 7+
 - Ollama (for LLM backend)
 
+### Installation
+
+#### 1. Clone the repository
+```bash
+git clone https://github.com/your-org/quant-flow.git
+cd quant-flow
+```
+
+#### 2. Create virtual environment
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+```
+
+#### 3. Install dependencies
+```bash
+# Production dependencies only
+pip install -r requirements.txt
+
+# Or with development tools
+pip install -r dev-requirements.txt
+
+# Or install as editable package
+pip install -e .[dev]
+```
+
+#### 4. Configure environment
+```bash
+cp .env.example .env
+# Edit .env with your database credentials and settings
+```
+
+#### 5. Run database migrations
+```bash
+alembic upgrade head
+```
+
+#### 6. Start Ollama (for LLM features)
+```bash
+ollama serve
+ollama pull qwen3:1.7b
+ollama pull mistral:7b
+ollama pull qwen2.5-coder:7b
+```
+
+#### 7. Start the application
+```bash
+# Chainlit chat UI
+chainlit run src/trend_report/chat/chainlit_app.py --port 8000
+
+# Or FastAPI server
+uvicorn src.api.main:app --reload
+
+# Or CLI
+quant-flow --help
+```
+
 ### Phase 0: Project Initialization
 
 This project uses a **multi-agent implementation strategy** with Claude Code, GitHub Copilot, and Gemini Code Assist working in parallel.
