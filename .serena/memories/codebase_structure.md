@@ -1,0 +1,12 @@
+# Codebase Structure (high level)
+- `src/`: main package.
+  - `agent/`: LangGraph swarm agents (core interfaces, adapters, nodes, tools, utils).
+  - `api/`: FastAPI (future phases).
+  - `backtesting/`, `fast_track/`, `profiling/`, `regime/`, `risk/`, `sectors/`, `trend_report/` (chat UI, DB), `types/`, `utils/`, `tools/`, `tasks/`.
+  - `trend_report/chat/chainlit_app.py`: Chainlit UI; `trend_report/database/`: DB connections/models.
+- `tests/`: unit, integration, performance, templates, fixtures.
+- `tasks/`: phase YAML definitions, dependency graph, assignments.
+- `docs/`: planning/improvement plans, integration guides.
+- `configs/`: YAML configs (swarm, trend_report, etc.).
+- `alembic/`: migrations; `scripts/`: agent workflow, gitlab setup; `requirements*.txt`, `pyproject.toml` tooling configs.
+- `AGENT.md`: multi-agent workflow and rules; `README.md` quickstart/vision.

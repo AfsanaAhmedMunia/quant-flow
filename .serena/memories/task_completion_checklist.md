@@ -1,0 +1,11 @@
+# Task Completion Checklist
+- Before start: ensure dependencies met; run `python scripts/agent_workflow/pre_work_check.py --task-id <id>`; create git worktree branch feature/<task>.
+- Update task YAML: add `status: IN_PROGRESS`, `started_date: YYYY-MM-DD` for the task.
+- Implement changes following agent role scope and code style.
+- Validate locally: run relevant tests (pytest), lint (ruff), type checks (mypy), formatting (black/isort) as appropriate.
+- Ensure acceptance criteria in YAML converted to `[x]` where satisfied.
+- Update docs/test coverage as required.
+- Post-work: run `python scripts/agent_workflow/post_work_check.py --task-id <id>`.
+- Update task YAML: `status: COMPLETE`, add `completed_date`, mark acceptance checkboxes.
+- Log task in `project_handoff.json` via `log_task(...)` if applicable (per AGENT.md).
+- Commit changes per task, push branch, and create MR (if following GitLab flow). Merge conflicts escalated to Claude Code.

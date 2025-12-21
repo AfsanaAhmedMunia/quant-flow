@@ -1,0 +1,23 @@
+# Suggested Commands (macOS)
+- Environment
+  - `python3.11 -m venv .venv && source .venv/bin/activate`
+  - `pip install -r requirements.txt` or `pip install -r dev-requirements.txt`
+  - `cp .env.example .env` (edit secrets)
+- Testing
+  - `pytest` (all tests); `pytest test/unit/`; `pytest test/integration/`; `pytest --cov=src --cov-report=html`
+- Lint/format/type
+  - `ruff check .`
+  - `black src/ tests/`
+  - `isort src/ tests/`
+  - `mypy src/agent` (or module path)
+- App entry points
+  - Chainlit UI: `chainlit run src/trend_report/chat/chainlit_app.py --port 8000`
+  - FastAPI dev: `uvicorn src.api.main:app --reload`
+  - CLI: `quant-flow --help`
+- Database
+  - `alembic upgrade head`
+- Git worktrees (per AGENT.md)
+  - `git worktree add ../agent-work/<task> -b feature/<task>`
+  - Pre/Post work checks: `python scripts/agent_workflow/pre_work_check.py --task-id <id>`; `python scripts/agent_workflow/post_work_check.py --task-id <id>`
+- Ollama models
+  - `ollama serve`; `ollama pull qwen3:1.7b`; `ollama pull mistral:7b`; `ollama pull qwen2.5-coder:7b`
