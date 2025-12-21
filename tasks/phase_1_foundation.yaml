@@ -1,0 +1,1133 @@
+# Phase 1: Foundation & Data Quality
+# Duration: Weeks 1-2 (2 weeks)
+# Total Effort: 92 hours
+# Prerequisites: Phase 0 complete
+
+phase:
+  id: "PHASE-1"
+  name: "Foundation & Data Quality"
+  duration_weeks: 2
+  total_hours: 92
+  prerequisites: ["PHASE-0"]
+
+  epics:
+    - id: "EPIC-1.1"
+      title: "Security Fixes"
+      description: "Critical security vulnerabilities - SQL injection, XSS, secrets management"
+      labels: ["~phase::1", "~priority::critical", "~security"]
+
+      stories:
+        - id: "STORY-1.1"
+          title: "SQL Injection Prevention"
+          description: "Fix all SQL injection vulnerabilities using parameterized queries"
+          estimate_hours: 12
+
+          tasks:
+            - id: "P1.1.1a"
+              title: "Audit codebase for SQL injection vulnerabilities"
+              description: |
+                Scan entire codebase for SQL injection risks.
+
+                **Acceptance Criteria:**
+                - [ ] Use Bandit to scan: `bandit -r src/ -f json > security_report.json`
+                - [ ] Manually review all database query files
+                - [ ] Document all vulnerable query patterns found
+                - [ ] Create vulnerability report with severity levels
+                - [ ] Prioritize fixes (critical → high → medium)
+
+                **Files to Review:**
+                - src/trend_report/database/*.py
+                - Any files with `execute()`, `executemany()`, or raw SQL
+
+                **Output:**
+                - docs/security_audit_report.md with findings
+
+              estimate_hours: 2
+              labels: ["~type::security", "~priority::critical"]
+              assigned_agent: "claude-code"
+              critical_path: true
+              blocks: ["P1.1.1b"]
+
+              validation:
+                pre_work:
+                  - "Phase 0 complete (P0.2.1 pyproject.toml exists)"
+                  - "Bandit installed: pip install bandit"
+                post_work:
+                  - "security_audit_report.md created in docs/"
+                  - "All SQL query locations documented"
+                  - "Severity levels assigned to each vulnerability"
+
+            - id: "P1.1.1b"
+              title: "Replace string concatenation with parameterized queries - Part 1"
+              description: |
+                Fix CRITICAL severity SQL injections (first half).
+
+                **Pattern to Fix:**
+                ```python
+                # BAD (SQL injection risk)
+                query = f"SELECT * FROM stocks WHERE symbol = '{symbol}'"
+                cursor.execute(query)
+
+                # GOOD (parameterized)
+                query = "SELECT * FROM stocks WHERE symbol = %s"
+                cursor.execute(query, (symbol,))
+                ```
+
+                **Acceptance Criteria:**
+                - [ ] Fix all CRITICAL severity issues (first 50%)
+                - [ ] Use psycopg2 parameterized queries (%s placeholders)
+                - [ ] Test each fix with malicious input ('; DROP TABLE--)
+                - [ ] Add unit tests for each fixed query
+                - [ ] No Bandit SQL injection warnings for fixed code
+
+                **Files to Fix:**
+                - Based on security_audit_report.md (first half)
+
+              estimate_hours: 3
+              labels: ["~type::bugfix", "~priority::critical", "~security"]
+              assigned_agent: "claude-code"
+              critical_path: true
+              depends_on: ["P1.1.1a"]
+              blocks: ["P1.1.1c"]
+
+              validation:
+                pre_work:
+                  - "P1.1.1a complete (audit report exists)"
+                post_work:
+                  - "bandit -r src/ shows reduced SQL injection warnings"
+                  - "All fixed queries use parameterization"
+                  - "Unit tests pass with malicious input"
+
+            - id: "P1.1.1c"
+              title: "Replace string concatenation with parameterized queries - Part 2"
+              description: |
+                Fix CRITICAL severity SQL injections (second half).
+
+                Same approach as P1.1.1b, covering remaining files.
+
+                **Acceptance Criteria:**
+                - [ ] Fix all remaining CRITICAL severity issues
+                - [ ] All database queries use parameterization
+                - [ ] Comprehensive test suite for all queries
+                - [ ] Zero CRITICAL Bandit warnings
+
+              estimate_hours: 3
+              labels: ["~type::bugfix", "~priority::critical", "~security"]
+              assigned_agent: "claude-code"
+              critical_path: true
+              depends_on: ["P1.1.1b"]
+
+              validation:
+                post_work:
+                  - "bandit -r src/ -lll shows zero HIGH/CRITICAL SQL issues"
+                  - "All queries parameterized"
+                  - "pytest test/unit/test_database_security.py passes"
+
+            - id: "P1.1.1d"
+              title: "Add input validation for all database parameters"
+              description: |
+                Validate all user inputs before database queries.
+
+                **Acceptance Criteria:**
+                - [ ] Create validation module: src/utils/validators.py
+                - [ ] Implement validators: validate_ticker(), validate_date(), validate_int()
+                - [ ] Apply validation to all API endpoints
+                - [ ] Apply validation to all CLI commands
+                - [ ] Reject invalid input with clear error messages
+                - [ ] Unit tests for validators (normal + edge cases)
+
+                **Validation Rules:**
+                - Tickers: 1-20 chars, alphanumeric + dash/dot
+                - Dates: ISO format (YYYY-MM-DD)
+                - Integers: Range validation, no SQL keywords
+
+              estimate_hours: 2
+              labels: ["~type::feature", "~priority::high", "~security"]
+              assigned_agent: "gemini"
+              depends_on: ["P1.1.1c"]
+
+              validation:
+                post_work:
+                  - "src/utils/validators.py exists with all validators"
+                  - "pytest test/unit/test_validators.py passes"
+                  - "Validators reject malicious input"
+
+            - id: "P1.1.1e"
+              title: "Create security testing suite for SQL injection"
+              description: |
+                Comprehensive test suite for SQL injection prevention.
+
+                **Acceptance Criteria:**
+                - [ ] Test file: test/security/test_sql_injection.py
+                - [ ] Test all database query functions
+                - [ ] Use SQLMap-style injection patterns
+                - [ ] Test: ', ", --, ;, UNION, DROP, etc.
+                - [ ] All tests pass (queries safely handle malicious input)
+                - [ ] Document test cases and expected behavior
+
+                **Test Patterns:**
+                - Classic: ' OR '1'='1
+                - Comment: --
+                - Stacked queries: ; DROP TABLE
+                - Union: ' UNION SELECT
+
+              estimate_hours: 2
+              labels: ["~type::test", "~priority::critical", "~security"]
+              assigned_agent: "gemini"
+              depends_on: ["P1.1.1d"]
+
+              validation:
+                post_work:
+                  - "test/security/test_sql_injection.py exists"
+                  - "pytest test/security/ -v passes (all injection attempts fail)"
+                  - "Coverage report shows all query functions tested"
+
+        - id: "STORY-1.2"
+          title: "XSS Prevention"
+          description: "Prevent cross-site scripting in web interfaces"
+          estimate_hours: 6
+
+          tasks:
+            - id: "P1.1.2a"
+              title: "Sanitize all user input in Chainlit chat interface"
+              description: |
+                Prevent XSS attacks in chat UI.
+
+                **Acceptance Criteria:**
+                - [ ] Use bleach library for HTML sanitization
+                - [ ] Escape all user input before display
+                - [ ] Whitelist allowed HTML tags (if any)
+                - [ ] Sanitize message content, user names, file names
+                - [ ] Test with XSS payloads: <script>alert('XSS')</script>
+
+                **Files to Update:**
+                - src/trend_report/chat/chainlit_app.py
+                - Any message rendering functions
+
+              estimate_hours: 3
+              labels: ["~type::security", "~priority::high"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.1.1e"]
+
+              validation:
+                post_work:
+                  - "bleach sanitization applied to all user inputs"
+                  - "XSS test payloads rendered as plain text (not executed)"
+                  - "pytest test/security/test_xss.py passes"
+
+            - id: "P1.1.2b"
+              title: "Add Content Security Policy headers to FastAPI"
+              description: |
+                Implement CSP headers to prevent XSS.
+
+                **Acceptance Criteria:**
+                - [ ] Add CSP middleware to FastAPI app
+                - [ ] Configure CSP: default-src 'self'; script-src 'self'
+                - [ ] Test CSP blocks inline scripts
+                - [ ] Document CSP policy in README
+
+                **File:**
+                - src/api/main.py (when created in Phase 4)
+                - For now: Create middleware template
+
+              estimate_hours: 2
+              labels: ["~type::security", "~priority::medium"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.1.2a"]
+
+              validation:
+                post_work:
+                  - "CSP middleware template created"
+                  - "Documentation added"
+
+            - id: "P1.1.2c"
+              title: "Create XSS testing suite"
+              description: |
+                Test suite for XSS prevention.
+
+                **Test Cases:**
+                - <script> tags
+                - onclick= handlers
+                - javascript: URLs
+                - data: URLs with base64 scripts
+
+              estimate_hours: 1
+              labels: ["~type::test", "~priority::medium", "~security"]
+              assigned_agent: "gemini"
+              depends_on: ["P1.1.2a"]
+
+              validation:
+                post_work:
+                  - "test/security/test_xss.py comprehensive"
+                  - "All XSS payloads neutralized"
+
+        - id: "STORY-1.3"
+          title: "Secrets Management"
+          description: "Secure handling of API keys, database credentials"
+          estimate_hours: 2
+
+          tasks:
+            - id: "P1.1.3a"
+              title: "Implement environment variable-based secrets"
+              description: |
+                Load all secrets from .env file, never hardcode.
+
+                **Acceptance Criteria:**
+                - [ ] Use python-dotenv to load .env
+                - [ ] Create secrets module: src/utils/secrets.py
+                - [ ] Environment variables for: DB_PASSWORD, API_KEYS, JWT_SECRET
+                - [ ] Raise error if required secrets missing
+                - [ ] Update .env.example with all secret placeholders
+
+                **No secrets in:**
+                - Git repository (checked by pre-commit hook)
+                - Code files
+                - Logs
+
+              estimate_hours: 1
+              labels: ["~type::security", "~priority::critical"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.1.2c"]
+
+              validation:
+                post_work:
+                  - "src/utils/secrets.py exists"
+                  - "All secrets loaded from environment"
+                  - "git log doesn't contain secrets"
+                  - "pytest test/unit/test_secrets.py passes"
+
+            - id: "P1.1.3b"
+              title: "Add pre-commit hook to prevent secret commits"
+              description: |
+                Detect and block secrets in git commits.
+
+                **Acceptance Criteria:**
+                - [ ] Add detect-secrets to pre-commit config
+                - [ ] Configure patterns: API keys, passwords, tokens
+                - [ ] Test hook blocks commits with secrets
+                - [ ] Create baseline: detect-secrets scan > .secrets.baseline
+
+              estimate_hours: 1
+              labels: ["~type::security", "~priority::high"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.1.3a"]
+
+              validation:
+                post_work:
+                  - "detect-secrets in .pre-commit-config.yaml"
+                  - "Hook blocks secret commits"
+                  - ".secrets.baseline generated"
+
+    - id: "EPIC-1.2"
+      title: "Data Quality Monitoring"
+      description: "Systematic data quality scoring and alerting"
+      labels: ["~phase::1", "~priority::high"]
+
+      stories:
+        - id: "STORY-1.2"
+          title: "Data Quality Framework"
+          description: "Quality score calculation and monitoring"
+          estimate_hours: 16
+
+          tasks:
+            - id: "P1.2.1a"
+              title: "Create DataQualityChecker base class"
+              description: |
+                Foundation for data quality monitoring.
+
+                **Acceptance Criteria:**
+                - [ ] File: src/data_quality/checker.py
+                - [ ] Class: DataQualityChecker
+                - [ ] Methods: check_completeness(), check_consistency(), calculate_score()
+                - [ ] Returns: DataQualityResult with score 0-1
+                - [ ] Type hints for all methods
+
+              estimate_hours: 2
+              labels: ["~type::feature", "~priority::high"]
+              assigned_agent: "claude-code"
+              critical_path: true
+              depends_on: ["P1.1.3b"]
+              blocks: ["P1.2.1b"]
+
+              validation:
+                post_work:
+                  - "src/data_quality/checker.py exists"
+                  - "DataQualityChecker class defined"
+                  - "mypy src/data_quality/ passes"
+
+            - id: "P1.2.1b"
+              title: "Implement completeness checks"
+              description: |
+                Check for missing data (gaps, nulls).
+
+                **Checks:**
+                - Missing dates in time series
+                - NULL values in required columns
+                - Zero volumes (suspicious)
+                - Price = 0 (data error)
+
+                **Score Calculation:**
+                - 100% complete = 1.0
+                - 95% complete = 0.95
+                - <90% complete = 0.0 (unusable)
+
+              estimate_hours: 3
+              labels: ["~type::feature", "~priority::high"]
+              assigned_agent: "claude-code"
+              depends_on: ["P1.2.1a"]
+
+              validation:
+                post_work:
+                  - "check_completeness() method works"
+                  - "pytest test/unit/test_data_quality.py::test_completeness passes"
+                  - "Detects missing dates, NULL values, zero prices"
+
+            - id: "P1.2.1c"
+              title: "Implement consistency checks"
+              description: |
+                Check for data inconsistencies and outliers.
+
+                **Checks:**
+                - High > Low (must be true)
+                - Close within [Low, High]
+                - Open within reasonable range of previous close
+                - Volume outliers (>10x average = suspicious)
+                - Price spike detection (>20% change)
+
+              estimate_hours: 3
+              labels: ["~type::feature", "~priority::high"]
+              assigned_agent: "claude-code"
+              depends_on: ["P1.2.1b"]
+
+              validation:
+                post_work:
+                  - "check_consistency() detects invalid OHLC"
+                  - "Detects volume/price outliers"
+                  - "pytest test/unit/test_data_quality.py::test_consistency passes"
+
+            - id: "P1.2.1d"
+              title: "Implement quality score aggregation"
+              description: |
+                Combine all checks into single quality score.
+
+                **Formula:**
+                ```
+                score = (
+                    completeness_score * 0.5 +
+                    consistency_score * 0.3 +
+                    freshness_score * 0.2
+                )
+                ```
+
+                **Thresholds:**
+                - ≥0.9: Excellent
+                - 0.7-0.9: Good
+                - 0.5-0.7: Fair (warn user)
+                - <0.5: Poor (reject analysis)
+
+              estimate_hours: 2
+              labels: ["~type::feature", "~priority::high"]
+              assigned_agent: "claude-code"
+              depends_on: ["P1.2.1c"]
+
+              validation:
+                post_work:
+                  - "calculate_score() returns 0-1 value"
+                  - "Score reflects all check results"
+                  - "pytest test/unit/test_data_quality.py::test_score passes"
+
+            - id: "P1.2.1e"
+              title: "Create data quality alert system"
+              description: |
+                Alert on poor data quality.
+
+                **Acceptance Criteria:**
+                - [ ] Log warnings for quality score <0.7
+                - [ ] Raise DataQualityError for score <0.5
+                - [ ] Include details: which checks failed, affected date range
+                - [ ] Store quality scores in database (for trending)
+
+              estimate_hours: 2
+              labels: ["~type::feature", "~priority::medium"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.2.1d"]
+
+              validation:
+                post_work:
+                  - "Warnings logged for borderline quality"
+                  - "Errors raised for poor quality"
+                  - "pytest test/unit/test_data_quality.py::test_alerts passes"
+
+            - id: "P1.2.1f"
+              title: "Add data quality reporting dashboard (CLI)"
+              description: |
+                CLI command to view data quality metrics.
+
+                **Command:**
+                ```bash
+                quant-flow data-quality --ticker GP
+                quant-flow data-quality --all --min-score 0.8
+                ```
+
+                **Output:**
+                - Quality score
+                - Issues found
+                - Date range analyzed
+                - Recommendations
+
+              estimate_hours: 2
+              labels: ["~type::feature", "~priority::medium"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.2.1e"]
+
+              validation:
+                post_work:
+                  - "CLI command works"
+                  - "Output is human-readable"
+                  - "pytest test/integration/test_cli_data_quality.py passes"
+
+            - id: "P1.2.1g"
+              title: "Write comprehensive data quality tests"
+              description: |
+                Test suite for all data quality scenarios.
+
+                **Test Cases:**
+                - Perfect data (score = 1.0)
+                - Missing 5% of days (score ~0.95)
+                - NULL values (score <0.9)
+                - Invalid OHLC (score <0.7)
+                - Multiple issues (score <0.5, raises error)
+
+              estimate_hours: 2
+              labels: ["~type::test", "~priority::high"]
+              assigned_agent: "gemini"
+              depends_on: ["P1.2.1f"]
+
+              validation:
+                post_work:
+                  - "test/unit/test_data_quality.py comprehensive"
+                  - "All scenarios tested"
+                  - "pytest test/unit/test_data_quality.py -v passes"
+                  - "Coverage >90% for data_quality module"
+
+    - id: "EPIC-1.3"
+      title: "Database Schema & Storage"
+      description: "PostgreSQL schema, migrations, indicator storage"
+      labels: ["~phase::1", "~priority::critical"]
+
+      stories:
+        - id: "STORY-1.3.1"
+          title: "Database Connection Management"
+          estimate_hours: 6
+
+          tasks:
+            - id: "P1.3.1a"
+              title: "Create database connection class with pooling"
+              description: |
+                Singleton connection manager with SQLAlchemy.
+
+                **Acceptance Criteria:**
+                - [ ] File: src/database/connection.py
+                - [ ] Use SQLAlchemy create_engine with pool
+                - [ ] Pool size: 10 (configurable via .env)
+                - [ ] Connection timeout: 30s
+                - [ ] Test connection on startup
+                - [ ] Graceful error handling for connection failures
+
+              estimate_hours: 3
+              labels: ["~type::feature", "~priority::critical"]
+              assigned_agent: "copilot"
+              critical_path: true
+              depends_on: ["P1.2.1g"]
+              blocks: ["P1.3.2a"]
+
+              validation:
+                post_work:
+                  - "src/database/connection.py exists"
+                  - "Connection pooling configured"
+                  - "pytest test/unit/test_database_connection.py passes"
+
+            - id: "P1.3.1b"
+              title: "Add connection retry logic and error handling"
+              description: |
+                Robust connection handling with retries.
+
+                **Features:**
+                - Retry 3 times on connection failure
+                - Exponential backoff: 1s, 2s, 4s
+                - Log connection errors
+                - Raise clear error after retries exhausted
+
+              estimate_hours: 2
+              labels: ["~type::feature", "~priority::high"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.3.1a"]
+
+              validation:
+                post_work:
+                  - "Connection retries work"
+                  - "pytest test/unit/test_connection_retry.py passes"
+
+            - id: "P1.3.1c"
+              title: "Create database session context manager"
+              description: |
+                Context manager for safe database sessions.
+
+                **Usage:**
+                ```python
+                with get_db_session() as session:
+                    result = session.query(Stock).all()
+                # Auto-commit or rollback
+                ```
+
+              estimate_hours: 1
+              labels: ["~type::feature", "~priority::high"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.3.1b"]
+
+              validation:
+                post_work:
+                  - "Context manager works"
+                  - "Auto-rollback on error"
+                  - "pytest test/unit/test_session_manager.py passes"
+
+        - id: "STORY-1.3.2"
+          title: "Database Schema Creation"
+          estimate_hours: 18
+
+          tasks:
+            - id: "P1.3.2a"
+              title: "Create base SQLAlchemy models (scrips, stock_data)"
+              description: |
+                Core tables for stock data.
+
+                **Tables:**
+                1. scrips (ticker symbol master list)
+                2. stock_data (OHLCV time series)
+
+                **File:** src/database/models.py
+
+              estimate_hours: 3
+              labels: ["~type::feature", "~priority::critical"]
+              assigned_agent: "copilot"
+              critical_path: true
+              depends_on: ["P1.3.1c"]
+              blocks: ["P1.3.2b"]
+
+              validation:
+                post_work:
+                  - "src/database/models.py exists"
+                  - "Stock, StockData models defined"
+                  - "mypy src/database/models.py passes"
+
+            - id: "P1.3.2b"
+              title: "Create indicators table model"
+              description: |
+                Table for daily indicator snapshots.
+
+                **Schema:**
+                - scrip (FK to scrips)
+                - date
+                - indicator_name (rsi, macd, sma_20, etc.)
+                - value (JSONB for complex indicators)
+                - created_at
+
+              estimate_hours: 2
+              labels: ["~type::feature", "~priority::critical"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.3.2a"]
+
+              validation:
+                post_work:
+                  - "Indicator model added to models.py"
+                  - "JSONB column for flexible storage"
+
+            - id: "P1.3.2c"
+              title: "Create stock_profiles table model"
+              description: |
+                Stock-specific calibration data.
+
+                **Columns:**
+                - scrip, sector, volatility_category
+                - rsi_overbought, rsi_oversold
+                - typical_volume, support_levels, resistance_levels
+                - last_calibrated_at
+
+              estimate_hours: 2
+              labels: ["~type::feature", "~priority::critical"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.3.2b"]
+
+              validation:
+                post_work:
+                  - "StockProfile model added"
+
+            - id: "P1.3.2d"
+              title: "Create signal_history table model"
+              description: |
+                Track all generated signals for backtesting.
+
+                **Columns:**
+                - signal_id, scrip, signal_date, signal_type
+                - confidence, entry_price, target_price, stop_loss
+                - outcome_date, outcome_price, outcome_result
+                - decision_tree (JSONB)
+
+              estimate_hours: 3
+              labels: ["~type::feature", "~priority::critical"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.3.2c"]
+
+              validation:
+                post_work:
+                  - "SignalHistory model added"
+                  - "Outcome tracking fields present"
+
+            - id: "P1.3.2e"
+              title: "Create market_regimes table model"
+              description: |
+                Daily market regime classification.
+
+                **Columns:**
+                - regime_date, regime_type (bull/bear/sideways/volatile)
+                - dse_broad_index, volatility_index
+                - trend_strength, regime_confidence
+
+              estimate_hours: 2
+              labels: ["~type::feature", "~priority::high"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.3.2d"]
+
+              validation:
+                post_work:
+                  - "MarketRegime model added"
+
+            - id: "P1.3.2f"
+              title: "Create Alembic migrations for all tables"
+              description: |
+                Database migration scripts.
+
+                **Acceptance Criteria:**
+                - [ ] alembic init alembic
+                - [ ] Configure alembic.ini with DATABASE_URL
+                - [ ] Create initial migration: alembic revision --autogenerate
+                - [ ] Review migration SQL
+                - [ ] Add indexes for performance (scrip, date)
+
+              estimate_hours: 3
+              labels: ["~type::feature", "~priority::critical"]
+              assigned_agent: "copilot"
+              critical_path: true
+              depends_on: ["P1.3.2e"]
+              blocks: ["P1.3.3a"]
+
+              validation:
+                post_work:
+                  - "alembic/versions/*.py migration exists"
+                  - "Migration reviewed and tested"
+                  - "alembic upgrade head works (in test DB)"
+
+            - id: "P1.3.2g"
+              title: "Add database indexes for query performance"
+              description: |
+                Optimize common queries with indexes.
+
+                **Indexes:**
+                - stock_data: (scrip, date)
+                - indicators: (scrip, date, indicator_name)
+                - signal_history: (scrip, signal_date)
+                - stock_profiles: (scrip)
+
+              estimate_hours: 2
+              labels: ["~type::feature", "~priority::medium"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.3.2f"]
+
+              validation:
+                post_work:
+                  - "Indexes created in migration"
+                  - "EXPLAIN shows index usage"
+
+            - id: "P1.3.2h"
+              title: "Write database model tests"
+              description: |
+                Test suite for all models.
+
+                **Tests:**
+                - Model creation
+                - Relationships (FKs)
+                - Constraints (NOT NULL, UNIQUE)
+                - JSONB storage and retrieval
+
+              estimate_hours: 2
+              labels: ["~type::test", "~priority::high"]
+              assigned_agent: "gemini"
+              depends_on: ["P1.3.2g"]
+
+              validation:
+                post_work:
+                  - "test/unit/test_database_models.py comprehensive"
+                  - "All models tested"
+                  - "pytest test/unit/test_database_models.py passes"
+
+        - id: "STORY-1.3.3"
+          title: "Database Migration & Seeding"
+          estimate_hours: 8
+
+          tasks:
+            - id: "P1.3.3a"
+              title: "Apply migrations to development database"
+              description: |
+                Set up dev database with schema.
+
+                **Steps:**
+                1. Create PostgreSQL database: gibd_quant_dev
+                2. Run: alembic upgrade head
+                3. Verify all tables created
+                4. Document setup in README
+
+              estimate_hours: 2
+              labels: ["~type::setup", "~priority::critical"]
+              assigned_agent: "copilot"
+              critical_path: true
+              depends_on: ["P1.3.2f"]
+              blocks: ["PHASE-2"]
+
+              validation:
+                post_work:
+                  - "Database exists and schema applied"
+                  - "All tables present: \\dt in psql"
+                  - "README has setup instructions"
+
+            - id: "P1.3.3b"
+              title: "Create database seeding script for DSE stocks"
+              description: |
+                Populate scrips table with DSE ticker symbols.
+
+                **Script:** scripts/seed_database.py
+
+                **Data:**
+                - Load DSE stock list (CSV or scrape)
+                - Insert into scrips table
+                - ~300-400 DSE stocks
+
+              estimate_hours: 3
+              labels: ["~type::feature", "~priority::high"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.3.3a"]
+
+              validation:
+                post_work:
+                  - "scripts/seed_database.py exists"
+                  - "Can run: python scripts/seed_database.py"
+                  - "scrips table populated"
+
+            - id: "P1.3.3c"
+              title: "Add sample data for testing (GP, SQURPHARMA, BATBC)"
+              description: |
+                Load sample historical data for 3 stocks.
+
+                **Purpose:** Enable testing without full data load
+
+                **Data:**
+                - 1 year of OHLCV for GP, SQURPHARMA, BATBC
+                - Store in fixtures/sample_stock_data.csv
+
+              estimate_hours: 2
+              labels: ["~type::setup", "~priority::medium"]
+              assigned_agent: "gemini"
+              depends_on: ["P1.3.3b"]
+
+              validation:
+                post_work:
+                  - "fixtures/sample_stock_data.csv exists"
+                  - "Stock data for 3 tickers in database"
+
+            - id: "P1.3.3d"
+              title: "Write database integration tests"
+              description: |
+                End-to-end database tests.
+
+                **Tests:**
+                - Connection pooling
+                - CRUD operations
+                - Transactions (commit/rollback)
+                - Migration up/down
+
+              estimate_hours: 2
+              labels: ["~type::test", "~priority::high"]
+              assigned_agent: "gemini"
+              depends_on: ["P1.3.3c"]
+
+              validation:
+                post_work:
+                  - "test/integration/test_database.py exists"
+                  - "pytest test/integration/test_database.py passes"
+
+        - id: "STORY-1.3.4"
+          title: "Daily Indicator Snapshot Storage"
+          estimate_hours: 8
+
+          tasks:
+            - id: "P1.3.4a"
+              title: "Create indicator storage service"
+              description: |
+                Service to store/retrieve daily indicators.
+
+                **File:** src/database/indicator_storage.py
+
+                **Methods:**
+                - store_indicators(scrip, date, indicators_dict)
+                - get_indicators(scrip, date)
+                - get_indicators_range(scrip, start_date, end_date)
+
+              estimate_hours: 3
+              labels: ["~type::feature", "~priority::high"]
+              assigned_agent: "claude-code"
+              depends_on: ["P1.3.3d"]
+
+              validation:
+                post_work:
+                  - "src/database/indicator_storage.py exists"
+                  - "All methods implemented"
+                  - "mypy passes"
+
+            - id: "P1.3.4b"
+              title: "Implement JSONB storage for complex indicators"
+              description: |
+                Store multi-value indicators efficiently.
+
+                **Complex Indicators:**
+                - Bollinger Bands: {upper, middle, lower}
+                - MACD: {macd, signal, histogram}
+                - Timeframe data: {5d, 20d, 50d, 200d}
+
+                **Use PostgreSQL JSONB for fast queries**
+
+              estimate_hours: 2
+              labels: ["~type::feature", "~priority::high"]
+              assigned_agent: "claude-code"
+              depends_on: ["P1.3.4a"]
+
+              validation:
+                post_work:
+                  - "JSONB storage works"
+                  - "Can query nested values"
+                  - "pytest test/unit/test_indicator_storage.py passes"
+
+            - id: "P1.3.4c"
+              title: "Add caching layer for indicator retrieval"
+              description: |
+                Cache recent indicator lookups in memory.
+
+                **Strategy:**
+                - LRU cache: 1000 most recent queries
+                - TTL: 1 hour
+                - Use functools.lru_cache or cachetools
+
+              estimate_hours: 2
+              labels: ["~type::feature", "~priority::medium"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.3.4b"]
+
+              validation:
+                post_work:
+                  - "Caching implemented"
+                  - "Cache hit/miss logged"
+                  - "pytest test/unit/test_indicator_cache.py passes"
+
+            - id: "P1.3.4d"
+              title: "Write indicator storage tests"
+              description: |
+                Test all storage operations.
+
+                **Tests:**
+                - Store and retrieve simple indicators
+                - Store and retrieve complex (JSONB)
+                - Date range queries
+                - Cache performance
+
+              estimate_hours: 2
+              labels: ["~type::test", "~priority::high"]
+              assigned_agent: "gemini"
+              depends_on: ["P1.3.4c"]
+
+              validation:
+                post_work:
+                  - "test/unit/test_indicator_storage.py comprehensive"
+                  - "All storage methods tested"
+                  - "pytest passes"
+
+    - id: "EPIC-1.4"
+      title: "CLI Enhancement"
+      description: "Complete CLI commands with proper error handling"
+      labels: ["~phase::1", "~priority::medium"]
+
+      stories:
+        - id: "STORY-1.4"
+          title: "CLI Command Implementation"
+          estimate_hours: 10
+
+          tasks:
+            - id: "P1.4.1a"
+              title: "Implement 'analyze' command with validation"
+              description: |
+                CLI command to analyze a single stock.
+
+                **Command:**
+                ```bash
+                quant-flow analyze GP
+                quant-flow analyze GP --date 2025-12-20
+                quant-flow analyze GP --timeframes 5,20,50,200
+                ```
+
+                **Features:**
+                - Validate ticker exists in database
+                - Use Fast Track pipeline (when available)
+                - Display results in human-readable format
+                - Error handling for missing data
+
+              estimate_hours: 3
+              labels: ["~type::feature", "~priority::medium"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.3.4d", "P1.1.1d"]
+
+              validation:
+                post_work:
+                  - "CLI command works"
+                  - "Input validation applied"
+                  - "pytest test/integration/test_cli_analyze.py passes"
+
+            - id: "P1.4.1b"
+              title: "Implement 'batch' command with progress bar"
+              description: |
+                Analyze multiple stocks in batch.
+
+                **Command:**
+                ```bash
+                quant-flow batch --all
+                quant-flow batch --tickers GP,SQURPHARMA,BATBC
+                quant-flow batch --file tickers.txt
+                ```
+
+                **Features:**
+                - Progress bar (tqdm)
+                - Parallel processing option
+                - Output to JSON/CSV
+
+              estimate_hours: 3
+              labels: ["~type::feature", "~priority::medium"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.4.1a"]
+
+              validation:
+                post_work:
+                  - "Batch command works"
+                  - "Progress bar displays"
+                  - "Output files generated"
+
+            - id: "P1.4.1c"
+              title: "Implement 'calibrate' command for stock profiling"
+              description: |
+                CLI to run stock calibration.
+
+                **Command:**
+                ```bash
+                quant-flow calibrate GP
+                quant-flow calibrate --all
+                ```
+
+                **Placeholder for Phase 3 functionality**
+
+              estimate_hours: 2
+              labels: ["~type::feature", "~priority::low"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.4.1b"]
+
+              validation:
+                post_work:
+                  - "Command skeleton exists"
+                  - "Returns 'Not implemented yet' message"
+
+            - id: "P1.4.1d"
+              title: "Add comprehensive CLI error handling"
+              description: |
+                Graceful error handling for all CLI commands.
+
+                **Error Types:**
+                - Invalid ticker
+                - Database connection error
+                - Missing data
+                - Permission errors
+
+                **User Experience:**
+                - Clear error messages
+                - Suggestions for fixes
+                - Exit codes (0=success, 1=error)
+
+              estimate_hours: 2
+              labels: ["~type::feature", "~priority::medium"]
+              assigned_agent: "copilot"
+              depends_on: ["P1.4.1c"]
+
+              validation:
+                post_work:
+                  - "All error scenarios handled"
+                  - "User-friendly messages"
+                  - "pytest test/integration/test_cli_errors.py passes"
+
+            - id: "P1.4.1e"
+              title: "Write CLI integration tests"
+              description: |
+                Test all CLI commands end-to-end.
+
+                **Tests:**
+                - analyze command (valid/invalid ticker)
+                - batch command (small set)
+                - Error scenarios
+                - Output format validation
+
+              estimate_hours: 2
+              labels: ["~type::test", "~priority::medium"]
+              assigned_agent: "gemini"
+              depends_on: ["P1.4.1d"]
+
+              validation:
+                post_work:
+                  - "test/integration/test_cli.py comprehensive"
+                  - "All commands tested"
+                  - "pytest test/integration/test_cli.py passes"
+
+# Phase 1 Summary
+summary:
+  total_tasks: 42
+  total_hours: 92
+  critical_path_hours: 38
+
+  deliverables:
+    - "Zero SQL injection vulnerabilities"
+    - "XSS prevention in all user inputs"
+    - "Secrets managed via environment variables"
+    - "Data quality monitoring operational (score calculation, alerts)"
+    - "Complete PostgreSQL schema (5 tables)"
+    - "Database migrations (Alembic)"
+    - "Indicator storage with JSONB"
+    - "CLI commands functional (analyze, batch, data-quality)"
+    - "Comprehensive test suite (unit + integration)"
+
+  success_criteria:
+    automated:
+      - "bandit -r src/ -lll shows zero HIGH/CRITICAL issues"
+      - "pytest test/ --maxfail=0 (all tests pass)"
+      - "alembic current == head (migrations applied)"
+      - "Coverage >80% for all new code"
+    manual:
+      - "Manual security review of critical paths"
+
+  next_phase:
+    id: "PHASE-2"
+    prerequisites_from_phase_1:
+      - "P1.3.3a complete (database schema ready)"
+      - "P1.1.1c complete (SQL injection fixed)"
+      - "P1.2.1d complete (data quality monitoring)"
+      - "P1.3.4a complete (indicator storage service)"
