@@ -1,0 +1,1848 @@
+# ============================================================================
+# PHASE 2: Enhanced Fast Track Engine
+# ============================================================================
+# Duration: Weeks 3-5 (3.5 weeks)
+# Prerequisites: Phase 1 completed
+# Effort: 136 hours (~50 tasks)
+# ============================================================================
+
+phase:
+  id: "PHASE-2"
+  name: "Enhanced Fast Track Engine"
+  description: "Build deterministic indicator pipeline with multi-timeframe analysis, trend detection, and conditional tool selection"
+  depends_on: ["PHASE-1"]
+  estimated_hours: 136
+  gate_criteria:
+    - "All indicators calculate correctly across timeframes"
+    - "Batch processing handles 300 stocks in <60 seconds"
+    - "CLI batch command functional with quality filtering"
+    - "Trend detection tests pass with 90%+ accuracy"
+
+# ============================================================================
+# EPIC 2.1: Core Indicator Pipeline
+# ============================================================================
+
+epics:
+  - id: "EPIC-2.1"
+    name: "Core Indicator Pipeline"
+    description: "Multi-timeframe calculator, trend detector, and conditional tool selector"
+    estimated_hours: 68
+
+    stories:
+      # ------------------------------------------------------------------------
+      # STORY 2.1.1: Multi-Timeframe Calculator
+      # ------------------------------------------------------------------------
+      - id: "STORY-2.1.1"
+        name: "Multi-Timeframe Calculator"
+        description: "Calculate indicators across multiple timeframes (5d, 20d, 50d, 200d)"
+        estimated_hours: 16
+
+        tasks:
+          - id: "P2.1.1a"
+            title: "Create MultiTimeframeCalculator base class"
+            description: |
+              Create base calculator for multi-timeframe indicator analysis.
+
+              **File:** `src/fast_track/calculators/multi_timeframe.py`
+
+              **Acceptance Criteria:**
+              - [ ] Base class created with calculate() method
+              - [ ] Supports 4 timeframes: 5d, 20d, 50d, 200d
+              - [ ] Returns dictionary with timeframe-keyed results
+              - [ ] Error handling for insufficient data
+              - [ ] Logging for each timeframe calculation
+
+              **Code Structure:**
+              ```python
+              class MultiTimeframeCalculator:
+                  TIMEFRAMES = [5, 20, 50, 200]
+
+                  def calculate(self, data: pd.DataFrame, ticker: str) -> dict:
+                      results = {}
+                      for tf in self.TIMEFRAMES:
+                          results[f'{tf}d'] = self._calc_timeframe(data, tf)
+                      return results
+              ```
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::calculator", "~priority::critical"]
+            assigned_agent: "claude-code"
+            critical_path: true
+
+            validation:
+              pre_work:
+                - "Phase 1 complete"
+                - "Directory src/fast_track/calculators/ exists"
+
+              post_work:
+                - "File src/fast_track/calculators/multi_timeframe.py exists"
+                - "MultiTimeframeCalculator class defined"
+                - "All 4 timeframes supported"
+                - "Unit tests pass: pytest tests/test_multi_timeframe.py::test_base_class -v"
+
+          - id: "P2.1.1b"
+            title: "Implement 5-day timeframe RSI calculation"
+            description: |
+              Calculate RSI for 5-day rolling window.
+
+              **Method:** `_calc_rsi_5d(data)`
+
+              **Acceptance Criteria:**
+              - [ ] RSI calculated on last 5 days of data
+              - [ ] Returns single value (latest RSI)
+              - [ ] Handles edge cases (< 5 days of data)
+              - [ ] Result matches TA-Lib RSI output
+
+              **Test Case:**
+              - Input: 10 days of data
+              - Calculate: RSI on days 6-10
+              - Verify: Matches talib.RSI(data['close'][-5:], 14)
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::calculator"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.1.1a"]
+
+            validation:
+              pre_work:
+                - "P2.1.1a complete"
+              post_work:
+                - "Method _calc_rsi_5d exists"
+                - "Test passes: pytest tests/test_multi_timeframe.py::test_rsi_5d -v"
+                - "Edge case tests pass"
+
+          - id: "P2.1.1c"
+            title: "Implement 20-day, 50-day, 200-day RSI calculations"
+            description: |
+              Calculate RSI for medium and long-term timeframes.
+
+              **Methods:** `_calc_rsi_20d`, `_calc_rsi_50d`, `_calc_rsi_200d`
+
+              **Acceptance Criteria:**
+              - [ ] All three timeframe RSIs calculated
+              - [ ] Each returns latest RSI value
+              - [ ] Data validation (min days required)
+              - [ ] Results stored in timeframe dictionary
+
+              **Test Case:**
+              - 220 days of GP data
+              - Calculate all three RSIs
+              - Verify all values between 0-100
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::calculator"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.1.1b"]
+
+            validation:
+              post_work:
+                - "All three methods exist"
+                - "Test: pytest tests/test_multi_timeframe.py::test_all_rsi_timeframes -v"
+
+          - id: "P2.1.1d"
+            title: "Implement multi-timeframe SMA calculations"
+            description: |
+              Calculate SMAs for all timeframes (20, 50, 200).
+
+              **Acceptance Criteria:**
+              - [ ] SMA 20, 50, 200 calculated for each timeframe
+              - [ ] Results array (not just latest value) returned
+              - [ ] Handles insufficient data gracefully
+
+              **Code Pattern:**
+              ```python
+              results['sma_20'] = talib.SMA(data['close'], 20)
+              results['sma_50'] = talib.SMA(data['close'], 50)
+              results['sma_200'] = talib.SMA(data['close'], 200)
+              ```
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::calculator"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.1.1c"]
+
+            validation:
+              post_work:
+                - "All SMAs calculated"
+                - "Test: pytest tests/test_multi_timeframe.py::test_sma_timeframes -v"
+
+          - id: "P2.1.1e"
+            title: "Implement timeframe alignment checker"
+            description: |
+              Check if signals align across timeframes.
+
+              **Method:** `_check_alignment(indicators: dict) -> str`
+
+              **Acceptance Criteria:**
+              - [ ] Compares RSI across all timeframes
+              - [ ] Returns alignment status: "strong_overbought", "strong_oversold", "short_term_overbought", "conflicted", "neutral"
+              - [ ] Logic:
+                - All RSIs > 70 → "strong_overbought"
+                - All RSIs < 30 → "strong_oversold"
+                - Short-term > 70, long-term < 70 → "short_term_overbought"
+                - Mixed → "conflicted"
+
+              **Test Cases:**
+              1. All timeframes overbought → "strong_overbought"
+              2. Only 5d overbought → "short_term_overbought"
+              3. Mixed signals → "conflicted"
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::calculator", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.1.1d"]
+
+            validation:
+              post_work:
+                - "Method _check_alignment exists"
+                - "All 5 alignment states tested"
+                - "Test: pytest tests/test_multi_timeframe.py::test_alignment -v"
+
+          - id: "P2.1.1f"
+            title: "Add multi-timeframe volume analysis"
+            description: |
+              Calculate volume metrics across timeframes.
+
+              **Metrics:**
+              - Average volume per timeframe
+              - Volume trend (increasing/decreasing)
+              - RVOL (relative volume) per timeframe
+
+              **Acceptance Criteria:**
+              - [ ] Volume averages calculated for each timeframe
+              - [ ] Volume trend detected
+              - [ ] RVOL calculated (current vs average)
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::calculator"]
+            assigned_agent: "copilot"
+            depends_on: ["P2.1.1e"]
+
+            validation:
+              post_work:
+                - "Volume metrics added to results dict"
+                - "Test: pytest tests/test_multi_timeframe.py::test_volume -v"
+
+          - id: "P2.1.1g"
+            title: "Write comprehensive multi-timeframe calculator tests"
+            description: |
+              Unit and integration tests for multi-timeframe calculator.
+
+              **Test File:** `tests/test_multi_timeframe.py`
+
+              **Test Coverage:**
+              - [ ] All individual timeframe calculations
+              - [ ] Alignment detection for all states
+              - [ ] Edge cases: insufficient data, NaN handling
+              - [ ] Integration: Full calculate() method
+              - [ ] Performance: 220 days processed < 200ms
+
+              **Test Data:**
+              - Use 220 days of sample stock data
+              - Include edge cases (gaps, missing values)
+
+            estimate_hours: 4
+            labels: ["~type::test", "~component::calculator"]
+            assigned_agent: "gemini"
+            depends_on: ["P2.1.1f"]
+
+            validation:
+              post_work:
+                - "Test coverage > 90%: pytest --cov=src/fast_track/calculators/multi_timeframe tests/test_multi_timeframe.py"
+                - "All tests pass"
+                - "Performance test passes (<200ms)"
+
+      # ------------------------------------------------------------------------
+      # STORY 2.1.2: Indicator Trend Detector
+      # ------------------------------------------------------------------------
+      - id: "STORY-2.1.2"
+        name: "Indicator Trend Detector"
+        description: "Detect trends and patterns in indicator time-series (RSI reversal, BB squeeze, volume trends)"
+        estimated_hours: 24
+
+        tasks:
+          - id: "P2.1.2a"
+            title: "Create TrendDetector base class"
+            description: |
+              Base class for all trend detection methods.
+
+              **File:** `src/fast_track/analyzers/trend_detector.py`
+
+              **Acceptance Criteria:**
+              - [ ] Base class with detect_all() method
+              - [ ] Registry of detection methods
+              - [ ] Returns dictionary of detected trends
+              - [ ] Confidence scoring for each detection
+
+              **Structure:**
+              ```python
+              class TrendDetector:
+                  def detect_all(self, indicators, price_data):
+                      trends = {}
+                      trends['rsi_reversal'] = self.detect_rsi_reversal(...)
+                      trends['bb_squeeze'] = self.detect_bb_squeeze(...)
+                      trends['volume_trend'] = self.detect_volume_trend(...)
+                      return trends
+              ```
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::analyzer", "~priority::critical"]
+            assigned_agent: "claude-code"
+            critical_path: true
+            depends_on: ["P2.1.1g"]
+            blocks: ["P2.1.2b"]
+
+            validation:
+              post_work:
+                - "File src/fast_track/analyzers/trend_detector.py exists"
+                - "Base class defined"
+                - "Test: pytest tests/test_trend_detector.py::test_base -v"
+
+          - id: "P2.1.2b"
+            title: "Implement RSI reversal detection"
+            description: |
+              Detect if RSI has peaked and is reversing.
+
+              **Method:** `detect_rsi_reversal(rsi_series: List[float]) -> dict`
+
+              **Logic:**
+              1. Find peak in recent 10 periods
+              2. Check if peak is in the past (not most recent)
+              3. Calculate slope after peak
+              4. If slope < -0.5 → Reversal detected
+
+              **Acceptance Criteria:**
+              - [ ] Returns dict with: reversed (bool), peak_value, peak_index, current_slope, confidence
+              - [ ] Confidence = min(abs(slope) / 5.0, 1.0)
+              - [ ] Handles insufficient data (< 10 periods)
+
+              **Test Case:**
+              - RSI = [55, 62, 68, 72, 75, 78, 76, 74, 72, 70]
+              - Expected: reversed=True, peak=78, slope=-2.0, confidence=0.4
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::analyzer", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.1.2a"]
+
+            validation:
+              post_work:
+                - "Method detect_rsi_reversal exists"
+                - "Test: pytest tests/test_trend_detector.py::test_rsi_reversal -v"
+                - "Test case above passes"
+
+          - id: "P2.1.2c"
+            title: "Implement Bollinger Band squeeze detection"
+            description: |
+              Detect BB squeeze (narrowing) and expansion.
+
+              **Method:** `detect_bb_squeeze(bb_upper, bb_lower) -> dict`
+
+              **Logic:**
+              1. Calculate bandwidth = upper - lower
+              2. Find minimum bandwidth in recent 20 periods (squeeze point)
+              3. Compare current bandwidth to minimum
+              4. If current > min * 1.5 → Expansion detected
+              5. If current < avg * 0.7 → Squeeze ongoing
+
+              **Acceptance Criteria:**
+              - [ ] Returns: pattern, squeeze_duration, expansion_strength, breakout_likely, confidence
+              - [ ] Patterns: "expansion_after_squeeze", "squeeze_ongoing", "normal"
+              - [ ] Expansion strength = current_bw / min_bw
+
+              **Test Case:**
+              - Bandwidth = [12, 11, 9, 7, 6, 6, 6, 9, 14, 18]
+              - Expected: pattern="expansion_after_squeeze", expansion=3.0, breakout_likely=True
+
+            estimate_hours: 4
+            labels: ["~type::feature", "~component::analyzer", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.1.2b"]
+
+            validation:
+              post_work:
+                - "Method detect_bb_squeeze exists"
+                - "Test: pytest tests/test_trend_detector.py::test_bb_squeeze -v"
+
+          - id: "P2.1.2d"
+            title: "Implement volume trend detection"
+            description: |
+              Detect if volume is increasing, decreasing, or spiking.
+
+              **Method:** `detect_volume_trend(volume_series: List[int]) -> dict`
+
+              **Logic:**
+              1. Check for spike: current > avg * 3
+              2. Calculate trend: linear regression slope
+              3. Normalize rate: slope / avg_volume
+              4. Classify: increasing (>5%), decreasing (<-5%), stable
+
+              **Acceptance Criteria:**
+              - [ ] Returns: trend, rate, spike_detected, spike_magnitude, significance
+              - [ ] Trends: "spike", "increasing", "decreasing", "stable"
+              - [ ] Significance: "critical" (spike), "high" (>10%), "medium" (5-10%), "low"
+
+              **Test Cases:**
+              1. Volume = [1.2M, 1.3M, 1.5M, 1.8M, 2.2M] → trend="increasing", rate=0.15
+              2. Volume spike 5x → spike_detected=True, significance="critical"
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::analyzer"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.1.2c"]
+
+            validation:
+              post_work:
+                - "Method detect_volume_trend exists"
+                - "Test: pytest tests/test_trend_detector.py::test_volume_trend -v"
+
+          - id: "P2.1.2e"
+            title: "Add MACD convergence/divergence detection"
+            description: |
+              Detect MACD histogram convergence or divergence with price.
+
+              **Acceptance Criteria:**
+              - [ ] Detects bullish divergence (price falling, MACD rising)
+              - [ ] Detects bearish divergence (price rising, MACD falling)
+              - [ ] Returns: divergence_type, confidence
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::analyzer"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.1.2d"]
+
+            validation:
+              post_work:
+                - "Method detect_macd_divergence exists"
+                - "Test: pytest tests/test_trend_detector.py::test_macd_divergence -v"
+
+          - id: "P2.1.2f"
+            title: "Add stochastic pattern detection"
+            description: |
+              Detect stochastic %K crossing %D while oversold/overbought.
+
+              **Acceptance Criteria:**
+              - [ ] Detects oversold crossover (%K crosses %D below 20)
+              - [ ] Detects overbought crossover (%K crosses %D above 80)
+              - [ ] Returns: crossover_type, crossover_value, confidence
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::analyzer"]
+            assigned_agent: "copilot"
+            depends_on: ["P2.1.2e"]
+
+            validation:
+              post_work:
+                - "Method detect_stochastic_crossover exists"
+                - "Test: pytest tests/test_trend_detector.py::test_stochastic -v"
+
+          - id: "P2.1.2g"
+            title: "Add consolidation pattern detection"
+            description: |
+              Identify range-bound periods (consolidation) before breakouts.
+
+              **Logic:**
+              - Price trading in tight range (< 5% width) for 7+ days
+              - Breakout = price exits range on high volume
+
+              **Acceptance Criteria:**
+              - [ ] Detects consolidation periods
+              - [ ] Calculates range width
+              - [ ] Detects breakouts from consolidation
+              - [ ] Returns: is_consolidating, duration, range_width, breakout_detected
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::analyzer", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.1.2f"]
+
+            validation:
+              post_work:
+                - "Method detect_consolidation exists"
+                - "Test: pytest tests/test_trend_detector.py::test_consolidation -v"
+
+          - id: "P2.1.2h"
+            title: "Add trend quality score (R²) calculation"
+            description: |
+              Measure trend reliability using statistical correlation.
+
+              **Method:** Linear regression of price vs time over 90-day period
+              **Formula:** R² = 1 - (SSres/SStot)
+
+              **Scoring:**
+              - R² > 0.7 → Strong trend (quality score = 0.9)
+              - R² 0.4-0.7 → Moderate trend (quality score = 0.6)
+              - R² < 0.4 → Weak/choppy trend (quality score = 0.3)
+
+              **Acceptance Criteria:**
+              - [ ] Calculates R² over 90-day window
+              - [ ] Returns: r_squared, trend_quality_score, trend_direction
+              - [ ] Trend direction: "up" (slope > 0), "down" (slope < 0)
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::analyzer", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.1.2g"]
+
+            validation:
+              post_work:
+                - "Method calculate_trend_quality exists"
+                - "Test: pytest tests/test_trend_detector.py::test_trend_quality -v"
+                - "R² calculation verified against scipy"
+
+          - id: "P2.1.2i"
+            title: "Integrate all trend detectors into detect_all()"
+            description: |
+              Combine all detection methods into single detect_all() call.
+
+              **Acceptance Criteria:**
+              - [ ] detect_all() calls all 7 detection methods
+              - [ ] Returns comprehensive trends dictionary
+              - [ ] Handles errors gracefully (one failed detector doesn't break all)
+              - [ ] Performance: Full detection < 100ms
+
+            estimate_hours: 1
+            labels: ["~type::integration", "~component::analyzer"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.1.2h"]
+
+            validation:
+              post_work:
+                - "detect_all() method complete"
+                - "Test: pytest tests/test_trend_detector.py::test_detect_all -v"
+                - "Performance test passes"
+
+          - id: "P2.1.2j"
+            title: "Write comprehensive trend detector tests"
+            description: |
+              Full test suite for all trend detectors.
+
+              **Test Coverage:**
+              - [ ] Each detector individually tested
+              - [ ] Edge cases: insufficient data, NaN values
+              - [ ] Integration test for detect_all()
+              - [ ] Performance test
+              - [ ] Test with real DSE stock data
+
+              **Coverage Target:** > 90%
+
+            estimate_hours: 3
+            labels: ["~type::test", "~component::analyzer"]
+            assigned_agent: "gemini"
+            depends_on: ["P2.1.2i"]
+
+            validation:
+              post_work:
+                - "Test coverage > 90%: pytest --cov=src/fast_track/analyzers/trend_detector"
+                - "All tests pass"
+
+      # ------------------------------------------------------------------------
+      # STORY 2.1.3: Conditional Tool Selector
+      # ------------------------------------------------------------------------
+      - id: "STORY-2.1.3"
+        name: "Conditional Tool Selector"
+        description: "Intelligently select which indicators to calculate based on context"
+        estimated_hours: 12
+
+        tasks:
+          - id: "P2.1.3a"
+            title: "Create ConditionalToolSelector with core tools"
+            description: |
+              Base selector with 8 core tools always calculated.
+
+              **File:** `src/fast_track/selectors/tool_selector.py`
+
+              **Core Tools:**
+              - rsi, macd, sma_20, sma_50, sma_200, bbands, atr, obv
+
+              **Acceptance Criteria:**
+              - [ ] CORE_TOOLS constant defined
+              - [ ] select_tools(context) method returns list of tools
+              - [ ] Core tools always included in output
+              - [ ] Context parameter: dict with query, indicators, stock_profile
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::selector", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.1.2j"]
+            blocks: ["P2.1.3b"]
+
+            validation:
+              post_work:
+                - "File src/fast_track/selectors/tool_selector.py exists"
+                - "ConditionalToolSelector class defined"
+                - "Test: pytest tests/test_tool_selector.py::test_core_tools -v"
+
+          - id: "P2.1.3b"
+            title: "Add context-based tool triggers"
+            description: |
+              Add 5 context triggers to select additional tools.
+
+              **Triggers:**
+              1. High volatility (ATR spike) → Add volatility tools (natr, trange, keltner_channels)
+              2. Price near SMA_200 (< 2%) → Add support/resistance, pivot_points
+              3. Strong trend (ADX > 25) → Add trend tools (adx, aroon, ppo)
+              4. Sideways market → Add cycle indicators (ht_dcperiod, ht_trendmode)
+              5. Query contains keywords → Add relevant tools
+
+              **Acceptance Criteria:**
+              - [ ] All 5 triggers implemented
+              - [ ] Tools added conditionally based on context
+              - [ ] No duplicate tools in output
+
+              **Test Cases:**
+              1. Normal context → 8 core tools
+              2. High volatility → core + 3 volatility tools
+              3. Multiple triggers → core + all triggered tools
+
+            estimate_hours: 4
+            labels: ["~type::feature", "~component::selector", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.1.3a"]
+
+            validation:
+              post_work:
+                - "All 5 triggers implemented"
+                - "Test: pytest tests/test_tool_selector.py::test_triggers -v"
+
+          - id: "P2.1.3c"
+            title: "Add pattern recognition tools selector"
+            description: |
+              Add 60+ candlestick pattern tools from TA-Lib.
+
+              **Method:** `_get_pattern_tools() -> List[str]`
+
+              **Patterns:**
+              - hammer, inverted_hammer, engulfing, morning_star, evening_star
+              - doji, shooting_star, hanging_man, harami, piercing, dark_cloud
+              - three_white_soldiers, three_black_crows, etc. (60+ total)
+
+              **Trigger:** Query contains "pattern" keyword
+
+              **Acceptance Criteria:**
+              - [ ] All TA-Lib pattern functions listed
+              - [ ] Triggered by "pattern" in query
+              - [ ] Returns full list of pattern tools
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::selector"]
+            assigned_agent: "copilot"
+            depends_on: ["P2.1.3b"]
+
+            validation:
+              post_work:
+                - "Method _get_pattern_tools exists"
+                - "60+ pattern tools defined"
+                - "Test: pytest tests/test_tool_selector.py::test_patterns -v"
+
+          - id: "P2.1.3d"
+            title: "Add query-driven tool selection"
+            description: |
+              Parse query for keywords and select relevant tools.
+
+              **Keywords → Tools Mapping:**
+              - "fibonacci" → fibonacci_retracement
+              - "divergence" → rsi, macd, obv (ensure included)
+              - "volume" → obv, ad, adosc, mfi
+              - "volatility" → atr, natr, bbands, keltner
+
+              **Acceptance Criteria:**
+              - [ ] Query parsing implemented
+              - [ ] Tool mapping for common keywords
+              - [ ] Case-insensitive matching
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::selector"]
+            assigned_agent: "copilot"
+            depends_on: ["P2.1.3c"]
+
+            validation:
+              post_work:
+                - "Query parsing method exists"
+                - "Test: pytest tests/test_tool_selector.py::test_query_driven -v"
+
+          - id: "P2.1.3e"
+            title: "Write tool selector tests"
+            description: |
+              Comprehensive tests for all selector logic.
+
+              **Test Coverage:**
+              - [ ] Core tools always returned
+              - [ ] Each trigger tested individually
+              - [ ] Multiple triggers combined
+              - [ ] Query-driven selection
+              - [ ] Pattern tools
+              - [ ] Edge cases: empty context, malformed query
+
+              **Coverage Target:** > 85%
+
+            estimate_hours: 2
+            labels: ["~type::test", "~component::selector"]
+            assigned_agent: "gemini"
+            depends_on: ["P2.1.3d"]
+
+            validation:
+              post_work:
+                - "Test coverage > 85%: pytest --cov=src/fast_track/selectors/tool_selector"
+                - "All tests pass"
+
+# ============================================================================
+# EPIC 2.2: Indicator Pipeline & Batch Processing
+# ============================================================================
+
+  - id: "EPIC-2.2"
+    name: "Indicator Pipeline & Batch Processing"
+    description: "Complete pipeline orchestration and batch calculator"
+    estimated_hours: 32
+
+    stories:
+      # ------------------------------------------------------------------------
+      # STORY 2.2.1: Indicator Pipeline Implementation
+      # ------------------------------------------------------------------------
+      - id: "STORY-2.2.1"
+        name: "Complete Indicator Pipeline"
+        description: "Orchestrate all calculator components into unified pipeline"
+        estimated_hours: 20
+
+        tasks:
+          - id: "P2.2.1a"
+            title: "Create IndicatorPipeline base class"
+            description: |
+              Orchestration class for all indicator calculations.
+
+              **File:** `src/fast_track/indicator_pipeline.py`
+
+              **Components:**
+              - MultiTimeframeCalculator
+              - TrendDetector
+              - ConditionalToolSelector
+              - Individual calculators (momentum, overlap, volume, volatility, pattern)
+
+              **Acceptance Criteria:**
+              - [ ] Pipeline class initialized with all components
+              - [ ] calculate_all(ticker, date) method skeleton
+              - [ ] Error handling framework
+              - [ ] Logging for each pipeline step
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::pipeline", "~priority::critical"]
+            assigned_agent: "claude-code"
+            critical_path: true
+            depends_on: ["P2.1.3e"]
+            blocks: ["P2.2.1b"]
+
+            validation:
+              post_work:
+                - "File src/fast_track/indicator_pipeline.py exists"
+                - "IndicatorPipeline class defined"
+                - "Test: pytest tests/test_indicator_pipeline.py::test_init -v"
+
+          - id: "P2.2.1b"
+            title: "Implement cache check step"
+            description: |
+              Step 1 of pipeline: Check multi-layer cache.
+
+              **Method:** `_check_cache(ticker, date) -> Optional[IndicatorResult]`
+
+              **Logic:**
+              1. Check L1 cache (Redis)
+              2. If miss, check L2 cache (PostgreSQL indicator_values table)
+              3. If miss, return None (trigger calculation)
+
+              **Acceptance Criteria:**
+              - [ ] Cache check implemented
+              - [ ] Returns cached result if found
+              - [ ] Returns None if cache miss
+              - [ ] Logging for cache hits/misses
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::pipeline"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.2.1a"]
+
+            validation:
+              post_work:
+                - "Method _check_cache exists"
+                - "Test: pytest tests/test_indicator_pipeline.py::test_cache_check -v"
+
+          - id: "P2.2.1c"
+            title: "Implement data fetch and quality check step"
+            description: |
+              Steps 2-3: Fetch historical data and validate quality.
+
+              **Methods:**
+              - `_fetch_data(ticker, days=220) -> pd.DataFrame`
+              - `_check_data_quality(data) -> dict`
+
+              **Quality Checks:**
+              - Completeness (no gaps > 5 days)
+              - Reasonable price ranges (no outliers)
+              - Volume sanity checks
+              - Returns quality score 0.0-1.0
+
+              **Acceptance Criteria:**
+              - [ ] Fetches 220 days of data
+              - [ ] Quality score calculated
+              - [ ] Raises DataQualityError if score < 0.7
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::pipeline"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.2.1b"]
+
+            validation:
+              post_work:
+                - "Data fetch and quality check methods exist"
+                - "Test: pytest tests/test_indicator_pipeline.py::test_data_quality -v"
+
+          - id: "P2.2.1d"
+            title: "Implement core indicators calculation step"
+            description: |
+              Step 4: Calculate core indicators (8 tools).
+
+              **Method:** `_calculate_core(data) -> dict`
+
+              **Core Indicators:**
+              - RSI, MACD, SMA 20/50/200, BBands, ATR, OBV
+
+              **Acceptance Criteria:**
+              - [ ] All 8 core indicators calculated
+              - [ ] Results stored in dictionary
+              - [ ] Handles calculation errors
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::pipeline"]
+            assigned_agent: "copilot"
+            depends_on: ["P2.2.1c"]
+
+            validation:
+              post_work:
+                - "Method _calculate_core exists"
+                - "Test: pytest tests/test_indicator_pipeline.py::test_core_calc -v"
+
+          - id: "P2.2.1e"
+            title: "Implement conditional tool selection and calculation"
+            description: |
+              Steps 5-7: Build context, select tools, calculate additional indicators.
+
+              **Flow:**
+              1. Build context from core indicators
+              2. Call ConditionalToolSelector
+              3. Calculate selected additional indicators
+
+              **Acceptance Criteria:**
+              - [ ] Context built correctly
+              - [ ] Tools selected based on context
+              - [ ] Additional indicators calculated
+              - [ ] Results merged with core indicators
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::pipeline", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.2.1d"]
+
+            validation:
+              post_work:
+                - "Conditional calculation implemented"
+                - "Test: pytest tests/test_indicator_pipeline.py::test_conditional -v"
+
+          - id: "P2.2.1f"
+            title: "Implement trend detection and multi-timeframe analysis"
+            description: |
+              Steps 8-10: Detect trends and calculate multi-timeframe.
+
+              **Flow:**
+              1. Call TrendDetector.detect_all()
+              2. Call MultiTimeframeCalculator.calculate()
+              3. Merge results
+
+              **Acceptance Criteria:**
+              - [ ] Trends detected for all indicators
+              - [ ] Multi-timeframe analysis complete
+              - [ ] Results included in IndicatorResult
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::pipeline"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.2.1e"]
+
+            validation:
+              post_work:
+                - "Trend detection integrated"
+                - "Test: pytest tests/test_indicator_pipeline.py::test_trends -v"
+
+          - id: "P2.2.1g"
+            title: "Implement result storage step"
+            description: |
+              Step 12: Store results in cache and database.
+
+              **Method:** `_store_results(ticker, date, result)`
+
+              **Storage:**
+              1. Redis cache (L1) - TTL 1 hour
+              2. PostgreSQL indicator_values table (L2)
+              3. Update last_calculated timestamp
+
+              **Acceptance Criteria:**
+              - [ ] Results stored in Redis
+              - [ ] Results stored in PostgreSQL
+              - [ ] Storage confirmed via read-back test
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::pipeline"]
+            assigned_agent: "copilot"
+            depends_on: ["P2.2.1f"]
+
+            validation:
+              post_work:
+                - "Method _store_results exists"
+                - "Test: pytest tests/test_indicator_pipeline.py::test_storage -v"
+
+          - id: "P2.2.1h"
+            title: "Write comprehensive pipeline integration tests"
+            description: |
+              End-to-end pipeline tests.
+
+              **Test Scenarios:**
+              1. Cache hit → Returns in <10ms
+              2. Cache miss → Full calculation
+              3. Poor data quality → Raises error
+              4. High volatility → Additional volatility tools selected
+              5. Complete pipeline → All steps executed
+
+              **Performance Tests:**
+              - Single stock full calculation < 500ms
+              - Cache hit < 10ms
+
+              **Coverage Target:** > 85%
+
+            estimate_hours: 4
+            labels: ["~type::test", "~component::pipeline", "~priority::high"]
+            assigned_agent: "gemini"
+            depends_on: ["P2.2.1g"]
+
+            validation:
+              post_work:
+                - "All 5 scenarios tested"
+                - "Performance tests pass"
+                - "Test coverage > 85%: pytest --cov=src/fast_track/indicator_pipeline"
+
+      # ------------------------------------------------------------------------
+      # STORY 2.2.2: Batch Calculator
+      # ------------------------------------------------------------------------
+      - id: "STORY-2.2.2"
+        name: "Batch Processing Implementation"
+        description: "Efficient batch calculation for 300+ stocks"
+        estimated_hours: 12
+
+        tasks:
+          - id: "P2.2.2a"
+            title: "Create BatchCalculator with parallel processing"
+            description: |
+              Batch calculator using ThreadPoolExecutor.
+
+              **File:** `src/fast_track/batch_calculator.py`
+
+              **Method:** `calculate_batch(tickers: List[str]) -> Dict[str, IndicatorResult]`
+
+              **Strategy:**
+              1. Fetch all data in bulk query
+              2. Process in parallel (4 workers)
+              3. Handle errors gracefully (one failure doesn't stop batch)
+              4. Return results dict
+
+              **Acceptance Criteria:**
+              - [ ] ThreadPoolExecutor with 4 workers
+              - [ ] Bulk data fetch (single DB query)
+              - [ ] Parallel processing implemented
+              - [ ] Error handling per ticker
+
+            estimate_hours: 4
+            labels: ["~type::feature", "~component::batch", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.2.1h"]
+            blocks: ["P2.2.2b"]
+
+            validation:
+              post_work:
+                - "File src/fast_track/batch_calculator.py exists"
+                - "BatchCalculator class defined"
+                - "Test: pytest tests/test_batch_calculator.py::test_parallel -v"
+
+          - id: "P2.2.2b"
+            title: "Add bulk data fetch optimization"
+            description: |
+              Single query to fetch all tickers' data.
+
+              **Method:** `db.get_latest_stock_data_bulk(tickers, days=220)`
+
+              **Optimization:**
+              - Single SQL query with WHERE scrip IN (...)
+              - Returns dict keyed by ticker
+              - Much faster than 300 individual queries
+
+              **Acceptance Criteria:**
+              - [ ] Bulk query method implemented in database layer
+              - [ ] Returns data grouped by ticker
+              - [ ] Performance: 300 stocks fetched in < 2 seconds
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::batch", "~component::database"]
+            assigned_agent: "copilot"
+            depends_on: ["P2.2.2a"]
+
+            validation:
+              post_work:
+                - "Bulk fetch method exists"
+                - "Test: pytest tests/test_batch_calculator.py::test_bulk_fetch -v"
+                - "Performance test passes"
+
+          - id: "P2.2.2c"
+            title: "Add progress tracking and logging"
+            description: |
+              Track batch processing progress.
+
+              **Features:**
+              - Progress counter (X / N stocks processed)
+              - ETA calculation
+              - Per-ticker timing
+              - Summary statistics
+
+              **Acceptance Criteria:**
+              - [ ] Progress logged every 10 stocks
+              - [ ] ETA calculated and logged
+              - [ ] Summary stats: success count, failure count, avg time per stock
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::batch"]
+            assigned_agent: "copilot"
+            depends_on: ["P2.2.2b"]
+
+            validation:
+              post_work:
+                - "Progress tracking implemented"
+                - "Test: pytest tests/test_batch_calculator.py::test_progress -v"
+
+          - id: "P2.2.2d"
+            title: "Add result filtering and sorting"
+            description: |
+              Filter and sort batch results.
+
+              **Methods:**
+              - `filter_by_quality(results, min_score=0.8)`
+              - `sort_by_signal_strength(results)`
+
+              **Acceptance Criteria:**
+              - [ ] Can filter results by quality score
+              - [ ] Can sort by various metrics
+              - [ ] Returns filtered/sorted dict
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::batch"]
+            assigned_agent: "copilot"
+            depends_on: ["P2.2.2c"]
+
+            validation:
+              post_work:
+                - "Filter and sort methods exist"
+                - "Test: pytest tests/test_batch_calculator.py::test_filter_sort -v"
+
+          - id: "P2.2.2e"
+            title: "Optimize batch performance"
+            description: |
+              Performance tuning for 300 stocks in < 60 seconds.
+
+              **Optimizations:**
+              - Increase worker pool based on CPU cores
+              - Pre-warm cache with common calculations
+              - Minimize database round trips
+              - Profile and eliminate bottlenecks
+
+              **Acceptance Criteria:**
+              - [ ] 10 stocks in < 5 seconds
+              - [ ] 100 stocks in < 20 seconds
+              - [ ] 300 stocks in < 60 seconds (target)
+
+            estimate_hours: 2
+            labels: ["~type::optimization", "~component::batch", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.2.2d"]
+
+            validation:
+              post_work:
+                - "Performance benchmarks pass"
+                - "Test: pytest tests/test_batch_calculator.py::test_performance -v"
+
+# ============================================================================
+# EPIC 2.3: CLI Integration
+# ============================================================================
+
+  - id: "EPIC-2.3"
+    name: "CLI Batch Command Integration"
+    description: "Integrate Fast Track pipeline with CLI batch command"
+    estimated_hours: 10
+
+    stories:
+      - id: "STORY-2.3.1"
+        name: "CLI Batch Command Implementation"
+        description: "Complete batch CLI with Fast Track integration"
+        estimated_hours: 10
+
+        tasks:
+          - id: "P2.3.1a"
+            title: "Enhance batch command with Fast Track integration"
+            description: |
+              Update CLI batch command to use Fast Track pipeline.
+
+              **File:** `src/cli/commands/batch.py`
+
+              **Current:** Stub implementation
+              **Enhancement:** Use IndicatorPipeline and BatchCalculator
+
+              **Acceptance Criteria:**
+              - [ ] Integrates IndicatorPipeline
+              - [ ] Uses BatchCalculator for parallel processing
+              - [ ] Supports --mode fast flag
+              - [ ] Error handling and reporting
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::cli", "~priority::high"]
+            assigned_agent: "copilot"
+            depends_on: ["P2.2.2e"]
+            blocks: ["P2.3.1b"]
+
+            validation:
+              post_work:
+                - "Batch command uses Fast Track"
+                - "Test: pytest tests/test_cli_batch.py::test_fast_mode -v"
+
+          - id: "P2.3.1b"
+            title: "Add CLI output formatting options"
+            description: |
+              Support multiple output formats.
+
+              **Formats:**
+              - JSON (--format json)
+              - CSV (--format csv)
+              - Markdown table (--format md)
+              - Terminal table (default)
+
+              **Acceptance Criteria:**
+              - [ ] All 4 formats supported
+              - [ ] Format selected via --format flag
+              - [ ] Output written to --output path or stdout
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::cli"]
+            assigned_agent: "copilot"
+            depends_on: ["P2.3.1a"]
+
+            validation:
+              post_work:
+                - "All formats work"
+                - "Test: pytest tests/test_cli_batch.py::test_formats -v"
+
+          - id: "P2.3.1c"
+            title: "Add CLI quality score filtering"
+            description: |
+              Filter results by minimum quality score.
+
+              **Flag:** `--min-quality-score 0.8`
+
+              **Acceptance Criteria:**
+              - [ ] Filters results by quality score
+              - [ ] Only outputs stocks meeting threshold
+              - [ ] Summary shows filtered count
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::cli"]
+            assigned_agent: "copilot"
+            depends_on: ["P2.3.1b"]
+
+            validation:
+              post_work:
+                - "Quality filtering works"
+                - "Test: pytest tests/test_cli_batch.py::test_quality_filter -v"
+
+          - id: "P2.3.1d"
+            title: "Add CLI trend detection flags"
+            description: |
+              Option to include/exclude trend analysis.
+
+              **Flag:** `--include-trends`
+
+              **Acceptance Criteria:**
+              - [ ] Trend analysis included when flag present
+              - [ ] Output shows detected trends
+              - [ ] Performance: Only ~10% slower with trends
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::cli"]
+            assigned_agent: "copilot"
+            depends_on: ["P2.3.1c"]
+
+            validation:
+              post_work:
+                - "Trend flag works"
+                - "Test: pytest tests/test_cli_batch.py::test_trends_flag -v"
+
+          - id: "P2.3.1e"
+            title: "Write CLI batch command integration tests"
+            description: |
+              End-to-end tests for CLI batch command.
+
+              **Test Scenarios:**
+              1. Batch all stocks → JSON output
+              2. Batch specific tickers → CSV output
+              3. Quality filter → Only high-quality results
+              4. Include trends → Trends in output
+              5. Error handling → Failed stocks logged, others continue
+
+              **Test File:** `tests/test_cli_batch.py`
+
+            estimate_hours: 3
+            labels: ["~type::test", "~component::cli"]
+            assigned_agent: "gemini"
+            depends_on: ["P2.3.1d"]
+
+            validation:
+              post_work:
+                - "All 5 scenarios tested"
+                - "Test coverage > 80%: pytest --cov=src/cli/commands/batch"
+
+# ============================================================================
+# EPIC 2.4: Swing Trading Enhancements
+# ============================================================================
+
+  - id: "EPIC-2.4"
+    name: "Swing Trading Indicator Enhancements"
+    description: "Add swing-specific indicators: stochastic crossover, MACD crossover, consolidation, adaptive RVOL, weekly timeframe, trend quality"
+    estimated_hours: 26
+
+    stories:
+      - id: "STORY-2.4.1"
+        name: "Stochastic Crossover Detection"
+        description: "Detect %K crossing %D while oversold (classic swing entry)"
+        estimated_hours: 4
+
+        tasks:
+          - id: "P2.4.1a"
+            title: "Implement stochastic crossover detector"
+            description: |
+              Detect %K crossing above %D while both below 20.
+
+              **File:** Add to `src/fast_track/analyzers/trend_detector.py`
+
+              **Method:** `detect_stochastic_entry(stoch_k, stoch_d) -> dict`
+
+              **Logic:**
+              - Check if %K > %D (crossover)
+              - Check if both < 20 (oversold zone)
+              - Calculate crossover strength
+
+              **Acceptance Criteria:**
+              - [ ] Detects oversold crossover (%K crosses %D below 20)
+              - [ ] Returns: crossover_detected, crossover_value, strength, confidence
+              - [ ] Confidence based on distance below 20
+
+              **Test Case:**
+              - %K = 18, %D = 22 (yesterday)
+              - %K = 22, %D = 20 (today)
+              - Expected: crossover_detected=True, strength=high
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.1.2j"]
+
+            validation:
+              post_work:
+                - "Method detect_stochastic_entry exists"
+                - "Test: pytest tests/test_swing_indicators.py::test_stochastic_crossover -v"
+
+          - id: "P2.4.1b"
+            title: "Test stochastic crossover with DSE data"
+            description: |
+              Validate with real DSE stock scenarios.
+
+              **Test Data:**
+              - GP historical data with known crossovers
+              - SQURPHARMA consolidation periods
+
+              **Acceptance Criteria:**
+              - [ ] Correctly identifies historical crossovers
+              - [ ] No false positives in non-crossover periods
+              - [ ] Performance: < 5ms per detection
+
+            estimate_hours: 2
+            labels: ["~type::test", "~component::swing"]
+            assigned_agent: "gemini"
+            depends_on: ["P2.4.1a"]
+
+            validation:
+              post_work:
+                - "Real data tests pass"
+                - "Performance benchmark passes"
+
+      - id: "STORY-2.4.2"
+        name: "MACD Crossover Detection"
+        description: "Detect MACD line crossing signal line (momentum acceleration)"
+        estimated_hours: 3
+
+        tasks:
+          - id: "P2.4.2a"
+            title: "Implement MACD crossover detector"
+            description: |
+              Detect MACD line crossing above signal line.
+
+              **Method:** `detect_macd_crossover(macd, signal) -> dict`
+
+              **Acceptance Criteria:**
+              - [ ] Detects bullish crossover (MACD > signal)
+              - [ ] Detects bearish crossover (MACD < signal)
+              - [ ] Returns: crossover_type, crossover_strength, confidence
+              - [ ] Strength based on histogram magnitude
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.4.1b"]
+
+            validation:
+              post_work:
+                - "Method detect_macd_crossover exists"
+                - "Test: pytest tests/test_swing_indicators.py::test_macd_crossover -v"
+
+          - id: "P2.4.2b"
+            title: "Test MACD crossover detection"
+            description: |
+              Test with various MACD scenarios.
+
+              **Test Cases:**
+              1. Clean bullish crossover → detected
+              2. Whipsaw (rapid crosses) → lower confidence
+              3. Strong histogram → high confidence
+
+            estimate_hours: 1
+            labels: ["~type::test", "~component::swing"]
+            assigned_agent: "gemini"
+            depends_on: ["P2.4.2a"]
+
+            validation:
+              post_work:
+                - "All test cases pass"
+
+      - id: "STORY-2.4.3"
+        name: "Consolidation Pattern Detection"
+        description: "Identify range-bound periods before breakouts (key swing setup)"
+        estimated_hours: 6
+
+        tasks:
+          - id: "P2.4.3a"
+            title: "Implement consolidation range detector"
+            description: |
+              Identify when price trading in tight range.
+
+              **Method:** `detect_consolidation_pattern(price_data, min_days=7) -> dict`
+
+              **Logic:**
+              - Calculate range width: (high - low) / midpoint
+              - Check if range < 5% for min_days consecutive days
+              - Identify consolidation duration
+
+              **Acceptance Criteria:**
+              - [ ] Detects consolidation (< 5% range for 7+ days)
+              - [ ] Returns: is_consolidating, duration, range_width, support_level, resistance_level
+              - [ ] Calculates support/resistance from consolidation highs/lows
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::swing", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.4.2b"]
+
+            validation:
+              post_work:
+                - "Method detect_consolidation_pattern exists"
+                - "Test: pytest tests/test_swing_indicators.py::test_consolidation -v"
+
+          - id: "P2.4.3b"
+            title: "Add consolidation breakout detection"
+            description: |
+              Detect when price breaks out of consolidation range.
+
+              **Logic:**
+              - Check if price exceeds consolidation high on volume spike
+              - Breakout = close > resistance AND volume > 1.5x avg
+
+              **Acceptance Criteria:**
+              - [ ] Detects upward breakouts
+              - [ ] Detects downward breakouts
+              - [ ] Volume confirmation required
+              - [ ] Returns: breakout_detected, breakout_direction, volume_confirmation
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.4.3a"]
+
+            validation:
+              post_work:
+                - "Breakout detection works"
+                - "Test: pytest tests/test_swing_indicators.py::test_breakout -v"
+
+          - id: "P2.4.3c"
+            title: "Test consolidation detection with DSE patterns"
+            description: |
+              Validate with known DSE consolidation periods.
+
+              **Test Data:**
+              - Historical periods where stocks consolidated then broke out
+              - Verify accurate detection
+
+            estimate_hours: 1
+            labels: ["~type::test", "~component::swing"]
+            assigned_agent: "gemini"
+            depends_on: ["P2.4.3b"]
+
+            validation:
+              post_work:
+                - "Historical pattern tests pass"
+
+      - id: "STORY-2.4.4"
+        name: "Adaptive RVOL Threshold"
+        description: "Stock-specific volume spike detection (not fixed 1.5x)"
+        estimated_hours: 3
+
+        tasks:
+          - id: "P2.4.4a"
+            title: "Calculate stock-specific volume thresholds"
+            description: |
+              Determine adaptive RVOL threshold per stock.
+
+              **Method:** `calculate_rvol_threshold(ticker, historical_days=90) -> float`
+
+              **Logic:**
+              1. Calculate 90-day volume distribution
+              2. Find 90th percentile (what counts as "spike" for this stock)
+              3. Store in stock_profiles.typical_rvol_spike
+
+              **Acceptance Criteria:**
+              - [ ] Calculates 90th percentile volume
+              - [ ] Stores in stock_profiles table
+              - [ ] Different thresholds for liquid vs illiquid stocks
+
+              **Example:**
+              - GP (liquid): 90th percentile = 2.5M shares (2x typical)
+              - SQURPHARMA (less liquid): 90th percentile = 100k shares (2.2x typical)
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing", "~priority::medium"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.4.3c"]
+
+            validation:
+              post_work:
+                - "Method calculate_rvol_threshold exists"
+                - "Test: pytest tests/test_swing_indicators.py::test_adaptive_rvol -v"
+
+          - id: "P2.4.4b"
+            title: "Integrate adaptive RVOL into volume detection"
+            description: |
+              Use stock-specific thresholds in volume trend detection.
+
+              **Enhancement:** Update `detect_volume_trend()` to use adaptive threshold
+
+              **Acceptance Criteria:**
+              - [ ] Loads stock-specific threshold from DB
+              - [ ] Falls back to 1.5x if threshold not available
+              - [ ] Spike detection uses adaptive threshold
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::swing"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.4.4a"]
+
+            validation:
+              post_work:
+                - "Adaptive RVOL integrated"
+                - "Test: pytest tests/test_swing_indicators.py::test_rvol_integration -v"
+
+      - id: "STORY-2.4.5"
+        name: "Weekly Timeframe Analysis"
+        description: "Add weekly trend bias for swing trading (filter counter-trend trades)"
+        estimated_hours: 6
+
+        tasks:
+          - id: "P2.4.5a"
+            title: "Implement weekly data resampling"
+            description: |
+              Resample daily data to weekly OHLCV.
+
+              **Method:** `resample_to_weekly(daily_data: pd.DataFrame) -> pd.DataFrame`
+
+              **Logic:**
+              - Group by week
+              - Open = first day's open
+              - High = max high
+              - Low = min low
+              - Close = last day's close
+              - Volume = sum volume
+
+              **Acceptance Criteria:**
+              - [ ] Correctly resamples to weekly
+              - [ ] Maintains data integrity
+              - [ ] Returns weekly DataFrame
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.4.4b"]
+
+            validation:
+              post_work:
+                - "Method resample_to_weekly exists"
+                - "Test: pytest tests/test_swing_indicators.py::test_weekly_resample -v"
+
+          - id: "P2.4.5b"
+            title: "Calculate weekly trend indicators"
+            description: |
+              Calculate SMA 50, SMA 200, RSI on weekly data.
+
+              **Method:** `calculate_weekly_trend(weekly_data) -> dict`
+
+              **Acceptance Criteria:**
+              - [ ] Weekly SMA 50 and SMA 200 calculated
+              - [ ] Weekly RSI calculated
+              - [ ] Returns: weekly_sma_50, weekly_sma_200, weekly_rsi, weekly_trend_direction
+
+              **Trend Direction:**
+              - "up" if SMA 50 > SMA 200
+              - "down" if SMA 50 < SMA 200
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.4.5a"]
+
+            validation:
+              post_work:
+                - "Method calculate_weekly_trend exists"
+                - "Test: pytest tests/test_swing_indicators.py::test_weekly_trend -v"
+
+          - id: "P2.4.5c"
+            title: "Add weekly trend filter to signal generation"
+            description: |
+              Filter signals based on weekly trend.
+
+              **Rule:**
+              - Only LONG signals when weekly trend = "up"
+              - Reduce confidence by 30% if daily bullish but weekly bearish
+
+              **Acceptance Criteria:**
+              - [ ] Weekly trend checked before signal generation
+              - [ ] Confidence adjusted based on weekly alignment
+              - [ ] Counter-trend signals flagged with warning
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.4.5b"]
+
+            validation:
+              post_work:
+                - "Weekly filter integrated"
+                - "Test: pytest tests/test_swing_indicators.py::test_weekly_filter -v"
+
+      - id: "STORY-2.4.6"
+        name: "Trend Quality Score (R²)"
+        description: "Measure trend reliability using coefficient of determination"
+        estimated_hours: 4
+
+        tasks:
+          - id: "P2.4.6a"
+            title: "Implement R² calculation for trend quality"
+            description: |
+              Calculate R² (coefficient of determination) for 90-day price trend.
+
+              **Method:** `calculate_trend_quality(price_data, window=90) -> dict`
+
+              **Formula:**
+              - Linear regression: price vs time
+              - R² = 1 - (SSres / SStot)
+              - SSres = sum of squared residuals
+              - SStot = total sum of squares
+
+              **Scoring:**
+              - R² > 0.7 → quality_score = 0.9 (strong trend)
+              - R² 0.4-0.7 → quality_score = 0.6 (moderate)
+              - R² < 0.4 → quality_score = 0.3 (weak/choppy)
+
+              **Acceptance Criteria:**
+              - [ ] R² calculated using scipy or numpy
+              - [ ] Quality score assigned based on R² ranges
+              - [ ] Returns: r_squared, quality_score, slope, trend_direction
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing", "~priority::medium"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.4.5c"]
+
+            validation:
+              post_work:
+                - "Method calculate_trend_quality exists"
+                - "R² calculation verified against scipy"
+                - "Test: pytest tests/test_swing_indicators.py::test_r_squared -v"
+
+          - id: "P2.4.6b"
+            title: "Integrate trend quality into signal confidence"
+            description: |
+              Adjust signal confidence based on trend quality.
+
+              **Rule:**
+              - High quality trend (R² > 0.7) → Boost confidence +0.1
+              - Low quality trend (R² < 0.4) → Reduce confidence -0.1
+
+              **Acceptance Criteria:**
+              - [ ] Trend quality calculated for each signal
+              - [ ] Confidence adjusted based on quality score
+              - [ ] Included in decision tree explanation
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing"]
+            assigned_agent: "claude-code"
+            depends_on: ["P2.4.6a"]
+
+            validation:
+              post_work:
+                - "Trend quality integrated"
+                - "Test: pytest tests/test_swing_indicators.py::test_quality_integration -v"
+
+# ============================================================================
+# EPIC 2.5: Testing & Documentation
+# ============================================================================
+
+  - id: "EPIC-2.5"
+    name: "Phase 2 Testing & Documentation"
+    description: "Comprehensive testing and documentation for Phase 2"
+    estimated_hours: 20
+
+    stories:
+      - id: "STORY-2.5.1"
+        name: "Integration Testing"
+        description: "End-to-end integration tests for Phase 2 components"
+        estimated_hours: 10
+
+        tasks:
+          - id: "P2.5.1a"
+            title: "Write end-to-end pipeline integration tests"
+            description: |
+              Complete workflow tests.
+
+              **Scenarios:**
+              1. Fresh calculation (cache miss)
+              2. Cached calculation (cache hit)
+              3. Batch processing 10 stocks
+              4. Trend detection across all methods
+              5. Weekly timeframe analysis
+              6. Swing trading indicators
+
+              **File:** `tests/integration/test_phase2_integration.py`
+
+            estimate_hours: 6
+            labels: ["~type::test", "~phase::integration"]
+            assigned_agent: "gemini"
+            depends_on: ["P2.4.6b"]
+
+            validation:
+              post_work:
+                - "All 6 scenarios pass"
+                - "Tests run in < 30 seconds"
+
+          - id: "P2.5.1b"
+            title: "Performance benchmark tests"
+            description: |
+              Validate performance targets.
+
+              **Benchmarks:**
+              - Single stock calculation: < 500ms (p95)
+              - Batch 10 stocks: < 5 seconds
+              - Batch 100 stocks: < 20 seconds
+              - Batch 300 stocks: < 60 seconds
+              - Cache hit: < 10ms
+
+              **File:** `tests/benchmarks/test_phase2_performance.py`
+
+            estimate_hours: 4
+            labels: ["~type::test", "~phase::performance"]
+            assigned_agent: "gemini"
+            depends_on: ["P2.5.1a"]
+
+            validation:
+              post_work:
+                - "All benchmarks pass"
+                - "Results logged to benchmark report"
+
+      - id: "STORY-2.5.2"
+        name: "Documentation"
+        description: "Technical documentation for Phase 2"
+        estimated_hours: 10
+
+        tasks:
+          - id: "P2.5.2a"
+            title: "Document multi-timeframe calculator"
+            description: |
+              Technical documentation for multi-timeframe analysis.
+
+              **File:** `docs/technical/multi_timeframe.md`
+
+              **Content:**
+              - Overview of timeframes (5d, 20d, 50d, 200d)
+              - Alignment detection logic
+              - Usage examples
+              - API reference
+
+            estimate_hours: 2
+            labels: ["~type::docs"]
+            assigned_agent: "gemini"
+            depends_on: ["P2.5.1b"]
+
+            validation:
+              post_work:
+                - "Documentation file exists"
+                - "Includes code examples"
+
+          - id: "P2.5.2b"
+            title: "Document trend detector"
+            description: |
+              Documentation for all trend detection methods.
+
+              **File:** `docs/technical/trend_detection.md`
+
+              **Content:**
+              - RSI reversal detection
+              - BB squeeze/expansion
+              - Volume trend analysis
+              - Consolidation patterns
+              - Trend quality (R²)
+              - Usage examples for each
+
+            estimate_hours: 3
+            labels: ["~type::docs"]
+            assigned_agent: "gemini"
+            depends_on: ["P2.5.2a"]
+
+            validation:
+              post_work:
+                - "Documentation file exists"
+                - "All 7 methods documented"
+
+          - id: "P2.5.2c"
+            title: "Document swing trading indicators"
+            description: |
+              Documentation for swing-specific features.
+
+              **File:** `docs/technical/swing_trading.md`
+
+              **Content:**
+              - Stochastic crossover
+              - MACD crossover
+              - Consolidation breakouts
+              - Adaptive RVOL
+              - Weekly timeframe filter
+              - Trend quality score
+              - Swing trading strategy guide
+
+            estimate_hours: 3
+            labels: ["~type::docs"]
+            assigned_agent: "gemini"
+            depends_on: ["P2.5.2b"]
+
+            validation:
+              post_work:
+                - "Documentation file exists"
+                - "Includes strategy examples"
+
+          - id: "P2.5.2d"
+            title: "Create Phase 2 API reference"
+            description: |
+              Auto-generate API docs from docstrings.
+
+              **Tool:** Sphinx or mkdocs
+
+              **Coverage:**
+              - All public classes and methods
+              - Parameter descriptions
+              - Return value descriptions
+              - Usage examples
+
+            estimate_hours: 2
+            labels: ["~type::docs"]
+            assigned_agent: "gemini"
+            depends_on: ["P2.5.2c"]
+
+            validation:
+              post_work:
+                - "API docs generated: docs/api/phase2/"
+                - "Docs build without errors"
+
+# ============================================================================
+# PHASE 2 GATE CRITERIA
+# ============================================================================
+
+gate:
+  id: "GATE-2-TO-3"
+  from_phase: "PHASE-2"
+  to_phase: "PHASE-3"
+
+  required_checks:
+    automated:
+      - check: "all_unit_tests_pass"
+        command: "pytest tests/ -v --ignore=tests/integration"
+        expected: "All tests pass"
+
+      - check: "integration_tests_pass"
+        command: "pytest tests/integration/test_phase2_integration.py -v"
+        expected: "All 6 scenarios pass"
+
+      - check: "performance_benchmarks_pass"
+        command: "pytest tests/benchmarks/test_phase2_performance.py -v"
+        expected: "All benchmarks within targets"
+
+      - check: "batch_cli_functional"
+        command: "python -m src.cli.main batch --tickers GP,SQURPHARMA --mode fast --format json"
+        expected: "JSON output generated successfully"
+
+      - check: "code_coverage_adequate"
+        command: "pytest --cov=src/fast_track --cov-report=term-missing --cov-fail-under=85"
+        expected: "Coverage >= 85%"
+
+    manual:
+      - "Review multi-timeframe alignment logic with domain expert"
+      - "Validate swing trading indicators with historical DSE data"
+      - "Review documentation completeness"
+
+  auto_approve: false  # Requires manual review due to swing trading additions
+
+# ============================================================================
+# PHASE 2 SUMMARY
+# ============================================================================
+
+summary:
+  total_tasks: 50
+  total_hours: 136
+  critical_path_hours: 32
+
+  key_deliverables:
+    - "Multi-timeframe indicator calculator (5d, 20d, 50d, 200d)"
+    - "Trend detector with 7 detection methods (RSI reversal, BB squeeze, volume, MACD, stochastic, consolidation, R²)"
+    - "Conditional tool selector (8 core + context-driven additional tools)"
+    - "Complete indicator pipeline with caching"
+    - "Batch calculator (300 stocks in < 60s)"
+    - "CLI batch command with Fast Track integration"
+    - "6 swing trading enhancements (stochastic, MACD, consolidation, adaptive RVOL, weekly timeframe, trend quality)"
+
+  dependencies:
+    - "Phase 1 complete (database, security, data quality)"
+
+  blocks:
+    - "Phase 3 (requires indicator pipeline and trend detection)"

@@ -1,0 +1,1655 @@
+# ============================================================================
+# PHASE 3: Intelligent Signal Generation
+# ============================================================================
+# Duration: Weeks 6-7 (3 weeks)
+# Prerequisites: Phase 1 & 2 completed
+# Effort: 122 hours (~45 tasks)
+# ============================================================================
+
+phase:
+  id: "PHASE-3"
+  name: "Intelligent Signal Generation"
+  description: "Implement adaptive thresholds, stock profiling, sector analysis, and intelligent signal generation with swing trading enhancements"
+  depends_on: ["PHASE-2"]
+  estimated_hours: 122
+  gate_criteria:
+    - "All DSE stocks calibrated with adaptive thresholds"
+    - "Sector-relative analysis operational for 20+ sectors"
+    - "Adaptive signal engine generates signals with explainability"
+    - "Swing trading enhancements integrated (hold periods, exits, trailing stops)"
+    - "Backtest validation shows >60% win rate on historical data"
+
+# ============================================================================
+# EPIC 3.1: Stock Profiling System
+# ============================================================================
+
+epics:
+  - id: "EPIC-3.1"
+    name: "Stock Profiling & Calibration"
+    description: "Analyze historical data to find optimal thresholds per stock"
+    estimated_hours: 26
+
+    stories:
+      # ------------------------------------------------------------------------
+      # STORY 3.1.1: Historical Calibration Engine
+      # ------------------------------------------------------------------------
+      - id: "STORY-3.1.1"
+        name: "Stock Calibrator Implementation"
+        description: "Calibrate stock-specific thresholds from 365 days of historical data"
+        estimated_hours: 20
+
+        tasks:
+          - id: "P3.1.1a"
+            title: "Create StockCalibrator base class"
+            description: |
+              Base class for stock-specific threshold calibration.
+
+              **File:** `src/profiling/calibrator.py`
+
+              **Purpose:** Analyze historical reversals to find optimal RSI/MACD thresholds
+
+              **Acceptance Criteria:**
+              - [ ] Base class with calibrate_stock(ticker) method
+              - [ ] Database connection for fetching historical data
+              - [ ] Error handling for insufficient data
+              - [ ] Logging for calibration process
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::profiling", "~priority::critical"]
+            assigned_agent: "claude-code"
+            critical_path: true
+            depends_on: ["PHASE-2"]
+            blocks: ["P3.1.1b"]
+
+            validation:
+              pre_work:
+                - "Phase 2 complete"
+                - "Database schema has stock_profiles table"
+              post_work:
+                - "File src/profiling/calibrator.py exists"
+                - "StockCalibrator class defined"
+                - "Test: pytest tests/test_calibrator.py::test_base_class -v"
+
+          - id: "P3.1.1b"
+            title: "Implement reversal point detection"
+            description: |
+              Find local peaks and troughs in price series.
+
+              **Method:** `_find_reversals(price_series: pd.Series) -> dict`
+
+              **Logic:**
+              - Use scipy.signal.argrelextrema
+              - Find local maxima (peaks) with order=5
+              - Find local minima (troughs) with order=5
+              - Return indices of reversal points
+
+              **Acceptance Criteria:**
+              - [ ] Returns dict with 'peaks' and 'troughs' lists
+              - [ ] Correctly identifies reversals in test data
+              - [ ] Handles edge cases (monotonic series, insufficient data)
+
+              **Test Case:**
+              - Price series with 3 clear peaks and 3 troughs
+              - Expected: Correctly identifies all 6 reversals
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::profiling", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.1.1a"]
+
+            validation:
+              post_work:
+                - "Method _find_reversals exists"
+                - "Test: pytest tests/test_calibrator.py::test_reversals -v"
+                - "Edge case tests pass"
+
+          - id: "P3.1.1c"
+            title: "Calculate adaptive RSI thresholds"
+            description: |
+              Determine stock-specific RSI overbought/oversold levels.
+
+              **Method:** `_calculate_rsi_thresholds(data, reversals) -> tuple`
+
+              **Logic:**
+              1. Calculate RSI at all peak points (tops)
+              2. Calculate RSI at all trough points (bottoms)
+              3. Overbought = median RSI at peaks
+              4. Oversold = median RSI at troughs
+
+              **Acceptance Criteria:**
+              - [ ] Returns (rsi_overbought, rsi_oversold) tuple
+              - [ ] Handles stocks with few reversals (min 5 required)
+              - [ ] Validates thresholds are reasonable (30-80 range)
+
+              **Example:**
+              - GP peaks: RSI values [68, 70, 67, 69]
+              - GP threshold: 68.5 (vs generic 70)
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::profiling", "~priority::critical"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.1.1b"]
+
+            validation:
+              post_work:
+                - "Method _calculate_rsi_thresholds exists"
+                - "Test: pytest tests/test_calibrator.py::test_rsi_thresholds -v"
+
+          - id: "P3.1.1d"
+            title: "Calculate typical volume metrics"
+            description: |
+              Determine stock-specific volume characteristics.
+
+              **Metrics:**
+              - Typical volume (median of 90 days)
+              - Volume 90th percentile (spike threshold)
+              - Volume volatility (std dev)
+
+              **Acceptance Criteria:**
+              - [ ] Calculates median volume
+              - [ ] Calculates 90th percentile for spike detection
+              - [ ] Handles stocks with variable liquidity
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::profiling"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.1.1c"]
+
+            validation:
+              post_work:
+                - "Volume metrics calculated"
+                - "Test: pytest tests/test_calibrator.py::test_volume_metrics -v"
+
+          - id: "P3.1.1e"
+            title: "Implement volatility categorization"
+            description: |
+              Classify stocks by volatility level.
+
+              **Method:** `_determine_volatility_category(data) -> str`
+
+              **Logic:**
+              - Calculate ATR / price ratio
+              - < 0.02 → "low"
+              - 0.02-0.04 → "medium"
+              - > 0.04 → "high"
+
+              **Acceptance Criteria:**
+              - [ ] Returns volatility category string
+              - [ ] Categorization based on 90-day ATR
+              - [ ] Consistent with DSE stock characteristics
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::profiling"]
+            assigned_agent: "copilot"
+            depends_on: ["P3.1.1d"]
+
+            validation:
+              post_work:
+                - "Method _determine_volatility_category exists"
+                - "Test: pytest tests/test_calibrator.py::test_volatility -v"
+
+          - id: "P3.1.1f"
+            title: "Implement support/resistance clustering"
+            description: |
+              Find key support and resistance levels using DBSCAN clustering.
+
+              **Method:** `_find_support_resistance(price_series) -> dict`
+
+              **Logic:**
+              1. Collect all reversal price levels
+              2. Cluster similar levels using DBSCAN (eps = 2% of price)
+              3. Find cluster centers
+              4. Split into support (below current) and resistance (above current)
+              5. Return top 3 of each
+
+              **Acceptance Criteria:**
+              - [ ] Uses sklearn.cluster.DBSCAN
+              - [ ] Returns 3 support and 3 resistance levels
+              - [ ] Handles insufficient reversals gracefully
+
+              **Test Case:**
+              - Price with 10 reversals in 3 clusters (440-445, 455-460, 470-475)
+              - Current price: 450
+              - Expected: Support [442.5], Resistance [457.5, 472.5]
+
+            estimate_hours: 4
+            labels: ["~type::feature", "~component::profiling", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.1.1e"]
+
+            validation:
+              post_work:
+                - "Method _find_support_resistance exists"
+                - "Test: pytest tests/test_calibrator.py::test_support_resistance -v"
+                - "Clustering produces reasonable levels"
+
+          - id: "P3.1.1g"
+            title: "Implement complete calibration workflow"
+            description: |
+              Integrate all calibration steps into calibrate_stock() method.
+
+              **Flow:**
+              1. Fetch 365 days of data
+              2. Find reversals
+              3. Calculate RSI thresholds
+              4. Calculate volume metrics
+              5. Determine volatility category
+              6. Find support/resistance levels
+              7. Get sector from mapping
+              8. Create StockProfile object
+              9. Upsert to database
+
+              **Acceptance Criteria:**
+              - [ ] Complete workflow executes successfully
+              - [ ] StockProfile object created with all fields
+              - [ ] Profile stored in stock_profiles table
+              - [ ] Handles errors gracefully (insufficient data, DB issues)
+
+            estimate_hours: 3
+            labels: ["~type::integration", "~component::profiling", "~priority::critical"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.1.1f"]
+
+            validation:
+              post_work:
+                - "calibrate_stock() method complete"
+                - "Test: pytest tests/test_calibrator.py::test_full_calibration -v"
+                - "Database record created and verified"
+
+          - id: "P3.1.1h"
+            title: "Write comprehensive calibrator tests"
+            description: |
+              Full test suite for stock calibrator.
+
+              **Test Coverage:**
+              - [ ] Each method tested individually
+              - [ ] Full calibration workflow
+              - [ ] Edge cases: insufficient data, no reversals, database errors
+              - [ ] Test with real DSE stock data (GP, SQURPHARMA)
+              - [ ] Verify adaptive thresholds differ from generic
+
+              **Coverage Target:** > 90%
+
+            estimate_hours: 3
+            labels: ["~type::test", "~component::profiling"]
+            assigned_agent: "gemini"
+            depends_on: ["P3.1.1g"]
+
+            validation:
+              post_work:
+                - "Test coverage > 90%: pytest --cov=src/profiling/calibrator"
+                - "All tests pass"
+
+      # ------------------------------------------------------------------------
+      # STORY 3.1.2: Batch Calibration Script
+      # ------------------------------------------------------------------------
+      - id: "STORY-3.1.2"
+        name: "Batch Stock Calibration"
+        description: "Script to calibrate all DSE stocks (one-time + monthly updates)"
+        estimated_hours: 6
+
+        tasks:
+          - id: "P3.1.2a"
+            title: "Create batch calibration script"
+            description: |
+              Script to calibrate all DSE stocks.
+
+              **File:** `scripts/calibrate_all_stocks.py`
+
+              **Features:**
+              - Fetch all tickers from scrips table
+              - Calibrate each stock sequentially
+              - Progress tracking and logging
+              - Error handling (continue on individual failures)
+              - Summary report at end
+
+              **Usage:**
+              ```bash
+              python scripts/calibrate_all_stocks.py --all
+              python scripts/calibrate_all_stocks.py --updated-only
+              python scripts/calibrate_all_stocks.py --tickers GP,SQURPHARMA
+              ```
+
+            estimate_hours: 3
+            labels: ["~type::script", "~component::profiling"]
+            assigned_agent: "copilot"
+            depends_on: ["P3.1.1h"]
+
+            validation:
+              post_work:
+                - "Script exists and is executable"
+                - "Test: python scripts/calibrate_all_stocks.py --tickers GP"
+                - "GP profile created in database"
+
+          - id: "P3.1.2b"
+            title: "Run initial calibration for all DSE stocks"
+            description: |
+              Execute calibration for all 300+ DSE stocks.
+
+              **Execution:**
+              - Run on development database
+              - Verify success rate > 95%
+              - Review sample profiles for correctness
+              - Document any stocks that failed calibration
+
+              **Acceptance Criteria:**
+              - [ ] > 95% of stocks successfully calibrated
+              - [ ] All profiles stored in database
+              - [ ] Spot-check 10 profiles for accuracy
+              - [ ] Calibration summary logged
+
+            estimate_hours: 2
+            labels: ["~type::validation", "~component::profiling", "~priority::high"]
+            assigned_agent: "gemini"
+            depends_on: ["P3.1.2a"]
+
+            validation:
+              post_work:
+                - "Calibration complete for > 285 stocks"
+                - "Database query confirms profiles exist"
+                - "Spot-check passes for 10 sample stocks"
+
+          - id: "P3.1.2c"
+            title: "Add monthly recalibration Celery task"
+            description: |
+              Scheduled task to recalibrate all stocks monthly.
+
+              **File:** `src/tasks/calibration.py`
+
+              **Task:** `recalibrate_all_stocks()`
+
+              **Schedule:** 1st of every month at 2 AM
+
+              **Acceptance Criteria:**
+              - [ ] Celery task defined
+              - [ ] Scheduled in celerybeat
+              - [ ] Runs batch calibration script
+              - [ ] Sends email notification on completion
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::celery"]
+            assigned_agent: "copilot"
+            depends_on: ["P3.1.2b"]
+
+            validation:
+              post_work:
+                - "Task exists in src/tasks/calibration.py"
+                - "Schedule configured in celerybeat"
+                - "Test: Manual task invocation succeeds"
+
+# ============================================================================
+# EPIC 3.2: Sector Analysis
+# ============================================================================
+
+  - id: "EPIC-3.2"
+    name: "Sector-Relative Analysis"
+    description: "Manage sector definitions and calculate relative strength"
+    estimated_hours: 14
+
+    stories:
+      - id: "STORY-3.2.1"
+        name: "Sector Manager Implementation"
+        description: "Sector definitions, performance tracking, and relative strength"
+        estimated_hours: 14
+
+        tasks:
+          - id: "P3.2.1a"
+            title: "Create SectorManager with DSE sector definitions"
+            description: |
+              Manage 20+ DSE sectors and their constituent stocks.
+
+              **File:** `src/sectors/manager.py`
+
+              **Sectors:**
+              - Banking (BRAC, DBBL, EBL, CITYBANK, DUTCHBANGLA, ...)
+              - Pharmaceutical (SQURPHARMA, RENATA, BEXIMCO, IBN, ...)
+              - Telecommunication (GP, ROBI)
+              - Fuel & Power (PADMAOIL, RUPALI, UPGDCL, ...)
+              - Engineering (BDCOM, WALTONHIL, ...)
+              - Food & Allied (OLYMPIC, ACI, BATBC, ...)
+              - (+ 14 more sectors)
+
+              **Acceptance Criteria:**
+              - [ ] SECTORS constant with all 20+ sectors
+              - [ ] Each sector has list of ticker symbols
+              - [ ] get_sector(ticker) method returns sector name
+              - [ ] get_sector_tickers(sector) method returns ticker list
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::sector", "~priority::high"]
+            assigned_agent: "copilot"
+            depends_on: ["P3.1.2c"]
+            blocks: ["P3.2.1b"]
+
+            validation:
+              post_work:
+                - "File src/sectors/manager.py exists"
+                - "SectorManager class defined"
+                - "20+ sectors defined"
+                - "Test: pytest tests/test_sector_manager.py::test_sectors -v"
+
+          - id: "P3.2.1b"
+            title: "Implement sector performance calculation"
+            description: |
+              Calculate daily performance for each sector.
+
+              **Method:** `get_sector_performance(date) -> Dict[str, float]`
+
+              **Logic:**
+              1. For each sector, get all constituent stocks
+              2. Calculate 1-day return for each stock
+              3. Sector performance = average return across stocks
+              4. Store in market_regimes table
+
+              **Acceptance Criteria:**
+              - [ ] Returns dict mapping sector → return percentage
+              - [ ] Handles missing data gracefully
+              - [ ] Stores results in database
+
+              **Example Output:**
+              ```python
+              {
+                  'Banking': 0.023,      # +2.3%
+                  'Pharmaceutical': -0.015,
+                  'Telecommunication': 0.041
+              }
+              ```
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::sector", "~priority::critical"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.2.1a"]
+
+            validation:
+              post_work:
+                - "Method get_sector_performance exists"
+                - "Test: pytest tests/test_sector_manager.py::test_performance -v"
+                - "Database storage verified"
+
+          - id: "P3.2.1c"
+            title: "Implement relative strength calculation"
+            description: |
+              Calculate stock performance relative to its sector.
+
+              **Method:** `get_relative_strength(ticker, sector) -> float`
+
+              **Formula:**
+              - Stock return: (close_today - close_yesterday) / close_yesterday
+              - Sector return: Average return of sector stocks
+              - Relative strength: (1 + stock_return) / (1 + sector_return)
+
+              **Interpretation:**
+              - > 1.0 = Outperforming sector
+              - < 1.0 = Underperforming sector
+              - ~1.0 = In line with sector
+
+              **Acceptance Criteria:**
+              - [ ] Returns relative strength ratio
+              - [ ] Handles edge cases (sector_return = 0)
+              - [ ] Accurate calculation verified against manual calculation
+
+              **Test Case:**
+              - GP return: +5.2%
+              - Telecom sector: +2.5%
+              - Expected: (1.052 / 1.025) = 2.08
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::sector", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.2.1b"]
+
+            validation:
+              post_work:
+                - "Method get_relative_strength exists"
+                - "Test: pytest tests/test_sector_manager.py::test_relative_strength -v"
+
+          - id: "P3.2.1d"
+            title: "Add sector rotation detection"
+            description: |
+              Identify which sectors are strong/weak.
+
+              **Method:** `detect_sector_rotation(date) -> dict`
+
+              **Logic:**
+              - Classify sectors by performance:
+                - Strong: Top 30% performers
+                - Weak: Bottom 30% performers
+                - Neutral: Middle 40%
+
+              **Acceptance Criteria:**
+              - [ ] Returns dict with strong_sectors, weak_sectors, neutral_sectors lists
+              - [ ] Classification based on relative performance
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::sector"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.2.1c"]
+
+            validation:
+              post_work:
+                - "Method detect_sector_rotation exists"
+                - "Test: pytest tests/test_sector_manager.py::test_rotation -v"
+
+          - id: "P3.2.1e"
+            title: "Add daily sector performance tracking task"
+            description: |
+              Celery task to track sector performance daily.
+
+              **Task:** `track_sector_performance()`
+              **Schedule:** Daily at 5:00 PM (after market close)
+
+              **Acceptance Criteria:**
+              - [ ] Task calculates sector performance
+              - [ ] Stores in database
+              - [ ] Runs automatically via celerybeat
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::celery"]
+            assigned_agent: "copilot"
+            depends_on: ["P3.2.1d"]
+
+            validation:
+              post_work:
+                - "Task exists in src/tasks/sector.py"
+                - "Schedule configured"
+                - "Test: Manual task execution succeeds"
+
+          - id: "P3.2.1f"
+            title: "Write sector manager tests"
+            description: |
+              Comprehensive tests for sector manager.
+
+              **Test Coverage:**
+              - [ ] Sector definitions complete
+              - [ ] Performance calculation accurate
+              - [ ] Relative strength calculation correct
+              - [ ] Sector rotation detection works
+              - [ ] Edge cases handled
+
+              **Coverage Target:** > 85%
+
+            estimate_hours: 2
+            labels: ["~type::test", "~component::sector"]
+            assigned_agent: "gemini"
+            depends_on: ["P3.2.1e"]
+
+            validation:
+              post_work:
+                - "Test coverage > 85%: pytest --cov=src/sectors"
+                - "All tests pass"
+
+          - id: "P3.2.1g"
+            title: "Validate sector definitions with DSE data"
+            description: |
+              Verify all stocks correctly mapped to sectors.
+
+              **Validation:**
+              - [ ] All 300+ stocks assigned to sectors
+              - [ ] No orphaned stocks
+              - [ ] Sector assignments match DSE official classifications
+              - [ ] Manual review of sector lists
+
+            estimate_hours: 1
+            labels: ["~type::validation", "~component::sector"]
+            assigned_agent: "gemini"
+            depends_on: ["P3.2.1f"]
+
+            validation:
+              post_work:
+                - "Sector mapping validated"
+                - "Documentation updated with sector lists"
+
+# ============================================================================
+# EPIC 3.3: Adaptive Signal Engine
+# ============================================================================
+
+  - id: "EPIC-3.3"
+    name: "Intelligent Signal Generation Engine"
+    description: "Generate trading signals using adaptive thresholds and sector context"
+    estimated_hours: 24
+
+    stories:
+      - id: "STORY-3.3.1"
+        name: "Adaptive Signal Generator"
+        description: "Core signal generation with stock-specific thresholds and explainability"
+        estimated_hours: 24
+
+        tasks:
+          - id: "P3.3.1a"
+            title: "Create AdaptiveSignalEngine base class"
+            description: |
+              Base engine for signal generation with adaptive thresholds.
+
+              **File:** `src/fast_track/signal_engine.py` (enhanced from Phase 1)
+
+              **Components:**
+              - Stock profiling integration
+              - Sector manager integration
+              - Multi-scoring framework
+              - Decision tree builder
+
+              **Acceptance Criteria:**
+              - [ ] Base class with generate_signal() method
+              - [ ] Integrates StockCalibrator and SectorManager
+              - [ ] Error handling and logging
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::signal", "~priority::critical"]
+            assigned_agent: "claude-code"
+            critical_path: true
+            depends_on: ["P3.2.1g"]
+            blocks: ["P3.3.1b"]
+
+            validation:
+              post_work:
+                - "File enhanced or created"
+                - "AdaptiveSignalEngine class defined"
+                - "Test: pytest tests/test_signal_engine.py::test_base -v"
+
+          - id: "P3.3.1b"
+            title: "Implement adaptive momentum scoring"
+            description: |
+              Score momentum using stock-specific RSI thresholds.
+
+              **Method:** `_score_momentum(indicators, profile) -> float`
+
+              **Logic:**
+              - Use profile.rsi_overbought and profile.rsi_oversold
+              - RSI > profile threshold → bearish score
+              - RSI < profile threshold → bullish score
+              - Factor in RSI reversal trends
+              - MACD histogram contribution
+
+              **Acceptance Criteria:**
+              - [ ] Returns score from -1.0 to +1.0
+              - [ ] Uses adaptive thresholds (not generic 30/70)
+              - [ ] Different stocks produce different scores for same RSI
+
+              **Test Case:**
+              - GP (threshold 68.5): RSI 72 → Score -0.85
+              - SQURPHARMA (threshold 72.3): RSI 72 → Score 0.0
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::signal", "~priority::critical"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.3.1a"]
+
+            validation:
+              post_work:
+                - "Method _score_momentum exists"
+                - "Test: pytest tests/test_signal_engine.py::test_momentum_scoring -v"
+                - "Adaptive behavior verified"
+
+          - id: "P3.3.1c"
+            title: "Implement trend scoring"
+            description: |
+              Score trend strength and quality.
+
+              **Method:** `_score_trend(indicators, profile, price_data) -> float`
+
+              **Factors:**
+              - SMA alignment (price vs SMA 20/50/200)
+              - Trend quality (R² score from Phase 2)
+              - ADX strength
+              - Weekly timeframe alignment
+
+              **Acceptance Criteria:**
+              - [ ] Returns score from -1.0 to +1.0
+              - [ ] High R² → higher confidence
+              - [ ] SMA alignment factored in
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::signal"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.3.1b"]
+
+            validation:
+              post_work:
+                - "Method _score_trend exists"
+                - "Test: pytest tests/test_signal_engine.py::test_trend_scoring -v"
+
+          - id: "P3.3.1d"
+            title: "Implement volume and volatility scoring"
+            description: |
+              Score volume trends and volatility.
+
+              **Methods:**
+              - `_score_volume(indicators, profile) -> float`
+              - `_score_volatility(indicators, profile) -> float`
+
+              **Acceptance Criteria:**
+              - [ ] Volume scoring uses adaptive RVOL threshold
+              - [ ] Volume spikes boost score
+              - [ ] Volatility scoring considers profile.volatility_category
+              - [ ] Returns scores from -1.0 to +1.0
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::signal"]
+            assigned_agent: "copilot"
+            depends_on: ["P3.3.1c"]
+
+            validation:
+              post_work:
+                - "Both methods exist"
+                - "Test: pytest tests/test_signal_engine.py::test_volume_volatility -v"
+
+          - id: "P3.3.1e"
+            title: "Implement sector-relative adjustment"
+            description: |
+              Adjust signal based on sector performance.
+
+              **Method:** `_get_sector_adjustment(ticker, sector) -> float`
+
+              **Logic:**
+              - Get relative strength from SectorManager
+              - > 1.5 → +0.5 (strongly outperforming)
+              - > 1.1 → +0.3 (moderately outperforming)
+              - < 0.7 → -0.5 (strongly underperforming)
+              - < 0.9 → -0.3 (moderately underperforming)
+
+              **Acceptance Criteria:**
+              - [ ] Returns adjustment from -0.5 to +0.5
+              - [ ] Integrates with SectorManager
+              - [ ] Outperforming stocks get confidence boost
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::signal", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.3.1d"]
+
+            validation:
+              post_work:
+                - "Method _get_sector_adjustment exists"
+                - "Test: pytest tests/test_signal_engine.py::test_sector_adjustment -v"
+
+          - id: "P3.3.1f"
+            title: "Implement support/resistance proximity check"
+            description: |
+              Adjust signal based on distance to S/R levels.
+
+              **Method:** `_check_support_resistance(current_price, support, resistance) -> float`
+
+              **Logic:**
+              - Near support (< 2%) → +0.6 (buy opportunity)
+              - Near resistance (< 2%) → -0.6 (sell pressure)
+              - Within 5% → ±0.3
+              - Far from S/R → 0.0
+
+              **Acceptance Criteria:**
+              - [ ] Returns adjustment from -0.6 to +0.6
+              - [ ] Uses profile.support_levels and profile.resistance_levels
+              - [ ] Distance thresholds configurable
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::signal", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.3.1e"]
+
+            validation:
+              post_work:
+                - "Method _check_support_resistance exists"
+                - "Test: pytest tests/test_signal_engine.py::test_support_resistance -v"
+
+          - id: "P3.3.1g"
+            title: "Implement multi-timeframe alignment scoring"
+            description: |
+              Score timeframe alignment from Phase 2 analysis.
+
+              **Method:** `_score_timeframes(timeframe_analysis) -> float`
+
+              **Logic:**
+              - "strong_overbought" → -0.8
+              - "strong_oversold" → +0.8
+              - "short_term_overbought" → -0.3
+              - "conflicted" → 0.0
+              - "neutral" → 0.0
+
+              **Acceptance Criteria:**
+              - [ ] Returns score based on alignment status
+              - [ ] Integrates with MultiTimeframeCalculator output
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::signal"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.3.1f"]
+
+            validation:
+              post_work:
+                - "Method _score_timeframes exists"
+                - "Test: pytest tests/test_signal_engine.py::test_timeframe_scoring -v"
+
+          - id: "P3.3.1h"
+            title: "Implement weighted score combination"
+            description: |
+              Combine all scores with configurable weights.
+
+              **Weights:**
+              - momentum: 0.30
+              - trend: 0.25
+              - volume: 0.15
+              - volatility: 0.05
+              - sector: 0.10
+              - support_resistance: 0.10
+              - timeframe_alignment: 0.05
+
+              **Acceptance Criteria:**
+              - [ ] Weighted sum calculated
+              - [ ] Total score normalized to -1.0 to +1.0
+              - [ ] Weights configurable via config file
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::signal"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.3.1g"]
+
+            validation:
+              post_work:
+                - "Weighted combination implemented"
+                - "Test: pytest tests/test_signal_engine.py::test_weighted_scores -v"
+
+          - id: "P3.3.1i"
+            title: "Implement signal classification and confidence"
+            description: |
+              Convert total score to signal type and confidence.
+
+              **Classification:**
+              - Score >= 0.6 → BUY
+              - Score <= -0.6 → SELL
+              - Otherwise → HOLD
+
+              **Confidence:** min(abs(score), 1.0)
+
+              **Acceptance Criteria:**
+              - [ ] Signal type correctly classified
+              - [ ] Confidence calculated from score magnitude
+              - [ ] Edge cases handled (score exactly 0.6)
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::signal"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.3.1h"]
+
+            validation:
+              post_work:
+                - "Signal classification implemented"
+                - "Test: pytest tests/test_signal_engine.py::test_classification -v"
+
+          - id: "P3.3.1j"
+            title: "Implement price target and stop-loss calculation"
+            description: |
+              Calculate entry, target, and stop-loss prices.
+
+              **Method:** `_calculate_targets(current_price, signal_type, atr, profile) -> dict`
+
+              **Logic:**
+              - BUY: Target = nearest resistance, Stop = entry - 2*ATR
+              - SELL: Target = nearest support, Stop = entry + 2*ATR
+              - Risk/Reward = profit / risk
+
+              **Acceptance Criteria:**
+              - [ ] Returns dict with target, stop_loss, risk_reward
+              - [ ] Uses profile.support_levels and profile.resistance_levels
+              - [ ] Falls back to ATR-based targets if no S/R levels
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::signal", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.3.1i"]
+
+            validation:
+              post_work:
+                - "Method _calculate_targets exists"
+                - "Test: pytest tests/test_signal_engine.py::test_targets -v"
+
+          - id: "P3.3.1k"
+            title: "Implement decision tree builder for explainability"
+            description: |
+              Build JSON decision tree showing reasoning.
+
+              **Method:** `_build_decision_tree(scores, weights, indicators, profile) -> dict`
+
+              **Output Structure:**
+              ```json
+              {
+                "scores": {...},
+                "weights": {...},
+                "total_score": 0.82,
+                "reasoning": {
+                  "momentum": {
+                    "rsi": {"value": 42, "threshold": 34.2, "interpretation": "..."},
+                    "macd": {"histogram": 0.85, "interpretation": "..."}
+                  },
+                  "sector": {...},
+                  ...
+                }
+              }
+              ```
+
+              **Acceptance Criteria:**
+              - [ ] Returns comprehensive JSON structure
+              - [ ] Includes all scoring factors
+              - [ ] Human-readable interpretations
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::signal", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.3.1j"]
+
+            validation:
+              post_work:
+                - "Method _build_decision_tree exists"
+                - "Test: pytest tests/test_signal_engine.py::test_decision_tree -v"
+                - "JSON structure validated"
+
+          - id: "P3.3.1l"
+            title: "Integrate all components into generate_signal()"
+            description: |
+              Complete signal generation workflow.
+
+              **Flow:**
+              1. Load stock profile
+              2. Calculate all scores
+              3. Weighted combination
+              4. Signal classification
+              5. Calculate targets
+              6. Build decision tree
+              7. Create Signal object
+              8. Return signal
+
+              **Acceptance Criteria:**
+              - [ ] Complete workflow executes successfully
+              - [ ] Signal object with all fields populated
+              - [ ] Integration test passes
+
+            estimate_hours: 2
+            labels: ["~type::integration", "~component::signal", "~priority::critical"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.3.1k"]
+
+            validation:
+              post_work:
+                - "generate_signal() method complete"
+                - "Test: pytest tests/test_signal_engine.py::test_generate_signal -v"
+
+# ============================================================================
+# EPIC 3.4: Swing Trading Signal Enhancements
+# ============================================================================
+
+  - id: "EPIC-3.4"
+    name: "Swing Trading Signal Enhancements"
+    description: "Add swing-specific features: hold periods, earnings awareness, peer correlation, index filter, exit conditions, trailing stops"
+    estimated_hours: 42
+
+    stories:
+      - id: "STORY-3.4.1"
+        name: "Hold Period & Risk Event Awareness"
+        description: "Recommend hold periods and avoid earnings gaps"
+        estimated_hours: 14
+
+        tasks:
+          - id: "P3.4.1a"
+            title: "Implement hold period recommendation"
+            description: |
+              Calculate expected holding duration based on volatility and trend.
+
+              **Method:** `_calculate_hold_period(volatility_category, adx, atr) -> tuple`
+
+              **Logic:**
+              - Low volatility + strong trend (ADX > 30) → (7, 15) days
+              - High volatility + weak trend (ADX < 20) → (3, 5) days
+              - Medium conditions → (5, 10) days
+
+              **Acceptance Criteria:**
+              - [ ] Returns (min_days, max_days) tuple
+              - [ ] Based on volatility category and trend strength
+              - [ ] Added to Signal model: recommended_hold_period
+
+              **Test Case:**
+              - GP: ADX 32, low volatility → (10, 15) days
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::swing", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.3.1l"]
+
+            validation:
+              post_work:
+                - "Method _calculate_hold_period exists"
+                - "Test: pytest tests/test_swing_enhancements.py::test_hold_period -v"
+
+          - id: "P3.4.1b"
+            title: "Enhance Signal model with hold period field"
+            description: |
+              Add hold period to Signal dataclass/model.
+
+              **Fields to Add:**
+              - recommended_hold_period: tuple (min_days, max_days)
+
+              **Acceptance Criteria:**
+              - [ ] Signal model updated
+              - [ ] Database migration created if needed
+              - [ ] Field populated in generate_signal()
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::signal"]
+            assigned_agent: "copilot"
+            depends_on: ["P3.4.1a"]
+
+            validation:
+              post_work:
+                - "Signal model has hold period field"
+                - "Migration applied if needed"
+
+          - id: "P3.4.2a"
+            title: "Add earnings calendar to stock profiles"
+            description: |
+              Extend stock_profiles table with next_earnings_date.
+
+              **Schema Change:**
+              - Add column: next_earnings_date (DATE, nullable)
+
+              **Acceptance Criteria:**
+              - [ ] Alembic migration created
+              - [ ] Migration applied to dev database
+              - [ ] StockProfile model updated
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::database"]
+            assigned_agent: "copilot"
+            depends_on: ["P3.4.1b"]
+
+            validation:
+              post_work:
+                - "Migration file exists"
+                - "Migration applied: alembic upgrade head"
+                - "Column exists in database"
+
+          - id: "P3.4.2b"
+            title: "Implement earnings calendar integration"
+            description: |
+              Check if signal hold period overlaps with earnings.
+
+              **Method:** `_check_earnings_overlap(hold_period, next_earnings_date) -> bool`
+
+              **Rule:**
+              - If signal entry + max_hold_days >= next_earnings_date → Overlap detected
+              - Reduce confidence by 50% or skip signal
+
+              **Acceptance Criteria:**
+              - [ ] Detects earnings overlap
+              - [ ] Adjusts confidence accordingly
+              - [ ] Adds warning to decision tree
+
+              **Test Case:**
+              - Signal suggests 10-day hold
+              - Earnings in 7 days
+              - Expected: Warning added, confidence reduced
+
+            estimate_hours: 4
+            labels: ["~type::feature", "~component::swing", "~priority::critical"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.4.2a"]
+
+            validation:
+              post_work:
+                - "Method _check_earnings_overlap exists"
+                - "Test: pytest tests/test_swing_enhancements.py::test_earnings_check -v"
+
+          - id: "P3.4.3a"
+            title: "Implement ATR-based target calculation"
+            description: |
+              Add systematic profit target option using ATR.
+
+              **Method:** `_calculate_atr_target(entry_price, atr, signal_type) -> float`
+
+              **Formula:**
+              - BUY: Entry + (4 × ATR) for 1:2 risk/reward
+              - SELL: Entry - (4 × ATR)
+
+              **Acceptance Criteria:**
+              - [ ] ATR target calculated
+              - [ ] Signal includes both resistance-based and ATR-based targets
+              - [ ] Uses closer target if both available
+
+              **Test Case:**
+              - Entry: 450, ATR: 8, Resistance: 465
+              - ATR target: 450 + 32 = 482
+              - Use: 465 (closer and more realistic)
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.4.2b"]
+
+            validation:
+              post_work:
+                - "Method _calculate_atr_target exists"
+                - "Test: pytest tests/test_swing_enhancements.py::test_atr_target -v"
+
+          - id: "P3.4.3b"
+            title: "Enhance target calculation with ATR option"
+            description: |
+              Integrate ATR target into _calculate_targets().
+
+              **Enhancement:**
+              - Calculate both resistance and ATR targets
+              - Choose more conservative (closer) target
+              - Include both in Signal for transparency
+
+              **Acceptance Criteria:**
+              - [ ] Both targets calculated
+              - [ ] Primary target chosen logically
+              - [ ] Both included in Signal model
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.4.3a"]
+
+            validation:
+              post_work:
+                - "Enhanced target calculation"
+                - "Test: pytest tests/test_swing_enhancements.py::test_dual_targets -v"
+
+      - id: "STORY-3.4.2"
+        name: "Peer Correlation & Market Alignment"
+        description: "Confirm sector-wide momentum and align with index trend"
+        estimated_hours: 12
+
+        tasks:
+          - id: "P3.4.4a"
+            title: "Define peer stocks in sector manager"
+            description: |
+              Add top 3 peers for correlation check.
+
+              **Enhancement:** Add get_peers(ticker) method to SectorManager
+
+              **Logic:**
+              - Get sector for ticker
+              - Return top 3 other stocks in sector by market cap
+
+              **Acceptance Criteria:**
+              - [ ] get_peers() method returns list of 3 ticker symbols
+              - [ ] Excludes the input ticker itself
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::sector"]
+            assigned_agent: "copilot"
+            depends_on: ["P3.4.3b"]
+
+            validation:
+              post_work:
+                - "Method get_peers exists"
+                - "Test: pytest tests/test_sector_manager.py::test_get_peers -v"
+
+          - id: "P3.4.4b"
+            title: "Implement peer correlation check"
+            description: |
+              Check if peer stocks confirm signal direction.
+
+              **Method:** `_check_peer_correlation(ticker, signal_type, sector) -> dict`
+
+              **Logic:**
+              1. Get top 3 peers
+              2. Calculate indicator snapshot for each peer
+              3. Count how many peers are bullish/bearish
+              4. 3/4 bullish → Sector momentum, boost confidence +0.15
+              5. 1/4 bullish → Stock-specific move, reduce confidence -0.10
+
+              **Acceptance Criteria:**
+              - [ ] Returns dict with: peer_count, bullish_peers, adjustment
+              - [ ] Confidence adjustment applied
+              - [ ] Included in decision tree
+
+              **Test Case:**
+              - GP bullish signal
+              - ROBI also bullish → 2/2 telecom stocks bullish
+              - Expected: Confidence boost +0.15
+
+            estimate_hours: 4
+            labels: ["~type::feature", "~component::swing", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.4.4a"]
+
+            validation:
+              post_work:
+                - "Method _check_peer_correlation exists"
+                - "Test: pytest tests/test_swing_enhancements.py::test_peer_correlation -v"
+
+          - id: "P3.4.5a"
+            title: "Implement DSEX index trend filter"
+            description: |
+              Check broad market trend before generating signals.
+
+              **Method:** `_check_index_trend() -> dict`
+
+              **Logic:**
+              - Fetch DSEX data
+              - Calculate DSEX SMA 50
+              - DSEX > SMA 50 → Bull market (normal confidence)
+              - DSEX < SMA 50 → Bear market (reduce LONG confidence by 20%)
+
+              **Acceptance Criteria:**
+              - [ ] Fetches DSEX index data
+              - [ ] Calculates SMA 50
+              - [ ] Returns: index_trend ("bull" or "bear"), confidence_adjustment
+
+              **Test Case:**
+              - Bullish signal for BATBC
+              - DSEX in downtrend
+              - Expected: Confidence reduced from 0.85 to 0.68
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::swing", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.4.4b"]
+
+            validation:
+              post_work:
+                - "Method _check_index_trend exists"
+                - "Test: pytest tests/test_swing_enhancements.py::test_index_filter -v"
+
+          - id: "P3.4.5b"
+            title: "Integrate index filter into signal generation"
+            description: |
+              Apply index filter to all signals.
+
+              **Integration:**
+              - Check index trend in generate_signal()
+              - Apply confidence adjustment
+              - Include in decision tree reasoning
+
+              **Acceptance Criteria:**
+              - [ ] Index filter checked for every signal
+              - [ ] Confidence adjusted based on index trend
+              - [ ] Documented in decision tree
+
+            estimate_hours: 1
+            labels: ["~type::integration", "~component::swing"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.4.5a"]
+
+            validation:
+              post_work:
+                - "Index filter integrated"
+                - "Test: pytest tests/test_swing_enhancements.py::test_index_integration -v"
+
+          - id: "P3.4.6a"
+            title: "Define exit condition criteria"
+            description: |
+              Specify 7 exit conditions for swing trades.
+
+              **Exit Conditions:**
+              1. RSI reversal (peaked and declining 3+ points)
+              2. Partial profit (80% of target reached)
+              3. Time stop (max hold period exceeded)
+              4. Stop-loss hit (2 ATR adverse move)
+              5. Sector rotation (sector turns bearish)
+              6. Index breakdown (DSEX breaks key support)
+              7. Flat price exit (< 1% range for 3+ days)
+
+              **Acceptance Criteria:**
+              - [ ] All 7 conditions documented
+              - [ ] Added to Signal model: exit_conditions list
+              - [ ] Each condition has detection logic specified
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing", "~priority::critical"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.4.5b"]
+
+            validation:
+              post_work:
+                - "Exit conditions defined"
+                - "Signal model has exit_conditions field"
+                - "Documentation updated"
+
+      - id: "STORY-3.4.3"
+        name: "Chandelier Trailing Stop"
+        description: "Adaptive trailing stop that moves with price momentum"
+        estimated_hours: 6
+
+        tasks:
+          - id: "P3.4.7a"
+            title: "Implement Chandelier trailing stop calculation"
+            description: |
+              Calculate adaptive trailing stop based on highest high and ATR.
+
+              **Method:** `calculate_chandelier_stop(entry_price, current_high, atr, signal_type) -> float`
+
+              **Formula (LONG):**
+              - Stop = Highest High (since entry) - (2.5 × ATR)
+              - Never moves down, only up
+
+              **Acceptance Criteria:**
+              - [ ] Calculates trailing stop
+              - [ ] Stop only tightens, never loosens
+              - [ ] Works for both LONG and SHORT
+
+              **Example:**
+              - Entry: 450, ATR: 8
+              - Day 1: High = 455, Stop = 455 - 20 = 435
+              - Day 3: High = 465, Stop = 465 - 20 = 445 (tightened)
+              - Day 5: High = 475, Stop = 475 - 20 = 455 (tightened)
+              - Day 6: Price = 453 → EXIT (hit trailing stop)
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::swing", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.4.6a"]
+
+            validation:
+              post_work:
+                - "Method calculate_chandelier_stop exists"
+                - "Test: pytest tests/test_swing_enhancements.py::test_chandelier_stop -v"
+                - "Stop never moves down verified"
+
+          - id: "P3.4.7b"
+            title: "Add trailing stop to Signal model"
+            description: |
+              Extend Signal model with trailing stop tracking.
+
+              **Fields to Add:**
+              - initial_stop_loss: float (original 2 ATR stop)
+              - trailing_stop: float (current Chandelier stop, updated daily)
+              - stop_type: str ("fixed" or "trailing")
+
+              **Acceptance Criteria:**
+              - [ ] Signal model updated
+              - [ ] Both stop types supported
+              - [ ] Migration created if needed
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::signal"]
+            assigned_agent: "copilot"
+            depends_on: ["P3.4.7a"]
+
+            validation:
+              post_work:
+                - "Signal model has trailing stop fields"
+                - "Migration applied"
+
+          - id: "P3.4.7c"
+            title: "Integrate Chandelier stop into signal generation"
+            description: |
+              Initialize trailing stop when signal generated.
+
+              **Enhancement:**
+              - Calculate initial Chandelier stop
+              - Set stop_type = "trailing"
+              - Include in Signal object
+
+              **Acceptance Criteria:**
+              - [ ] Trailing stop initialized
+              - [ ] Included in generated signal
+              - [ ] Documented in decision tree
+
+            estimate_hours: 2
+            labels: ["~type::integration", "~component::swing"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.4.7b"]
+
+            validation:
+              post_work:
+                - "Trailing stop in generated signals"
+                - "Test: pytest tests/test_swing_enhancements.py::test_trailing_stop_integration -v"
+
+      - id: "STORY-3.4.4"
+        name: "Exit Conditions Implementation Placeholder"
+        description: "Exit condition detection will be implemented in Phase 4 (Exit Signal System)"
+        estimated_hours: 0
+
+        tasks:
+          - id: "P3.4.6b"
+            title: "[PLACEHOLDER] Exit condition detection (Phase 4)"
+            description: |
+              Exit condition detection will be fully implemented in Phase 4.
+
+              **Note:** This is a placeholder task to track the dependency.
+
+              **Phase 4 Implementation:**
+              - Daily exit signal checker
+              - All 7 exit conditions checked
+              - EXIT signals generated
+
+              **Acceptance Criteria:**
+              - [ ] Documented as Phase 4 dependency
+              - [ ] Exit conditions specified in Phase 3 Signal model
+
+            estimate_hours: 0
+            labels: ["~type::placeholder", "~component::swing"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.4.6a"]
+
+            validation:
+              post_work:
+                - "Dependency documented for Phase 4"
+
+          - id: "P3.4.6c"
+            title: "[PLACEHOLDER] Trailing stop update task (Phase 4)"
+            description: |
+              Daily trailing stop update will be implemented in Phase 4.
+
+              **Phase 4 Implementation:**
+              - Celery task to update trailing stops daily
+              - Update highest_high and recalculate stop
+              - Generate EXIT if price hits trailing stop
+
+              **Acceptance Criteria:**
+              - [ ] Documented as Phase 4 dependency
+
+            estimate_hours: 0
+            labels: ["~type::placeholder", "~component::swing"]
+            assigned_agent: "claude-code"
+            depends_on: ["P3.4.7c"]
+
+            validation:
+              post_work:
+                - "Dependency documented for Phase 4"
+
+# ============================================================================
+# EPIC 3.5: Testing & Documentation
+# ============================================================================
+
+  - id: "EPIC-3.5"
+    name: "Phase 3 Testing & Documentation"
+    description: "Comprehensive testing and documentation for Phase 3"
+    estimated_hours: 16
+
+    stories:
+      - id: "STORY-3.5.1"
+        name: "Integration Testing & Validation"
+        description: "End-to-end tests and historical validation"
+        estimated_hours: 10
+
+        tasks:
+          - id: "P3.5.1a"
+            title: "Write signal generation integration tests"
+            description: |
+              End-to-end tests for signal generation.
+
+              **Scenarios:**
+              1. Standard bullish signal (GP near support)
+              2. Overbought with reversal (SQURPHARMA)
+              3. Sector-boosted signal (outperforming peer)
+              4. Index-filtered signal (DSEX downtrend)
+              5. Earnings-affected signal (overlap detected)
+              6. Multi-timeframe conflict signal
+
+              **File:** `tests/integration/test_phase3_integration.py`
+
+            estimate_hours: 5
+            labels: ["~type::test", "~phase::integration"]
+            assigned_agent: "gemini"
+            depends_on: ["P3.4.6c"]
+
+            validation:
+              post_work:
+                - "All 6 scenarios pass"
+                - "Tests run in < 20 seconds"
+
+          - id: "P3.5.1b"
+            title: "Validate with historical DSE data"
+            description: |
+              Backtest signal generation on 6 months of historical data.
+
+              **Validation:**
+              - Generate signals for past 6 months
+              - Compare with actual price movements
+              - Calculate win rate
+              - Target: > 60% win rate
+
+              **Acceptance Criteria:**
+              - [ ] Historical signals generated successfully
+              - [ ] Win rate calculated
+              - [ ] Results documented
+
+            estimate_hours: 5
+            labels: ["~type::validation", "~priority::critical"]
+            assigned_agent: "gemini"
+            depends_on: ["P3.5.1a"]
+
+            validation:
+              post_work:
+                - "Win rate > 60% achieved"
+                - "Validation report generated"
+
+      - id: "STORY-3.5.2"
+        name: "Documentation"
+        description: "Technical documentation for Phase 3"
+        estimated_hours: 6
+
+        tasks:
+          - id: "P3.5.2a"
+            title: "Document stock profiling system"
+            description: |
+              Documentation for calibration and profiling.
+
+              **File:** `docs/technical/stock_profiling.md`
+
+              **Content:**
+              - Calibration process
+              - Adaptive thresholds
+              - Support/resistance detection
+              - Usage examples
+
+            estimate_hours: 2
+            labels: ["~type::docs"]
+            assigned_agent: "gemini"
+            depends_on: ["P3.5.1b"]
+
+            validation:
+              post_work:
+                - "Documentation file exists"
+                - "Includes examples"
+
+          - id: "P3.5.2b"
+            title: "Document adaptive signal generation"
+            description: |
+              Documentation for signal engine.
+
+              **File:** `docs/technical/signal_generation.md`
+
+              **Content:**
+              - Scoring methodology
+              - Adaptive thresholds usage
+              - Sector-relative adjustments
+              - Decision tree structure
+              - All swing trading enhancements
+
+            estimate_hours: 3
+            labels: ["~type::docs"]
+            assigned_agent: "gemini"
+            depends_on: ["P3.5.2a"]
+
+            validation:
+              post_work:
+                - "Documentation file exists"
+                - "All 7 enhancements documented"
+
+          - id: "P3.5.2c"
+            title: "Create Phase 3 API reference"
+            description: |
+              Auto-generate API docs.
+
+              **Coverage:**
+              - StockCalibrator
+              - SectorManager
+              - AdaptiveSignalEngine
+              - All swing trading methods
+
+            estimate_hours: 1
+            labels: ["~type::docs"]
+            assigned_agent: "gemini"
+            depends_on: ["P3.5.2b"]
+
+            validation:
+              post_work:
+                - "API docs generated: docs/api/phase3/"
+
+# ============================================================================
+# PHASE 3 GATE CRITERIA
+# ============================================================================
+
+gate:
+  id: "GATE-3-TO-4"
+  from_phase: "PHASE-3"
+  to_phase: "PHASE-4"
+
+  required_checks:
+    automated:
+      - check: "all_unit_tests_pass"
+        command: "pytest tests/ -v --ignore=tests/integration"
+        expected: "All tests pass"
+
+      - check: "integration_tests_pass"
+        command: "pytest tests/integration/test_phase3_integration.py -v"
+        expected: "All 6 scenarios pass"
+
+      - check: "stock_profiles_calibrated"
+        command: "psql -c 'SELECT COUNT(*) FROM stock_profiles' quant_flow_dev"
+        expected: "> 285 stocks calibrated"
+
+      - check: "signal_generation_functional"
+        command: "python -c 'from src.fast_track.signal_engine import AdaptiveSignalEngine; engine = AdaptiveSignalEngine(); signal = engine.generate_signal(\"GP\"); assert signal is not None'"
+        expected: "Signal generated successfully"
+
+      - check: "historical_win_rate_acceptable"
+        command: "pytest tests/validation/test_historical_win_rate.py -v"
+        expected: "Win rate > 60%"
+
+    manual:
+      - "Review adaptive thresholds for 10 sample stocks"
+      - "Validate sector definitions with domain expert"
+      - "Review decision tree explainability with stakeholders"
+      - "Confirm swing trading enhancements meet requirements"
+
+  auto_approve: false  # Requires manual review due to critical signal generation logic
+
+# ============================================================================
+# PHASE 3 SUMMARY
+# ============================================================================
+
+summary:
+  total_tasks: 45
+  total_hours: 122
+  critical_path_hours: 28
+
+  key_deliverables:
+    - "Stock profiling system with adaptive thresholds for all DSE stocks"
+    - "Sector-relative analysis for 20+ sectors"
+    - "Adaptive signal engine with 7-factor scoring"
+    - "Complete decision tree explainability"
+    - "Hold period recommendation (swing-specific)"
+    - "Earnings calendar awareness"
+    - "ATR-based and resistance-based targets"
+    - "Peer correlation check"
+    - "DSEX index trend filter"
+    - "7 exit condition criteria defined"
+    - "Chandelier trailing stop implementation"
+
+  dependencies:
+    - "Phase 2 complete (indicator pipeline, trend detection)"
+
+  blocks:
+    - "Phase 4 (requires signal generation for backtesting and exit system)"

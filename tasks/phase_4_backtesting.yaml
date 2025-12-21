@@ -1,0 +1,883 @@
+# ============================================================================
+# PHASE 4: Task Queue & Backtesting
+# ============================================================================
+# Duration: Weeks 8-9 (2 weeks)
+# Prerequisites: Phase 1, 2, 3 completed
+# Effort: 75 hours (~30 tasks)
+# ============================================================================
+
+phase:
+  id: "PHASE-4"
+  name: "Task Queue, Backtesting & Exit Signal System"
+  description: "Implement Celery task queue, backtesting framework, and complete exit signal system for swing trading"
+  depends_on: ["PHASE-3"]
+  estimated_hours: 75
+  gate_criteria:
+    - "Celery operational with daily scheduled tasks"
+    - "Signal outcomes tracked and validated automatically"
+    - "Backtesting reports show >60% win rate"
+    - "Exit signal system checks all 7 conditions daily"
+    - "Position lifecycle fully tracked (entry → exit)"
+
+# ============================================================================
+# EPIC 4.1: Backtesting Framework
+# ============================================================================
+
+epics:
+  - id: "EPIC-4.1"
+    name: "Signal Outcome Tracking & Backtesting"
+    description: "Track actual results of generated signals and analyze performance"
+    estimated_hours: 30
+
+    stories:
+      - id: "STORY-4.1.1"
+        name: "Signal Outcome Tracker"
+        description: "Track signal results and validate against actual price movements"
+        estimated_hours: 16
+
+        tasks:
+          - id: "P4.1.1a"
+            title: "Create SignalOutcomeTracker base class"
+            description: |
+              Track signals in signal_history table for validation.
+
+              **File:** `src/backtesting/outcome_tracker.py`
+
+              **Purpose:** Store and validate signal outcomes
+
+              **Acceptance Criteria:**
+              - [ ] Base class with track_signal() and update_outcomes() methods
+              - [ ] Database integration for signal_history table
+              - [ ] Error handling and logging
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::backtesting", "~priority::critical"]
+            assigned_agent: "claude-code"
+            critical_path: true
+            depends_on: ["PHASE-3"]
+
+            validation:
+              post_work:
+                - "File src/backtesting/outcome_tracker.py exists"
+                - "Test: pytest tests/test_outcome_tracker.py::test_base -v"
+
+          - id: "P4.1.1b"
+            title: "Implement signal storage"
+            description: |
+              Store generated signals for future validation.
+
+              **Method:** `track_signal(signal: Signal)`
+
+              **Stores:**
+              - Signal details (type, confidence, prices, targets)
+              - Indicator snapshot
+              - Decision tree
+              - Market regime
+
+              **Acceptance Criteria:**
+              - [ ] Complete signal data stored
+              - [ ] JSON fields for indicators and decision tree
+              - [ ] Timestamp tracking
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::backtesting"]
+            assigned_agent: "claude-code"
+            depends_on: ["P4.1.1a"]
+
+            validation:
+              post_work:
+                - "Signals stored in database"
+                - "Test: pytest tests/test_outcome_tracker.py::test_storage -v"
+
+          - id: "P4.1.1c"
+            title: "Implement outcome evaluation logic"
+            description: |
+              Determine if signal was successful.
+
+              **Method:** `_evaluate_outcome(signal, price_data) -> dict`
+
+              **Criteria (BUY):**
+              - Success: Price hit target before stop-loss
+              - Failure: Price hit stop-loss before target
+              - Partial: Moved favorably but didn't hit target
+
+              **Acceptance Criteria:**
+              - [ ] Checks target and stop-loss hits
+              - [ ] Returns outcome date, price, return %, result type
+              - [ ] Handles both BUY and SELL signals
+
+            estimate_hours: 4
+            labels: ["~type::feature", "~component::backtesting", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P4.1.1b"]
+
+            validation:
+              post_work:
+                - "Outcome evaluation works correctly"
+                - "Test: pytest tests/test_outcome_tracker.py::test_evaluation -v"
+
+          - id: "P4.1.1d"
+            title: "Implement batch outcome update"
+            description: |
+              Update outcomes for all pending signals.
+
+              **Method:** `update_outcomes(lookback_days=7)`
+
+              **Logic:**
+              1. Query pending signals from N days ago
+              2. Fetch price data since signal date
+              3. Evaluate each outcome
+              4. Update database
+
+              **Acceptance Criteria:**
+              - [ ] Processes all pending signals
+              - [ ] Lookback period configurable
+              - [ ] Handles errors gracefully (continues on failures)
+              - [ ] Performance: 100 signals in < 30 seconds
+
+            estimate_hours: 4
+            labels: ["~type::feature", "~component::backtesting"]
+            assigned_agent: "claude-code"
+            depends_on: ["P4.1.1c"]
+
+            validation:
+              post_work:
+                - "Batch update functional"
+                - "Test: pytest tests/test_outcome_tracker.py::test_batch_update -v"
+
+          - id: "P4.1.1e"
+            title: "Add outcome tracking to signal generation"
+            description: |
+              Automatically track signals when generated.
+
+              **Integration:** Update AdaptiveSignalEngine.generate_signal()
+
+              **Acceptance Criteria:**
+              - [ ] Calls track_signal() after signal creation
+              - [ ] Handles tracking errors without breaking signal generation
+              - [ ] Logging for tracked signals
+
+            estimate_hours: 1
+            labels: ["~type::integration", "~component::backtesting"]
+            assigned_agent: "claude-code"
+            depends_on: ["P4.1.1d"]
+
+            validation:
+              post_work:
+                - "Signals automatically tracked"
+                - "Test: pytest tests/test_outcome_tracker.py::test_auto_track -v"
+
+          - id: "P4.1.1f"
+            title: "Write outcome tracker tests"
+            description: |
+              Comprehensive tests for outcome tracking.
+
+              **Coverage:**
+              - Signal storage
+              - Outcome evaluation (success, failure, partial)
+              - Batch updates
+              - Edge cases (insufficient data, database errors)
+
+            estimate_hours: 2
+            labels: ["~type::test", "~component::backtesting"]
+            assigned_agent: "gemini"
+            depends_on: ["P4.1.1e"]
+
+            validation:
+              post_work:
+                - "Test coverage > 90%"
+
+      - id: "STORY-4.1.2"
+        name: "Backtesting Analyzer"
+        description: "Analyze historical signal performance"
+        estimated_hours: 14
+
+        tasks:
+          - id: "P4.1.2a"
+            title: "Create BacktestAnalyzer class"
+            description: |
+              Analyze signal performance over date range.
+
+              **File:** `src/backtesting/analyzer.py`
+
+              **Metrics:**
+              - Win rate
+              - Average return
+              - Sharpe ratio
+              - Max drawdown
+              - Performance by confidence level
+              - Performance by sector
+              - Performance by market regime
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::backtesting", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P4.1.1f"]
+
+            validation:
+              post_work:
+                - "File src/backtesting/analyzer.py exists"
+                - "Test: pytest tests/test_analyzer.py::test_base -v"
+
+          - id: "P4.1.2b"
+            title: "Implement performance metrics calculation"
+            description: |
+              Calculate key performance metrics.
+
+              **Method:** `analyze_performance(start_date, end_date) -> dict`
+
+              **Metrics:**
+              - Total signals, win rate, avg return, Sharpe ratio
+              - Performance by confidence (high/medium/low bins)
+              - Performance by sector
+              - Performance by regime (bull/bear/sideways)
+
+            estimate_hours: 4
+            labels: ["~type::feature", "~component::backtesting"]
+            assigned_agent: "claude-code"
+            depends_on: ["P4.1.2a"]
+
+            validation:
+              post_work:
+                - "All metrics calculated correctly"
+                - "Test: pytest tests/test_analyzer.py::test_metrics -v"
+
+          - id: "P4.1.2c"
+            title: "Add confidence-level analysis"
+            description: |
+              Break down performance by confidence bins.
+
+              **Bins:**
+              - High: confidence >= 0.8
+              - Medium: 0.6 <= confidence < 0.8
+              - Low: confidence < 0.6
+
+              **Acceptance Criteria:**
+              - [ ] Win rate per bin
+              - [ ] Average return per bin
+              - [ ] Signal count per bin
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::backtesting"]
+            assigned_agent: "copilot"
+            depends_on: ["P4.1.2b"]
+
+            validation:
+              post_work:
+                - "Confidence analysis works"
+                - "Test: pytest tests/test_analyzer.py::test_confidence_bins -v"
+
+          - id: "P4.1.2d"
+            title: "Add sector and regime analysis"
+            description: |
+              Analyze performance by sector and market regime.
+
+              **Acceptance Criteria:**
+              - [ ] Performance broken down by all sectors
+              - [ ] Performance broken down by regime types
+              - [ ] Identifies best/worst performing segments
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::backtesting"]
+            assigned_agent: "copilot"
+            depends_on: ["P4.1.2c"]
+
+            validation:
+              post_work:
+                - "Sector and regime analysis complete"
+                - "Test: pytest tests/test_analyzer.py::test_segment_analysis -v"
+
+          - id: "P4.1.2e"
+            title: "Generate backtest reports"
+            description: |
+              Generate formatted reports (JSON, Markdown).
+
+              **Formats:**
+              - JSON for API consumption
+              - Markdown for human review
+              - Charts (matplotlib) for visualization
+
+              **Acceptance Criteria:**
+              - [ ] Report generation methods
+              - [ ] Multiple format support
+              - [ ] Includes all metrics and breakdowns
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::backtesting"]
+            assigned_agent: "copilot"
+            depends_on: ["P4.1.2d"]
+
+            validation:
+              post_work:
+                - "Reports generated successfully"
+                - "Test: pytest tests/test_analyzer.py::test_reports -v"
+
+          - id: "P4.1.2f"
+            title: "Write analyzer tests"
+            description: |
+              Tests for all analyzer functionality.
+
+            estimate_hours: 1
+            labels: ["~type::test", "~component::backtesting"]
+            assigned_agent: "gemini"
+            depends_on: ["P4.1.2e"]
+
+            validation:
+              post_work:
+                - "Test coverage > 85%"
+
+# ============================================================================
+# EPIC 4.2: Celery Integration
+# ============================================================================
+
+  - id: "EPIC-4.2"
+    name: "Celery Task Queue & Scheduling"
+    description: "Implement Celery tasks for daily analysis and backtesting"
+    estimated_hours: 20
+
+    stories:
+      - id: "STORY-4.2.1"
+        name: "Core Celery Tasks"
+        description: "Daily market analysis and indicator pre-computation"
+        estimated_hours: 12
+
+        tasks:
+          - id: "P4.2.1a"
+            title: "Set up Celery configuration"
+            description: |
+              Configure Celery with Redis broker.
+
+              **File:** `src/celery_app.py`
+
+              **Configuration:**
+              - Redis as broker and result backend
+              - Task routes
+              - Beat schedule
+
+            estimate_hours: 2
+            labels: ["~type::infrastructure", "~component::celery"]
+            assigned_agent: "copilot"
+            depends_on: ["P4.1.2f"]
+
+            validation:
+              post_work:
+                - "Celery starts successfully"
+                - "Test: celery -A src.celery_app worker --loglevel=info"
+
+          - id: "P4.2.1b"
+            title: "Implement analyze_single_stock task"
+            description: |
+              Celery task for single stock analysis.
+
+              **Task:** `@app.task def analyze_single_stock(ticker: str)`
+
+              **Flow:**
+              1. Run indicator pipeline
+              2. Generate signal
+              3. Track signal
+              4. Return signal
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::celery"]
+            assigned_agent: "copilot"
+            depends_on: ["P4.2.1a"]
+
+            validation:
+              post_work:
+                - "Task executes successfully"
+                - "Test: Manual task invocation"
+
+          - id: "P4.2.1c"
+            title: "Implement daily_market_analysis task"
+            description: |
+              Daily task to analyze all 300+ stocks.
+
+              **Task:** `@app.task def daily_market_analysis()`
+
+              **Flow:**
+              1. Get all active tickers
+              2. Run batch analysis
+              3. Generate report
+              4. Send email notification
+
+              **Schedule:** Daily at 5:00 PM
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::celery", "~priority::high"]
+            assigned_agent: "copilot"
+            depends_on: ["P4.2.1b"]
+
+            validation:
+              post_work:
+                - "Task completes for all stocks"
+                - "Scheduled in celerybeat"
+
+          - id: "P4.2.1d"
+            title: "Implement precompute_indicators task"
+            description: |
+              Hourly task to pre-compute indicators.
+
+              **Task:** `@app.task def precompute_indicators()`
+
+              **Schedule:** Every hour during market hours
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::celery"]
+            assigned_agent: "copilot"
+            depends_on: ["P4.2.1c"]
+
+            validation:
+              post_work:
+                - "Indicators pre-computed and cached"
+
+          - id: "P4.2.1e"
+            title: "Add task error handling and monitoring"
+            description: |
+              Error handling, retries, and monitoring.
+
+              **Features:**
+              - Automatic retries (max 3)
+              - Error logging
+              - Task result storage
+              - Monitoring dashboard integration
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::celery"]
+            assigned_agent: "copilot"
+            depends_on: ["P4.2.1d"]
+
+            validation:
+              post_work:
+                - "Error handling works"
+                - "Retries configured"
+
+      - id: "STORY-4.2.2"
+        name: "Backtesting Tasks"
+        description: "Scheduled tasks for outcome updates and report generation"
+        estimated_hours: 8
+
+        tasks:
+          - id: "P4.2.2a"
+            title: "Implement update_signal_outcomes task"
+            description: |
+              Daily task to update signal outcomes.
+
+              **Task:** `@app.task def update_signal_outcomes()`
+
+              **Flow:**
+              1. Call SignalOutcomeTracker.update_outcomes(lookback_days=7)
+              2. Log results
+              3. Send alert if failure rate high
+
+              **Schedule:** Daily at 5:30 PM
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::celery", "~priority::high"]
+            assigned_agent: "copilot"
+            depends_on: ["P4.2.1e"]
+
+            validation:
+              post_work:
+                - "Task updates outcomes"
+                - "Scheduled correctly"
+
+          - id: "P4.2.2b"
+            title: "Implement generate_backtest_report task"
+            description: |
+              Weekly task to generate backtest reports.
+
+              **Task:** `@app.task def generate_backtest_report()`
+
+              **Schedule:** Every Sunday at 9:00 AM
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::celery"]
+            assigned_agent: "copilot"
+            depends_on: ["P4.2.2a"]
+
+            validation:
+              post_work:
+                - "Report generated weekly"
+
+          - id: "P4.2.2c"
+            title: "Add celerybeat schedule configuration"
+            description: |
+              Configure all scheduled tasks in celerybeat.
+
+              **Tasks:**
+              - daily_market_analysis: 5:00 PM daily
+              - update_signal_outcomes: 5:30 PM daily
+              - precompute_indicators: Hourly (9 AM - 4 PM)
+              - generate_backtest_report: Sunday 9:00 AM
+              - track_sector_performance: 5:00 PM daily
+              - recalibrate_all_stocks: 1st of month 2:00 AM
+
+            estimate_hours: 2
+            labels: ["~type::configuration", "~component::celery"]
+            assigned_agent: "copilot"
+            depends_on: ["P4.2.2b"]
+
+            validation:
+              post_work:
+                - "All tasks scheduled"
+                - "Beat schedule validated"
+
+          - id: "P4.2.2d"
+            title: "Write Celery task tests"
+            description: |
+              Tests for all Celery tasks.
+
+            estimate_hours: 2
+            labels: ["~type::test", "~component::celery"]
+            assigned_agent: "gemini"
+            depends_on: ["P4.2.2c"]
+
+            validation:
+              post_work:
+                - "All tasks tested"
+
+# ============================================================================
+# EPIC 4.3: Exit Signal System (Swing Trading)
+# ============================================================================
+
+  - id: "EPIC-4.3"
+    name: "Exit Signal System"
+    description: "Daily monitoring and exit signal generation for open positions"
+    estimated_hours: 25
+
+    stories:
+      - id: "STORY-4.3.1"
+        name: "Daily Exit Signal Checker"
+        description: "Monitor positions and check all 7 exit conditions"
+        estimated_hours: 15
+
+        tasks:
+          - id: "P4.3.1a"
+            title: "Create ExitSignalChecker base class"
+            description: |
+              Check exit conditions for open positions.
+
+              **File:** `src/tasks/exit_checker.py`
+
+              **7 Exit Conditions:**
+              1. RSI reversal
+              2. Partial profit (80% target)
+              3. Time stop
+              4. Stop-loss hit
+              5. Sector rotation
+              6. Index breakdown
+              7. Flat price (< 1% range for 3+ days)
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing", "~priority::critical"]
+            assigned_agent: "claude-code"
+            depends_on: ["P4.2.2d"]
+
+            validation:
+              post_work:
+                - "File src/tasks/exit_checker.py exists"
+
+          - id: "P4.3.1b"
+            title: "Implement RSI reversal exit check"
+            description: |
+              Detect RSI peaked and declining.
+
+              **Condition:** RSI peaked and declined 3+ points
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::swing"]
+            assigned_agent: "claude-code"
+            depends_on: ["P4.3.1a"]
+
+            validation:
+              post_work:
+                - "RSI reversal detection works"
+
+          - id: "P4.3.1c"
+            title: "Implement partial profit exit check"
+            description: |
+              Exit at 80% of target.
+
+              **Condition:** (current - entry) / (target - entry) >= 0.8
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::swing"]
+            assigned_agent: "claude-code"
+            depends_on: ["P4.3.1b"]
+
+            validation:
+              post_work:
+                - "Partial profit check works"
+
+          - id: "P4.3.1d"
+            title: "Implement time stop exit check"
+            description: |
+              Exit when max hold period exceeded.
+
+              **Condition:** days_held > recommended_hold_period.max
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::swing"]
+            assigned_agent: "copilot"
+            depends_on: ["P4.3.1c"]
+
+            validation:
+              post_work:
+                - "Time stop check works"
+
+          - id: "P4.3.1e"
+            title: "Implement stop-loss hit check"
+            description: |
+              Check if price hit stop-loss.
+
+              **Condition:** price <= stop_loss (for LONG)
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::swing"]
+            assigned_agent: "copilot"
+            depends_on: ["P4.3.1d"]
+
+            validation:
+              post_work:
+                - "Stop-loss check works"
+
+          - id: "P4.3.1f"
+            title: "Implement sector rotation exit check"
+            description: |
+              Exit if sector turns bearish.
+
+              **Condition:** Sector performance < -2% and all peers declining
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing"]
+            assigned_agent: "claude-code"
+            depends_on: ["P4.3.1e"]
+
+            validation:
+              post_work:
+                - "Sector rotation check works"
+
+          - id: "P4.3.1g"
+            title: "Implement index breakdown exit check"
+            description: |
+              Exit if DSEX breaks key support.
+
+              **Condition:** DSEX < SMA 200 and declining
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing"]
+            assigned_agent: "claude-code"
+            depends_on: ["P4.3.1f"]
+
+            validation:
+              post_work:
+                - "Index breakdown check works"
+
+          - id: "P4.3.1h"
+            title: "Implement flat price exit check (NEW)"
+            description: |
+              Exit if price stagnant for 3+ days.
+
+              **Condition:** Price range < 1% for 3 consecutive days
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P4.3.1g"]
+
+            validation:
+              post_work:
+                - "Flat price check works"
+
+          - id: "P4.3.1i"
+            title: "Implement Chandelier trailing stop update"
+            description: |
+              Update trailing stop daily.
+
+              **Logic:**
+              1. Get highest_high since entry
+              2. Calculate new stop: highest_high - (2.5 × ATR)
+              3. Update if tightened
+              4. Generate EXIT if price hit stop
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::swing", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P4.3.1h"]
+
+            validation:
+              post_work:
+                - "Trailing stop updated daily"
+                - "Exit generated when hit"
+
+          - id: "P4.3.1j"
+            title: "Integrate all exit checks into daily task"
+            description: |
+              Celery task to check all conditions.
+
+              **Task:** `@app.task def check_exit_signals()`
+
+              **Flow:**
+              1. Get all open positions (pending signals)
+              2. For each, check all 7 conditions + trailing stop
+              3. Generate EXIT signal if any condition met
+              4. Update signal_history
+
+              **Schedule:** Daily at 4:00 PM (before market close)
+
+            estimate_hours: 2
+            labels: ["~type::integration", "~component::swing", "~priority::critical"]
+            assigned_agent: "claude-code"
+            depends_on: ["P4.3.1i"]
+
+            validation:
+              post_work:
+                - "Daily exit check task works"
+                - "Scheduled correctly"
+
+      - id: "STORY-4.3.2"
+        name: "Exit Signal API & Tracking"
+        description: "API endpoints and position lifecycle tracking"
+        estimated_hours: 10
+
+        tasks:
+          - id: "P4.3.2a"
+            title: "Create exit signals API endpoint"
+            description: |
+              API to view exit signals.
+
+              **Endpoint:** `GET /api/v1/exit-signals?date=today`
+
+              **Response:** List of tickers with exit reasons
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::api"]
+            assigned_agent: "copilot"
+            depends_on: ["P4.3.1j"]
+
+            validation:
+              post_work:
+                - "API endpoint works"
+
+          - id: "P4.3.2b"
+            title: "Add exit signal notification system"
+            description: |
+              Send notifications for exit signals.
+
+              **Notifications:**
+              - Email digest
+              - Webhook integration
+              - Database log
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::notification"]
+            assigned_agent: "copilot"
+            depends_on: ["P4.3.2a"]
+
+            validation:
+              post_work:
+                - "Notifications sent"
+
+          - id: "P4.3.2c"
+            title: "Enhance signal_history with exit tracking"
+            description: |
+              Add exit fields to signal_history table.
+
+              **New Fields:**
+              - exit_signal_date
+              - exit_price
+              - exit_reason (enum)
+              - actual_hold_days
+              - exit_confidence
+              - trailing_stop_price
+              - highest_high_since_entry
+
+              **Migration:** Alembic migration
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::database"]
+            assigned_agent: "copilot"
+            depends_on: ["P4.3.2b"]
+
+            validation:
+              post_work:
+                - "Migration applied"
+                - "Fields exist in database"
+
+          - id: "P4.3.2d"
+            title: "Update exit checker to populate exit fields"
+            description: |
+              Populate all exit tracking fields when EXIT generated.
+
+            estimate_hours: 2
+            labels: ["~type::integration", "~component::swing"]
+            assigned_agent: "claude-code"
+            depends_on: ["P4.3.2c"]
+
+            validation:
+              post_work:
+                - "Exit fields populated correctly"
+
+          - id: "P4.3.2e"
+            title: "Write exit system tests"
+            description: |
+              Comprehensive tests for exit system.
+
+            estimate_hours: 1
+            labels: ["~type::test", "~component::swing"]
+            assigned_agent: "gemini"
+            depends_on: ["P4.3.2d"]
+
+            validation:
+              post_work:
+                - "Test coverage > 85%"
+
+# ============================================================================
+# PHASE 4 GATE & SUMMARY
+# ============================================================================
+
+gate:
+  id: "GATE-4-TO-5"
+  from_phase: "PHASE-4"
+  to_phase: "PHASE-5"
+
+  required_checks:
+    automated:
+      - check: "celery_operational"
+        command: "celery -A src.celery_app inspect active"
+        expected: "Celery responds successfully"
+
+      - check: "signal_outcomes_tracked"
+        command: "psql -c 'SELECT COUNT(*) FROM signal_history WHERE outcome_result IS NOT NULL' quant_flow_dev"
+        expected: "Signals have outcomes"
+
+      - check: "exit_signals_generated"
+        command: "pytest tests/test_exit_checker.py -v"
+        expected: "All exit conditions tested"
+
+      - check: "daily_tasks_scheduled"
+        command: "celery -A src.celery_app inspect scheduled"
+        expected: "Tasks scheduled correctly"
+
+  auto_approve: false
+
+summary:
+  total_tasks: 30
+  total_hours: 75
+  critical_path_hours: 22
+
+  key_deliverables:
+    - "Signal outcome tracker (7-day validation)"
+    - "Backtesting analyzer with performance metrics"
+    - "Celery task queue operational"
+    - "Daily scheduled tasks (analysis, outcomes, calibration)"
+    - "Exit signal system checking all 7 conditions"
+    - "Chandelier trailing stop updates"
+    - "Position lifecycle tracking (entry → exit)"
+    - "Exit signals API endpoint"
+
+  dependencies:
+    - "Phase 3 complete (signal generation)"
+
+  blocks:
+    - "Phase 5 (optimization requires operational task queue)"
