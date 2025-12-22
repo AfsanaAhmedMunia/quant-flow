@@ -24,6 +24,7 @@ import numpy as np
 import pandas as pd
 from sqlalchemy.orm import Session
 
+from src.backtesting.outcome_tracker import SignalOutcomeTracker
 from src.database.connection import get_db_context
 from src.database.models import Indicator, Scrip, StockData, StockProfile
 from src.profiling.calibrator import StockCalibrator
@@ -127,6 +128,7 @@ class AdaptiveSignalEngine:
 
         self.calibrator = StockCalibrator()
         self.sector_manager = SectorManager()
+        self.outcome_tracker = SignalOutcomeTracker(session=session)
         self._session = session
 
         logger.info("AdaptiveSignalEngine initialized with custom weights")
@@ -327,6 +329,25 @@ class AdaptiveSignalEngine:
             f"Signal generated for {ticker}: {signal_type} "
             f"(confidence={confidence:.2f}, score={total_score:.2f})"
         )
+
+        # Track signal for outcome validation
+        try:
+            self.outcome_tracker.track_signal(
+                ticker=ticker,
+                signal_date=target_date,
+                signal_type=signal_type,
+                confidence=confidence,
+                entry_price=current_price,
+                target_price=targets["target"],
+                stop_loss=targets["stop_loss"],
+                decision_tree=decision_tree,
+                indicators_snapshot=indicators,
+                market_regime=None,
+            )
+            logger.info(f"Signal tracked for outcome validation: {ticker}")
+        except Exception as e:
+            logger.error(f"Error tracking signal for {ticker}: {str(e)}")
+            # Don't fail signal generation if tracking fails
 
         return signal
 

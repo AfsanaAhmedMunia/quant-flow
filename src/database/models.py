@@ -181,9 +181,10 @@ class StockProfile(Base):
 
 
 class SignalHistory(Base):
-    """Trading signal history with outcomes.
+    """Trading signal history with outcomes and exit tracking.
 
     Tracks all generated signals for backtesting and performance analysis.
+    Includes exit signal tracking for position lifecycle management.
     """
 
     __tablename__ = "signal_history"
@@ -211,6 +212,19 @@ class SignalHistory(Base):
         String(20), nullable=True
     )  # target_hit, stop_loss, expired, manual_exit
     return_pct = Column(Float, nullable=True)  # Actual return percentage
+
+    # Exit signal tracking (P4.3.2c)
+    exit_signal_date = Column(Date, nullable=True)  # When exit signal generated
+    exit_price = Column(Numeric(12, 2), nullable=True)  # Price when exiting
+    exit_reason = Column(
+        String(50), nullable=True
+    )  # rsi_reversal, partial_profit, time_stop, stop_loss_hit, sector_rotation, index_breakdown, flat_price, chandelier_stop
+    actual_hold_days = Column(Integer, nullable=True)  # Days held from entry to exit
+    exit_confidence = Column(Float, nullable=True)  # Confidence of exit signal (0.0-1.0)
+    trailing_stop_price = Column(Numeric(12, 2), nullable=True)  # Chandelier trailing stop price
+    highest_high_since_entry = Column(
+        Numeric(12, 2), nullable=True
+    )  # Highest price since entry (for trailing stop calc)
 
     # Decision context (JSONB for flexibility)
     decision_tree = Column(JSONType, nullable=True)  # Reasoning chain
