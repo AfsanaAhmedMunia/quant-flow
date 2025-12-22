@@ -109,3 +109,4 @@ secrets/
 
 # Alembic
 alembic/versions/*.pyc
+.env

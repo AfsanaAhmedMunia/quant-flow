@@ -14,6 +14,17 @@ from src.database.retry import retry_connection
 logger = logging.getLogger(__name__)
 
 
+def get_database_url() -> str:
+    """Get database URL from environment variable.
+
+    Returns:
+        str: Database URL for PostgreSQL or SQLite
+
+    Defaults to PostgreSQL localhost if DATABASE_URL not set.
+    """
+    return os.getenv("DATABASE_URL", "postgresql://localhost/quant_flow")
+
+
 class SessionManager:
     """Database session manager with lifecycle management.
 
@@ -104,7 +115,7 @@ class DatabaseConnection:
         - Connect timeout: 30s (default)
         - Echo: SQL logging if DEBUG=true
         """
-        db_url = os.getenv("DATABASE_URL", "postgresql://localhost/quant_flow")
+        db_url = get_database_url()
         pool_size = int(os.getenv("DATABASE_POOL_SIZE", "10"))
         pool_timeout = int(os.getenv("DATABASE_POOL_TIMEOUT", "30"))
         debug = os.getenv("DEBUG", "false").lower() == "true"

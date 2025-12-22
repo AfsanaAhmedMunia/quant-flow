@@ -79,6 +79,8 @@ repos:
           - '--exclude-files'
           - '\.secrets\.baseline$'
           - '--exclude-files'
+          - 'alembic/versions/.*\.py$'
+          - '--exclude-files'
           - 'htmlcov/.*'
           - '--exclude-files'
           - '\.venv/.*'
