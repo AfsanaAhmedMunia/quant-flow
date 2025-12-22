@@ -105,8 +105,13 @@ All 12 core modules import successfully:
 - API routes, Celery tasks, GIBD sync, exit checker
 
 ### CLI Functionality ✅
-- `quant-flow analyze GP` - Working
-- `quant-flow batch --tickers GP,SQURPHARMA` - Working
+- `quant-flow analyze GP` - ✅ FULLY FUNCTIONAL (generates actual trading signals)
+  - Calculates/retrieves indicators from GIBD
+  - Generates signals using AdaptiveSignalEngine
+  - Displays signal type, confidence, targets, stops
+  - Verbose mode shows indicators and score breakdown
+  - Supports JSON/CSV output
+- `quant-flow batch --tickers GP,SQURPHARMA` - ✅ Working
 
 ---
 
@@ -276,6 +281,56 @@ python scripts/verify_gibd_integration.py
 - Unique tickers: 490
 - Computed indicators: 701
 - Data freshness: Current (0 days old)
+
+---
+
+---
+
+## CLI Analyze Command Completion (December 22, 2025)
+
+**Issue**: The `quant-flow analyze GP` command displayed a "Phase 2" placeholder message despite Phases 1-4 being complete.
+
+**Root Cause**: The CLI analyze command implementation was never completed - it still contained TODO placeholder code from initial development.
+
+**Resolution**: Implemented full analysis functionality:
+
+1. **Replaced Placeholder Code** (lines 80-84 in src/cli/main.py)
+   - Removed: "Full analysis pipeline will be available in Phase 2" message
+   - Added: Actual indicator pipeline and signal engine integration
+
+2. **Technical Implementations**:
+   - Integrated `IndicatorPipeline.calculate_all()` for indicator computation
+   - Integrated `AdaptiveSignalEngine.generate_signal()` for signal generation
+   - Added comprehensive result formatting and display
+   - Implemented JSON and CSV output support
+   - Added verbose mode with indicators and score breakdown
+
+3. **Critical Fixes**:
+   - **Decimal/Float Type Mismatches**: GIBD's JSONB columns return Decimal objects, causing arithmetic errors
+     - Added `_get_indicator_float()` helper method to convert indicators
+     - Convert profile RSI thresholds to float before calculations
+   - **Database Schema Mismatch**: WsDseDailyPrice model didn't match actual GIBD table
+     - Changed primary key from composite (txn_scrip, txn_date) to id
+     - Added last_updated_at column (GIBD uses this, not updated_at)
+   - **Attribute Error**: Code referenced non-existent `profile.volume_spike_threshold`
+     - Changed to use `profile.high_volume_threshold` which actually exists
+
+4. **Verification**:
+   ```bash
+   $ python -m src.cli.main analyze GP
+   ✓ Analysis complete for GP
+
+   TRADING SIGNAL
+   Signal Type:      HOLD
+   Confidence:       85.8%
+   Entry Price:      258.80 BDT
+   Target Price:     258.80 BDT
+   Stop Loss:        258.80 BDT
+   Risk/Reward:      0.00
+   Hold Period:      5-10 days
+   ```
+
+**Result**: The analyze command now generates actual trading signals using the full analysis pipeline, with GIBD database integration working end-to-end.
 
 ---
 
