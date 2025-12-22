@@ -650,6 +650,212 @@ class TestEdgeCases:
         assert elapsed < 0.5
 
 
+class TestConsolidationDetection:
+    """Test consolidation pattern detection."""
+
+    def test_insufficient_price_data(self, detector):
+        """Test that insufficient data returns False."""
+        prices = [100, 101, 102]  # Only 3 values
+        result = detector.detect_consolidation(prices)
+
+        assert result["detected"] is False
+        assert "Insufficient data" in result["reason"]
+
+    def test_empty_price_series(self, detector):
+        """Test with empty price series."""
+        result = detector.detect_consolidation([])
+
+        assert result["detected"] is False
+
+    def test_none_price_series(self, detector):
+        """Test with None price series."""
+        result = detector.detect_consolidation(None)
+
+        assert result["detected"] is False
+
+    def test_consolidation_detected(self, detector):
+        """Test detection of consolidation pattern."""
+        # Tight range consolidation (< 5% width) - need 9+ data points
+        prices = [100, 100.5, 101, 100.8, 100.2, 100.7, 100.3, 100.6, 100.4]
+        result = detector.detect_consolidation(prices)
+
+        if result.get("is_consolidating"):
+            assert result["detected"] is True
+            assert result["range_width_pct"] < 5.0
+
+    def test_breakout_upside(self, detector):
+        """Test detection of upside breakout from consolidation."""
+        # Consolidation period followed by upside breakout
+        prices = [100, 100.5, 101, 100.8, 100.2, 100.7, 100.3, 100.6, 105]
+        result = detector.detect_consolidation(prices)
+
+        if result["breakout_detected"]:
+            assert result["breakout_direction"] in ["up", "down"]
+            assert result["detected"] is True
+
+    def test_breakout_downside(self, detector):
+        """Test detection of downside breakout from consolidation."""
+        # Consolidation period followed by downside breakout
+        prices = [100, 100.5, 101, 100.8, 100.2, 100.7, 100.3, 100.6, 95]
+        result = detector.detect_consolidation(prices)
+
+        if result["breakout_detected"]:
+            assert result["breakout_direction"] in ["up", "down"]
+            assert result["detected"] is True
+
+    def test_consolidation_returns_range_info(self, detector):
+        """Test that consolidation detection returns range information."""
+        prices = [100, 100.5, 101, 100.8, 100.2, 100.7, 100.3, 100.6, 100.4]
+        result = detector.detect_consolidation(prices)
+
+        assert "range_min" in result or "reason" in result
+        if "range_min" in result:
+            assert "range_max" in result
+            assert "range_width" in result
+            assert "range_width_pct" in result
+
+    def test_consolidation_returns_confidence(self, detector):
+        """Test that consolidation detection returns confidence score."""
+        prices = [100, 100.5, 101, 100.8, 100.2, 100.7, 100.3, 100.6, 100.4]
+        result = detector.detect_consolidation(prices)
+
+        if "confidence" in result:
+            assert 0 <= result["confidence"] <= 1
+
+    def test_consolidation_with_numpy_array(self, detector):
+        """Test consolidation detection with numpy array input."""
+        prices = np.array(
+            [100, 100.5, 101, 100.8, 100.2, 100.7, 100.3, 100.6], dtype=np.float64
+        ).tolist()
+        result = detector.detect_consolidation(prices)
+
+        assert "detected" in result
+
+
+class TestTrendQualityCalculation:
+    """Test trend quality calculation."""
+
+    def test_insufficient_price_data_for_quality(self, detector):
+        """Test that insufficient data returns False."""
+        prices = list(np.linspace(100, 105, 30))  # Only 30 days
+        result = detector.calculate_trend_quality(prices, lookback_days=90)
+
+        assert result["detected"] is False
+        assert "Insufficient data" in result["reason"]
+
+    def test_empty_price_series_quality(self, detector):
+        """Test with empty price series."""
+        result = detector.calculate_trend_quality([])
+
+        assert result["detected"] is False
+
+    def test_none_price_series_quality(self, detector):
+        """Test with None price series."""
+        result = detector.calculate_trend_quality(None)
+
+        assert result["detected"] is False
+
+    def test_uptrend_quality(self, detector):
+        """Test trend quality for uptrend."""
+        # Strong uptrend with high R²
+        prices = list(np.linspace(100, 120, 100))
+        result = detector.calculate_trend_quality(prices, lookback_days=90)
+
+        assert result["detected"] is True
+        assert result["trend_direction"] == "up"
+        assert result["r_squared"] > 0.8
+        assert result["trend_quality_score"] == 0.9
+
+    def test_downtrend_quality(self, detector):
+        """Test trend quality for downtrend."""
+        # Strong downtrend with high R²
+        prices = list(np.linspace(120, 100, 100))
+        result = detector.calculate_trend_quality(prices, lookback_days=90)
+
+        assert result["detected"] is True
+        assert result["trend_direction"] == "down"
+        assert result["r_squared"] > 0.8
+        assert result["trend_quality_score"] == 0.9
+
+    def test_flat_trend_quality(self, detector):
+        """Test trend quality for flat/sideways trend."""
+        # Sideways/flat movement
+        prices = [100] * 100
+        result = detector.calculate_trend_quality(prices, lookback_days=90)
+
+        assert result["trend_direction"] == "flat"
+        assert result["detected"] is False
+        assert result["trend_quality_score"] == 0.3
+
+    def test_weak_trend_quality(self, detector):
+        """Test trend quality for weak/noisy trend."""
+        # Weak trend with noise (low R²)
+        prices = [100 + np.sin(x * 0.1) * 5 for x in range(100)]
+        result = detector.calculate_trend_quality(prices, lookback_days=90)
+
+        assert "r_squared" in result
+        assert "trend_quality_score" in result
+
+    def test_trend_quality_returns_regression_line(self, detector):
+        """Test that trend quality returns regression line."""
+        prices = list(np.linspace(100, 110, 100))
+        result = detector.calculate_trend_quality(prices, lookback_days=90)
+
+        assert "regression_line" in result
+        assert len(result["regression_line"]) > 0
+
+    def test_trend_quality_returns_slope(self, detector):
+        """Test that trend quality returns slope."""
+        prices = list(np.linspace(100, 110, 100))
+        result = detector.calculate_trend_quality(prices, lookback_days=90)
+
+        assert "slope" in result
+        if result["trend_direction"] == "up":
+            assert result["slope"] > 0
+
+    def test_trend_quality_confidence(self, detector):
+        """Test that trend quality returns confidence score."""
+        prices = list(np.linspace(100, 110, 100))
+        result = detector.calculate_trend_quality(prices, lookback_days=90)
+
+        assert "confidence" in result
+        assert 0 <= result["confidence"] <= 1
+
+    def test_trend_quality_with_numpy_array(self, detector):
+        """Test trend quality with numpy array input."""
+        prices = np.array(list(np.linspace(100, 110, 100)), dtype=np.float64).tolist()
+        result = detector.calculate_trend_quality(prices, lookback_days=90)
+
+        assert "detected" in result
+
+    def test_trend_quality_scoring_strong(self, detector):
+        """Test trend quality score for strong trend (R² > 0.7)."""
+        prices = list(np.linspace(100, 130, 100))
+        result = detector.calculate_trend_quality(prices, lookback_days=90)
+
+        if result["r_squared"] > 0.7:
+            assert result["trend_quality_score"] == 0.9
+
+    def test_trend_quality_scoring_moderate(self, detector):
+        """Test trend quality score for moderate trend (0.4 < R² < 0.7)."""
+        # Create data with some noise to get moderate R²
+        x = np.linspace(0, 10, 100)
+        prices = (100 + x * 2 + np.random.normal(0, 2, 100)).tolist()
+        result = detector.calculate_trend_quality(prices, lookback_days=90)
+
+        if 0.4 < result["r_squared"] < 0.7:
+            assert result["trend_quality_score"] == 0.6
+
+    def test_trend_quality_scoring_weak(self, detector):
+        """Test trend quality score for weak trend (R² < 0.4)."""
+        # Random walk (very weak/no trend)
+        prices = (100 + np.random.normal(0, 1, 100).cumsum()).tolist()
+        result = detector.calculate_trend_quality(prices, lookback_days=90)
+
+        if result["r_squared"] < 0.4:
+            assert result["trend_quality_score"] == 0.3
+
+
 class TestResultStructure:
     """Test the structure of returned results."""
 

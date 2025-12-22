@@ -64,6 +64,8 @@ class TrendDetector:
                 'volume_trend': {...},
                 'macd_divergence': {...},
                 'stochastic_pattern': {...},
+                'consolidation': {...},
+                'trend_quality': {...},
                 'overall_signal': str  # 'bullish', 'bearish', 'neutral'
             }
         """
@@ -131,6 +133,22 @@ class TrendDetector:
             except Exception as e:
                 self.logger.error(f"Stochastic pattern detection failed: {str(e)}")
                 trends["stochastic_pattern"] = {"error": str(e), "detected": False}
+
+        # Detect consolidation patterns
+        if "close" in price_data and price_data["close"] is not None:
+            try:
+                trends["consolidation"] = self.detect_consolidation(price_data["close"])
+            except Exception as e:
+                self.logger.error(f"Consolidation detection failed: {str(e)}")
+                trends["consolidation"] = {"error": str(e), "detected": False}
+
+        # Calculate trend quality
+        if "close" in price_data and price_data["close"] is not None:
+            try:
+                trends["trend_quality"] = self.calculate_trend_quality(price_data["close"])
+            except Exception as e:
+                self.logger.error(f"Trend quality calculation failed: {str(e)}")
+                trends["trend_quality"] = {"error": str(e), "detected": False}
 
         self.logger.info(f"Trend detection complete: {len(trends)} patterns analyzed")
 
@@ -506,4 +524,194 @@ class TrendDetector:
         }
 
         self.logger.debug(f"Stochastic pattern detection: {result}")
+        return result
+
+    def detect_consolidation(self, price_series: list | np.ndarray, min_duration: int = 7) -> dict:
+        """Detect consolidation (range-bound) periods before breakouts.
+
+        Identifies periods where price trades in a tight range, which often
+        precedes significant breakouts. Also detects breakouts from consolidation.
+
+        Args:
+            price_series: List/array of closing prices
+            min_duration: Minimum periods for consolidation detection (default 7)
+
+        Returns:
+            Dictionary with consolidation info:
+            {
+                'detected': bool,
+                'is_consolidating': bool,
+                'duration': int,
+                'range_min': float,
+                'range_max': float,
+                'range_width': float,
+                'range_width_pct': float,
+                'breakout_detected': bool,
+                'breakout_direction': str,  # 'up', 'down', 'none'
+                'confidence': float
+            }
+        """
+        if not price_series or len(price_series) < min_duration + 2:
+            return {
+                "detected": False,
+                "reason": f"Insufficient data (< {min_duration + 2} periods)",
+            }
+
+        price_arr = np.array(price_series, dtype=np.float64)
+
+        # Check last min_duration periods for consolidation
+        recent_prices = price_arr[-min_duration:]
+        range_min = float(np.min(recent_prices))
+        range_max = float(np.max(recent_prices))
+        range_width = range_max - range_min
+        range_width_pct = (range_width / range_min * 100) if range_min > 0 else 0
+
+        # Consolidation: tight range (< 5% width)
+        is_consolidating = range_width_pct < 5.0
+
+        # Check for breakout: current price outside recent range
+        current_price = float(price_arr[-1])
+        breakout_detected = False
+        breakout_direction = "none"
+
+        if current_price > range_max:
+            # Upside breakout
+            breakout_detected = True
+            breakout_direction = "up"
+            detected = True
+        elif current_price < range_min:
+            # Downside breakout
+            breakout_detected = True
+            breakout_direction = "down"
+            detected = True
+        else:
+            detected = is_consolidating
+
+        # Calculate duration of consolidation
+        # Find how many periods back maintained tight range
+        consolidation_duration = 0
+        if is_consolidating:
+            for i in range(len(price_arr) - 1, -1, -1):
+                check_window = price_arr[max(0, i - min_duration) : i + 1]
+                if len(check_window) < 2:
+                    break
+                w = float(np.max(check_window)) - float(np.min(check_window))
+                w_pct = (w / float(np.min(check_window)) * 100) if np.min(check_window) > 0 else 100
+                if w_pct < 5.0:
+                    consolidation_duration = len(price_arr) - i
+                else:
+                    break
+
+        # Confidence scoring
+        if breakout_detected:
+            # Breakout strength
+            if breakout_direction == "up":
+                breakout_strength = (
+                    (current_price - range_max) / range_width if range_width > 0 else 0
+                )
+            else:
+                breakout_strength = (
+                    (range_min - current_price) / range_width if range_width > 0 else 0
+                )
+            confidence = min(breakout_strength, 1.0)
+        else:
+            # Consolidation confidence based on how tight the range is
+            confidence = 1.0 - (range_width_pct / 5.0) if range_width_pct < 5.0 else 0.0
+            confidence = min(confidence, 1.0)
+
+        result = {
+            "detected": detected,
+            "is_consolidating": is_consolidating,
+            "duration": consolidation_duration,
+            "range_min": range_min,
+            "range_max": range_max,
+            "range_width": float(range_width),
+            "range_width_pct": float(range_width_pct),
+            "breakout_detected": breakout_detected,
+            "breakout_direction": breakout_direction,
+            "confidence": float(confidence),
+        }
+
+        self.logger.debug(f"Consolidation detection: {result}")
+        return result
+
+    def calculate_trend_quality(
+        self, price_series: list | np.ndarray, lookback_days: int = 90
+    ) -> dict:
+        """Calculate trend quality using R² (coefficient of determination).
+
+        Measures the reliability of a trend using linear regression to
+        determine how well prices follow the trend line.
+
+        Args:
+            price_series: List/array of closing prices
+            lookback_days: Number of days for trend calculation (default 90)
+
+        Returns:
+            Dictionary with trend quality info:
+            {
+                'detected': bool,
+                'r_squared': float,
+                'trend_quality_score': float,  # 0-1
+                'trend_direction': str,  # 'up', 'down', 'flat'
+                'slope': float,
+                'regression_line': [float],  # Fitted line values
+                'confidence': float
+            }
+        """
+        if not price_series or len(price_series) < lookback_days:
+            return {
+                "detected": False,
+                "reason": f"Insufficient data (< {lookback_days} periods)",
+            }
+
+        price_arr = np.array(price_series[-lookback_days:], dtype=np.float64)
+
+        # Linear regression
+        x = np.arange(len(price_arr))
+        coeffs = np.polyfit(x, price_arr, 1)
+        slope = float(coeffs[0])
+
+        # Calculate R² (coefficient of determination)
+        y_fit = coeffs[0] * x + coeffs[1]
+        ss_res = np.sum((price_arr - y_fit) ** 2)
+        ss_tot = np.sum((price_arr - np.mean(price_arr)) ** 2)
+        r_squared = float(1.0 - (ss_res / ss_tot) if ss_tot > 0 else 0.0)
+
+        # Clamp R² between 0 and 1
+        r_squared = max(0.0, min(1.0, r_squared))
+
+        # Quality score based on R²
+        if r_squared > 0.7:
+            trend_quality_score = 0.9
+        elif r_squared > 0.4:
+            trend_quality_score = 0.6
+        else:
+            trend_quality_score = 0.3
+
+        # Trend direction
+        if abs(slope) < 0.0001:  # Essentially flat
+            trend_direction = "flat"
+            detected = False
+        elif slope > 0:
+            trend_direction = "up"
+            detected = True
+        else:
+            trend_direction = "down"
+            detected = True
+
+        # Confidence based on R²
+        confidence = r_squared
+
+        result = {
+            "detected": detected,
+            "r_squared": r_squared,
+            "trend_quality_score": trend_quality_score,
+            "trend_direction": trend_direction,
+            "slope": slope,
+            "regression_line": y_fit.tolist(),
+            "confidence": confidence,
+        }
+
+        self.logger.debug(f"Trend quality calculation: {result}")
         return result
