@@ -111,6 +111,17 @@ app.conf.update(
             "schedule": crontab(day_of_week=6, hour=9, minute=0),
             "options": {"queue": "analysis", "expires": 3600},
         },
+        # GIBD data health checks
+        "gibd-daily-health-check": {
+            "task": "gibd_sync.daily_health_check",
+            "schedule": crontab(hour=18, minute=0),  # 6 PM daily
+            "options": {"queue": "monitoring", "expires": 3600},
+        },
+        "gibd-verify-freshness": {
+            "task": "gibd_sync.verify_data_freshness",
+            "schedule": crontab(hour="*/4"),  # Every 4 hours
+            "options": {"queue": "monitoring", "expires": 1800},
+        },
     },
     # Task routes (specify which queue each task goes to)
     task_routes={
@@ -120,6 +131,10 @@ app.conf.update(
         "src.tasks.celery_tasks.generate_backtest_report": {"queue": "analysis"},
         "src.tasks.celery_tasks.check_exit_signals": {"queue": "analysis"},
         "src.tasks.celery_tasks.precompute_indicators": {"queue": "indicators"},
+        "gibd_sync.verify_data_freshness": {"queue": "monitoring"},
+        "gibd_sync.check_missing_indicators": {"queue": "monitoring"},
+        "gibd_sync.daily_health_check": {"queue": "monitoring"},
+        "gibd_sync.get_ticker_coverage": {"queue": "monitoring"},
     },
 )
 
