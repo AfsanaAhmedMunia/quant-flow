@@ -8,13 +8,13 @@ Tests:
 - Report generation (JSON, Markdown, CSV)
 """
 
-import pytest
+import json
 from datetime import date, timedelta
 from unittest.mock import MagicMock, patch
-import json
+
+import pytest
 
 from src.backtesting.analyzer import BacktestAnalyzer
-from src.database.models import SignalHistory, Scrip
 
 
 class TestBacktestAnalyzer:
@@ -37,9 +37,7 @@ class TestBacktestAnalyzer:
             mock_session.return_value = mock_db_session
             mock_db_session.query().filter().all.return_value = []
 
-            metrics = analyzer.analyze_performance(
-                date.today() - timedelta(days=7), date.today()
-            )
+            metrics = analyzer.analyze_performance(date.today() - timedelta(days=7), date.today())
 
             assert metrics["total_signals"] == 0
             assert metrics["win_rate"] == 0.0
@@ -84,6 +82,7 @@ class TestBacktestAnalyzer:
 
             with patch.object(analyzer, "_signals_to_dataframe") as mock_df:
                 import pandas as pd
+
                 mock_df.return_value = pd.DataFrame(
                     {
                         "signal_id": [1, 2],
@@ -290,8 +289,6 @@ class TestBacktestAnalyzer:
         with patch.object(analyzer, "_get_session") as mock_session:
             mock_session.side_effect = Exception("Database error")
 
-            metrics = analyzer.analyze_performance(
-                date.today() - timedelta(days=7), date.today()
-            )
+            metrics = analyzer.analyze_performance(date.today() - timedelta(days=7), date.today())
 
             assert "error" in metrics

@@ -15,14 +15,13 @@ Classes:
 """
 
 import logging
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from typing import Any, Optional
 
-import pandas as pd
 from sqlalchemy.orm import Session
 
 from src.database.connection import get_db_context
-from src.database.models import SignalHistory, StockData, Scrip, Indicator
+from src.database.models import Indicator, Scrip, SignalHistory, StockData
 from src.sectors.manager import SectorManager
 
 logger = logging.getLogger(__name__)
@@ -78,9 +77,7 @@ class ExitSignalChecker:
 
             # Get all open positions (pending signals)
             pending_signals = (
-                session.query(SignalHistory)
-                .filter(SignalHistory.outcome_result.is_(None))
-                .all()
+                session.query(SignalHistory).filter(SignalHistory.outcome_result.is_(None)).all()
             )
 
             if not pending_signals:
@@ -216,9 +213,7 @@ class ExitSignalChecker:
 
         return None
 
-    def _check_partial_profit(
-        self, signal: SignalHistory, current_price: float
-    ) -> bool:
+    def _check_partial_profit(self, signal: SignalHistory, current_price: float) -> bool:
         """Check if 80% of target reached.
 
         Args:
@@ -263,9 +258,7 @@ class ExitSignalChecker:
 
         return days_held > max_hold_period
 
-    def _check_rsi_reversal(
-        self, signal: SignalHistory, scrip_id: int, session: Session
-    ) -> bool:
+    def _check_rsi_reversal(self, signal: SignalHistory, scrip_id: int, session: Session) -> bool:
         """Check RSI reversal (peaked and declined 3+ points).
 
         Args:
@@ -384,9 +377,7 @@ class ExitSignalChecker:
             logger.error(f"Error checking flat price: {str(e)}")
             return False
 
-    def _check_chandelier_stop(
-        self, signal: SignalHistory, stock_data: list[StockData]
-    ) -> bool:
+    def _check_chandelier_stop(self, signal: SignalHistory, stock_data: list[StockData]) -> bool:
         """Check if Chandelier trailing stop hit.
 
         Chandelier stop = highest_high - (2.5 × ATR)
@@ -406,9 +397,7 @@ class ExitSignalChecker:
 
             # Calculate ATR (simplified: average of high-low)
             if len(stock_data) >= 14:
-                tr_values = [
-                    float(d.high) - float(d.low) for d in stock_data[-14:]
-                ]
+                tr_values = [float(d.high) - float(d.low) for d in stock_data[-14:]]
                 atr = sum(tr_values) / len(tr_values)
             else:
                 atr = float(stock_data[-1].high) - float(stock_data[-1].low)

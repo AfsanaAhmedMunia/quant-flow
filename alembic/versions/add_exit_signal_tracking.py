@@ -7,9 +7,9 @@ Create Date: 2025-12-22 00:00:00.000000
 Add exit signal tracking fields for position lifecycle management (P4.3.2c).
 """
 
-from alembic import op
 import sqlalchemy as sa
 
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision = "add_exit_tracking_001"

@@ -11,6 +11,7 @@ Configuration:
 """
 
 import os
+
 from celery import Celery
 from celery.schedules import crontab
 
@@ -31,22 +32,18 @@ app.conf.update(
     # Broker settings
     broker_url=BROKER_URL,
     result_backend=RESULT_BACKEND,
-
     # Task settings
     task_serializer="json",
     accept_content=["json"],
     result_serializer="json",
     timezone="UTC",
     enable_utc=True,
-
     # Task retry settings
     task_acks_late=True,
     task_reject_on_worker_lost=True,
     worker_prefetch_multiplier=1,
-
     # Result settings
     result_expires=3600,  # Results expire after 1 hour
-
     # Beat schedule for periodic tasks
     beat_schedule={
         # Daily market analysis at 5:00 PM UTC (12:00 PM EST)
@@ -115,7 +112,6 @@ app.conf.update(
             "options": {"queue": "analysis", "expires": 3600},
         },
     },
-
     # Task routes (specify which queue each task goes to)
     task_routes={
         "src.tasks.celery_tasks.daily_market_analysis": {"queue": "analysis"},

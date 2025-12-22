@@ -11,11 +11,11 @@ Tasks:
 
 import logging
 from datetime import date, datetime, timedelta
-from typing import Any, Optional
+from typing import Any
 
-from src.celery_app import app
-from src.backtesting.outcome_tracker import SignalOutcomeTracker
 from src.backtesting.analyzer import BacktestAnalyzer
+from src.backtesting.outcome_tracker import SignalOutcomeTracker
+from src.celery_app import app
 from src.database.connection import get_db_context
 from src.database.models import Scrip
 from src.fast_track.signal_engine import AdaptiveSignalEngine
@@ -96,9 +96,7 @@ def daily_market_analysis(self) -> dict[str, Any]:
 
         with get_db_context() as session:
             # Get all active tickers
-            active_scrips = (
-                session.query(Scrip).filter(Scrip.is_active == 1).all()
-            )
+            active_scrips = session.query(Scrip).filter(Scrip.is_active == 1).all()
 
             if not active_scrips:
                 logger.warning("No active scrips found")
@@ -134,9 +132,7 @@ def daily_market_analysis(self) -> dict[str, Any]:
                 except Exception as e:
                     logger.error(f"Error queuing analysis for {scrip.symbol}: {str(e)}")
 
-            logger.info(
-                f"Daily market analysis complete: {signal_count} signals generated"
-            )
+            logger.info(f"Daily market analysis complete: {signal_count} signals generated")
 
             return {
                 "status": "success",
@@ -211,9 +207,7 @@ def precompute_indicators(self) -> dict[str, Any]:
 
         with get_db_context() as session:
             # Get all active tickers
-            active_scrips = (
-                session.query(Scrip).filter(Scrip.is_active == 1).all()
-            )
+            active_scrips = session.query(Scrip).filter(Scrip.is_active == 1).all()
 
             if not active_scrips:
                 logger.warning("No active scrips found for pre-computation")

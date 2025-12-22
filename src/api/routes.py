@@ -15,10 +15,9 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from src.database.connection import get_db_context
-from src.database.models import SignalHistory, Scrip
 from src.backtesting.analyzer import BacktestAnalyzer
-from src.backtesting.outcome_tracker import SignalOutcomeTracker
+from src.database.connection import get_db_context
+from src.database.models import Scrip, SignalHistory
 
 logger = logging.getLogger(__name__)
 
@@ -74,9 +73,11 @@ async def get_exit_signals(
                     "exit_price": float(signal.outcome_price) if signal.outcome_price else None,
                     "exit_reason": signal.outcome_result,
                     "return_pct": signal.return_pct,
-                    "hold_days": (signal.outcome_date - signal.signal_date).days
-                    if signal.outcome_date
-                    else None,
+                    "hold_days": (
+                        (signal.outcome_date - signal.signal_date).days
+                        if signal.outcome_date
+                        else None
+                    ),
                 }
             )
 
@@ -316,9 +317,7 @@ async def get_ticker_performance(
         profitable = sum(1 for s in signals if s.return_pct and s.return_pct > 0)
         win_rate = profitable / len(signals) * 100 if signals else 0.0
         avg_return = (
-            sum(s.return_pct for s in signals if s.return_pct) / len(signals)
-            if signals
-            else 0.0
+            sum(s.return_pct for s in signals if s.return_pct) / len(signals) if signals else 0.0
         )
 
         return {

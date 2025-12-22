@@ -7,12 +7,12 @@ Tests:
 - Edge cases (insufficient data, database errors)
 """
 
-import pytest
 from datetime import date, timedelta
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from src.backtesting.outcome_tracker import SignalOutcomeTracker
-from src.database.models import SignalHistory, Scrip, StockData
 
 
 class TestSignalOutcomeTracker:
@@ -113,6 +113,7 @@ class TestSignalOutcomeTracker:
 
         # Create price data with target hit
         import pandas as pd
+
         price_data = pd.DataFrame(
             {
                 "open": [100.0, 101.0, 105.0, 111.0],
@@ -140,6 +141,7 @@ class TestSignalOutcomeTracker:
         signal.signal_date = date.today() - timedelta(days=5)
 
         import pandas as pd
+
         price_data = pd.DataFrame(
             {
                 "open": [100.0, 99.0, 96.0, 98.0],
@@ -167,6 +169,7 @@ class TestSignalOutcomeTracker:
         signal.signal_date = date.today() - timedelta(days=5)
 
         import pandas as pd
+
         price_data = pd.DataFrame(
             {
                 "open": [100.0, 101.0, 102.0, 103.0],
@@ -194,6 +197,7 @@ class TestSignalOutcomeTracker:
         signal.signal_date = date.today() - timedelta(days=5)
 
         import pandas as pd
+
         price_data = pd.DataFrame(
             {
                 "open": [100.0, 99.5, 100.5, 99.0],
@@ -221,6 +225,7 @@ class TestSignalOutcomeTracker:
         signal.signal_date = date.today()
 
         import pandas as pd
+
         price_data = pd.DataFrame()
 
         outcome = tracker._evaluate_outcome(signal, price_data)
@@ -270,6 +275,7 @@ class TestSignalOutcomeTracker:
         signal.entry_price = 100.0
 
         import pandas as pd
+
         price_data = pd.DataFrame()
 
         outcome = tracker._evaluate_outcome(signal, price_data)

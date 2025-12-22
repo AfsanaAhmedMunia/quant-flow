@@ -12,7 +12,7 @@ Classes:
 
 import json
 import logging
-from datetime import date, timedelta
+from datetime import date
 from typing import Any, Optional
 
 import numpy as np
@@ -20,7 +20,7 @@ import pandas as pd
 from sqlalchemy.orm import Session
 
 from src.database.connection import get_db_context
-from src.database.models import SignalHistory, Scrip, MarketRegime
+from src.database.models import Scrip, SignalHistory
 
 logger = logging.getLogger(__name__)
 
@@ -56,9 +56,7 @@ class BacktestAnalyzer:
             return self._session_context.__enter__()
         return self._session_context.__enter__()
 
-    def analyze_performance(
-        self, start_date: date, end_date: date
-    ) -> dict[str, Any]:
+    def analyze_performance(self, start_date: date, end_date: date) -> dict[str, Any]:
         """Analyze signal performance over date range.
 
         Metrics:
@@ -131,9 +129,7 @@ class BacktestAnalyzer:
                 "error": str(e),
             }
 
-    def _signals_to_dataframe(
-        self, signals: list[SignalHistory], session: Session
-    ) -> pd.DataFrame:
+    def _signals_to_dataframe(self, signals: list[SignalHistory], session: Session) -> pd.DataFrame:
         """Convert signals to DataFrame for analysis.
 
         Args:
@@ -205,9 +201,7 @@ class BacktestAnalyzer:
             "max_drawdown": float(round(max_drawdown, 2)),
         }
 
-    def _calculate_sharpe_ratio(
-        self, returns: np.ndarray, risk_free_rate: float = 0.0
-    ) -> float:
+    def _calculate_sharpe_ratio(self, returns: np.ndarray, risk_free_rate: float = 0.0) -> float:
         """Calculate Sharpe ratio.
 
         Args:
@@ -298,9 +292,7 @@ class BacktestAnalyzer:
 
         return results
 
-    def _analyze_by_sector(
-        self, df: pd.DataFrame, session: Session
-    ) -> dict[str, Any]:
+    def _analyze_by_sector(self, df: pd.DataFrame, session: Session) -> dict[str, Any]:
         """Analyze performance by sector.
 
         Args:
@@ -334,13 +326,9 @@ class BacktestAnalyzer:
             }
 
         # Sort by signal count descending
-        return dict(
-            sorted(results.items(), key=lambda x: x[1]["signal_count"], reverse=True)
-        )
+        return dict(sorted(results.items(), key=lambda x: x[1]["signal_count"], reverse=True))
 
-    def _analyze_by_regime(
-        self, df: pd.DataFrame, session: Session
-    ) -> dict[str, Any]:
+    def _analyze_by_regime(self, df: pd.DataFrame, session: Session) -> dict[str, Any]:
         """Analyze performance by market regime.
 
         Args:
@@ -375,9 +363,7 @@ class BacktestAnalyzer:
 
         return results
 
-    def generate_report(
-        self, start_date: date, end_date: date, format_type: str = "json"
-    ) -> str:
+    def generate_report(self, start_date: date, end_date: date, format_type: str = "json") -> str:
         """Generate backtest report in specified format.
 
         Formats:

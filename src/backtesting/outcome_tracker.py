@@ -15,7 +15,7 @@ import pandas as pd
 from sqlalchemy.orm import Session
 
 from src.database.connection import get_db_context
-from src.database.models import SignalHistory, StockData, Scrip
+from src.database.models import Scrip, SignalHistory, StockData
 
 logger = logging.getLogger(__name__)
 
@@ -115,9 +115,7 @@ class SignalOutcomeTracker:
                 self._session_context.__exit__(None, None, None)
             return False
 
-    def _evaluate_outcome(
-        self, signal: SignalHistory, price_data: pd.DataFrame
-    ) -> dict[str, Any]:
+    def _evaluate_outcome(self, signal: SignalHistory, price_data: pd.DataFrame) -> dict[str, Any]:
         """Determine if signal was successful.
 
         For BUY signals:
@@ -176,9 +174,7 @@ class SignalOutcomeTracker:
                             "outcome_date": idx.date() if hasattr(idx, "date") else idx,
                             "outcome_price": float(signal.target_price),
                             "result": "target_hit",
-                            "return_pct": (
-                                (float(signal.target_price) - entry) / entry * 100
-                            ),
+                            "return_pct": ((float(signal.target_price) - entry) / entry * 100),
                         }
 
                     if signal.stop_loss and low <= float(signal.stop_loss):
@@ -186,9 +182,7 @@ class SignalOutcomeTracker:
                             "outcome_date": idx.date() if hasattr(idx, "date") else idx,
                             "outcome_price": float(signal.stop_loss),
                             "result": "stop_loss",
-                            "return_pct": (
-                                (float(signal.stop_loss) - entry) / entry * 100
-                            ),
+                            "return_pct": ((float(signal.stop_loss) - entry) / entry * 100),
                         }
                 else:
                     # SELL signal
@@ -197,9 +191,7 @@ class SignalOutcomeTracker:
                             "outcome_date": idx.date() if hasattr(idx, "date") else idx,
                             "outcome_price": float(signal.target_price),
                             "result": "target_hit",
-                            "return_pct": (
-                                (entry - float(signal.target_price)) / entry * 100
-                            ),
+                            "return_pct": ((entry - float(signal.target_price)) / entry * 100),
                         }
 
                     if signal.stop_loss and high >= float(signal.stop_loss):
@@ -207,9 +199,7 @@ class SignalOutcomeTracker:
                             "outcome_date": idx.date() if hasattr(idx, "date") else idx,
                             "outcome_price": float(signal.stop_loss),
                             "result": "stop_loss",
-                            "return_pct": (
-                                (entry - float(signal.stop_loss)) / entry * 100
-                            ),
+                            "return_pct": ((entry - float(signal.stop_loss)) / entry * 100),
                         }
 
             # Check if price moved favorably (partial outcome)
@@ -227,18 +217,22 @@ class SignalOutcomeTracker:
 
             if is_buy and return_pct > 0:
                 return {
-                    "outcome_date": prices_after.index[-1].date()
-                    if hasattr(prices_after.index[-1], "date")
-                    else prices_after.index[-1],
+                    "outcome_date": (
+                        prices_after.index[-1].date()
+                        if hasattr(prices_after.index[-1], "date")
+                        else prices_after.index[-1]
+                    ),
                     "outcome_price": last_close,
                     "result": "partial",
                     "return_pct": return_pct,
                 }
             elif not is_buy and return_pct < 0:
                 return {
-                    "outcome_date": prices_after.index[-1].date()
-                    if hasattr(prices_after.index[-1], "date")
-                    else prices_after.index[-1],
+                    "outcome_date": (
+                        prices_after.index[-1].date()
+                        if hasattr(prices_after.index[-1], "date")
+                        else prices_after.index[-1]
+                    ),
                     "outcome_price": last_close,
                     "result": "partial",
                     "return_pct": abs(return_pct),
@@ -246,9 +240,11 @@ class SignalOutcomeTracker:
 
             # Signal expired without target/stop-loss hit
             return {
-                "outcome_date": prices_after.index[-1].date()
-                if hasattr(prices_after.index[-1], "date")
-                else prices_after.index[-1],
+                "outcome_date": (
+                    prices_after.index[-1].date()
+                    if hasattr(prices_after.index[-1], "date")
+                    else prices_after.index[-1]
+                ),
                 "outcome_price": last_close,
                 "result": "expired",
                 "return_pct": return_pct,
