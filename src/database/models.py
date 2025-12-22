@@ -35,19 +35,22 @@ class WsDseDailyPrice(Base):
 
     This is the PRIMARY source of OHLCV stock price data.
     Data is managed by GIBD system - Quant-Flow reads only.
+
+    Note: Matches actual GIBD schema with id, created_at, last_updated_at
     """
 
     __tablename__ = "ws_dse_daily_prices"
 
-    txn_scrip = Column(Text, primary_key=True)  # Ticker symbol
-    txn_date = Column(Date, primary_key=True)  # Trading date
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    txn_date = Column(Date, nullable=False, index=True)
+    txn_scrip = Column(Text, nullable=False, index=True)
     txn_open = Column(Numeric(12, 2), nullable=False)
     txn_high = Column(Numeric(12, 2), nullable=False)
     txn_low = Column(Numeric(12, 2), nullable=False)
     txn_close = Column(Numeric(12, 2), nullable=False)
     txn_volume = Column(BigInteger, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime(timezone=False))  # timestamp without time zone
+    last_updated_at = Column(DateTime(timezone=False))  # timestamp without time zone
 
     def __repr__(self) -> str:
         return f"<WsDseDailyPrice(scrip='{self.txn_scrip}', date={self.txn_date}, close={self.txn_close})>"

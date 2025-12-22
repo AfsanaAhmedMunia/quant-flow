@@ -133,6 +133,12 @@ class AdaptiveSignalEngine:
 
         logger.info("AdaptiveSignalEngine initialized with custom weights")
 
+    @staticmethod
+    def _get_indicator_float(indicators: dict, key: str, default: float) -> float:
+        """Safely get indicator value as float (handles Decimal from JSONB)."""
+        value = indicators.get(key, default)
+        return float(value) if value is not None else default
+
     def generate_signal(self, ticker: str, target_date: Optional[date] = None) -> Optional[Signal]:
         """Generate trading signal for a stock.
 
@@ -170,7 +176,9 @@ class AdaptiveSignalEngine:
                 return self._generate_with_session(ticker, target_date, self._session)
 
         except Exception as e:
+            import traceback
             logger.error(f"Signal generation failed for {ticker}: {e}")
+            logger.error(traceback.format_exc())
             return None
 
     def _generate_with_session(
@@ -253,13 +261,12 @@ class AdaptiveSignalEngine:
         signal_type, confidence = self._classify_signal(total_score)
 
         # 9. Calculate targets
-        atr = indicators.get("atr", 10.0)
+        atr = self._get_indicator_float(indicators, "atr", 10.0)
         targets = self._calculate_targets(current_price, signal_type, atr, profile)
 
         # 10. Swing trading enhancements
-        hold_period = self._calculate_hold_period(
-            profile.volatility_category, indicators.get("adx", 25.0), atr
-        )
+        adx = self._get_indicator_float(indicators, "adx", 25.0)
+        hold_period = self._calculate_hold_period(profile.volatility_category, adx, atr)
 
         # Chandelier stop
         trailing_stop = self.calculate_chandelier_stop(
@@ -401,11 +408,11 @@ class AdaptiveSignalEngine:
         Returns:
             Score from -1.0 to +1.0
         """
-        rsi = indicators.get("rsi", 50.0)
+        rsi = self._get_indicator_float(indicators, "rsi", 50.0)
 
-        # Use adaptive thresholds
-        overbought = profile.rsi_overbought
-        oversold = profile.rsi_oversold
+        # Use adaptive thresholds (convert Decimal to float)
+        overbought = float(profile.rsi_overbought)
+        oversold = float(profile.rsi_oversold)
 
         # Calculate score
         if rsi >= overbought:
@@ -425,7 +432,7 @@ class AdaptiveSignalEngine:
                 score = 0.3 * ((mid - rsi) / (mid - oversold))
 
         # MACD contribution
-        macd_hist = indicators.get("macd_histogram", 0.0)
+        macd_hist = self._get_indicator_float(indicators, "macd_histogram", 0.0)
         if macd_hist > 0:
             score = min(1.0, score + 0.2)  # Bullish MACD
         elif macd_hist < 0:
@@ -451,10 +458,10 @@ class AdaptiveSignalEngine:
         Returns:
             Score from -1.0 to +1.0
         """
-        price = df.iloc[-1]["close"]
-        sma_20 = indicators.get("sma_20", price)
-        sma_50 = indicators.get("sma_50", price)
-        adx = indicators.get("adx", 20.0)
+        price = float(df.iloc[-1]["close"])
+        sma_20 = self._get_indicator_float(indicators, "sma_20", price)
+        sma_50 = self._get_indicator_float(indicators, "sma_50", price)
+        adx = self._get_indicator_float(indicators, "adx", 20.0)
 
         score = 0.0
 
@@ -480,9 +487,12 @@ class AdaptiveSignalEngine:
 
     def _score_volume(self, indicators: dict[str, float], profile: StockProfile) -> float:
         """Score volume trends."""
-        rvol = indicators.get("rvol", 1.0)  # Relative volume
+        rvol = self._get_indicator_float(indicators, "rvol", 1.0)  # Relative volume
 
-        if rvol > profile.volume_spike_threshold:
+        # Use high_volume_threshold if available, otherwise default to 2.0
+        volume_threshold = float(profile.high_volume_threshold) if profile.high_volume_threshold else 2.0
+
+        if rvol > volume_threshold:
             return 0.6  # High volume spike
         elif rvol > 1.5:
             return 0.3  # Above average
@@ -596,7 +606,7 @@ class AdaptiveSignalEngine:
             # Use nearest resistance or ATR-based target
             resistance = profile.resistance_levels or []
             if resistance:
-                target = min(resistance)  # Nearest resistance
+                target = float(min(resistance))  # Nearest resistance (convert from Decimal)
             else:
                 target = current_price + (4 * atr)  # 4 ATR target
 
@@ -606,7 +616,7 @@ class AdaptiveSignalEngine:
             # Use nearest support or ATR-based target
             support = profile.support_levels or []
             if support:
-                target = max(support)  # Nearest support
+                target = float(max(support))  # Nearest support (convert from Decimal)
             else:
                 target = current_price - (4 * atr)  # 4 ATR target
 
@@ -744,13 +754,13 @@ class AdaptiveSignalEngine:
             "reasoning": {
                 "momentum": {
                     "rsi": {
-                        "value": indicators.get("rsi", 50),
+                        "value": self._get_indicator_float(indicators, "rsi", 50.0),
                         "threshold_oversold": float(profile.rsi_oversold),
                         "threshold_overbought": float(profile.rsi_overbought),
                         "interpretation": "RSI compared to adaptive thresholds",
                     },
                     "macd": {
-                        "histogram": indicators.get("macd_histogram", 0),
+                        "histogram": self._get_indicator_float(indicators, "macd_histogram", 0.0),
                         "interpretation": "MACD histogram direction",
                     },
                 },

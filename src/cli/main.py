@@ -77,14 +77,154 @@ def analyze(ticker: str, date: str | None, timeframes: str, output: str | None, 
         click.echo(f"   Date: {analysis_date or 'latest'}")
         click.echo(f"   Timeframes: {timeframe_list}")
 
-    # TODO: Implement actual analysis when Phase 2 complete
-    # For now, show placeholder output
-    click.echo(f"\n✓ Analysis complete for {ticker}")
-    click.echo("\n⚠️  Note: Full analysis pipeline will be available in Phase 2")
-    click.echo("   Current status: Database schema ready, awaiting indicator calculation")
+    try:
+        # Import analysis components
+        from src.fast_track.indicator_pipeline import IndicatorPipeline
+        from src.fast_track.signal_engine import AdaptiveSignalEngine
 
-    if output:
-        click.echo(f"\n💾 Output saved to {output}")
+        # Step 1: Calculate indicators
+        if verbose:
+            click.echo("\n📈 Step 1: Calculating indicators...")
+
+        pipeline = IndicatorPipeline()
+        indicator_results = pipeline.calculate_all(ticker=ticker, data=None, context=None)
+
+        if indicator_results.get("status") == "error":
+            click.echo(f"❌ Error calculating indicators: {indicator_results.get('error')}", err=True)
+            sys.exit(1)
+
+        if verbose:
+            indicators = indicator_results.get("indicators", {})
+            click.echo(f"   ✓ Calculated {len(indicators)} indicators")
+
+        # Step 2: Generate trading signal
+        if verbose:
+            click.echo("\n🎯 Step 2: Generating trading signal...")
+
+        engine = AdaptiveSignalEngine()
+        signal = engine.generate_signal(ticker=ticker, target_date=analysis_date)
+
+        if not signal:
+            click.echo(f"❌ Error: Could not generate signal for {ticker}", err=True)
+            sys.exit(1)
+
+        # Step 3: Display results
+        click.echo(f"\n✓ Analysis complete for {ticker}")
+        click.echo("\n" + "=" * 60)
+        click.echo("TRADING SIGNAL")
+        click.echo("=" * 60)
+        click.echo(f"Signal Type:      {signal.signal_type}")
+        click.echo(f"Confidence:       {signal.confidence:.1%}")
+        click.echo(f"Entry Price:      {signal.entry_price:.2f} BDT")
+        click.echo(f"Target Price:     {signal.target_price:.2f} BDT")
+        click.echo(f"Stop Loss:        {signal.stop_loss:.2f} BDT")
+        click.echo(f"Risk/Reward:      {signal.risk_reward:.2f}")
+
+        if signal.stop_type == "trailing":
+            click.echo(f"Trailing Stop:    {signal.trailing_stop:.2f} BDT")
+
+        click.echo(f"Hold Period:      {signal.recommended_hold_period[0]}-{signal.recommended_hold_period[1]} days")
+
+        # Display warnings if any
+        if signal.warnings:
+            click.echo("\n⚠️  Warnings:")
+            for warning in signal.warnings:
+                click.echo(f"   • {warning}")
+
+        # Display key indicators if verbose
+        if verbose:
+            click.echo("\n" + "=" * 60)
+            click.echo("KEY INDICATORS")
+            click.echo("=" * 60)
+            indicators = indicator_results.get("indicators", {})
+
+            # Show most relevant indicators
+            key_indicators = {
+                "RSI_14": "RSI (14)",
+                "SMA_20": "SMA (20)",
+                "SMA_50": "SMA (50)",
+                "MACD_line_12_26_9": "MACD Line",
+                "MACD_signal_12_26_9": "MACD Signal",
+                "BB_upper_20_2": "Bollinger Upper",
+                "BB_lower_20_2": "Bollinger Lower",
+                "ATR_14": "ATR (14)",
+            }
+
+            for key, label in key_indicators.items():
+                value = indicators.get(key)
+                if value is not None:
+                    click.echo(f"{label:20s} {value:.2f}")
+
+            # Show scores breakdown
+            click.echo("\n" + "=" * 60)
+            click.echo("SCORE BREAKDOWN")
+            click.echo("=" * 60)
+            for score_name, score_value in signal.scores.items():
+                weight = signal.weights.get(score_name, 0.0)
+                click.echo(f"{score_name:25s} {score_value:6.2f} (weight: {weight:.2f})")
+            click.echo(f"{'TOTAL SCORE':25s} {signal.total_score:6.2f}")
+
+        # Save to output file if requested
+        if output:
+            import json
+            from datetime import datetime
+
+            output_data = {
+                "ticker": ticker,
+                "analysis_date": (analysis_date or date.today()).isoformat(),
+                "signal": {
+                    "signal_id": signal.signal_id,
+                    "signal_type": signal.signal_type,
+                    "confidence": signal.confidence,
+                    "entry_price": signal.entry_price,
+                    "target_price": signal.target_price,
+                    "stop_loss": signal.stop_loss,
+                    "trailing_stop": signal.trailing_stop,
+                    "risk_reward": signal.risk_reward,
+                    "hold_period": {
+                        "min_days": signal.recommended_hold_period[0],
+                        "max_days": signal.recommended_hold_period[1],
+                    },
+                    "stop_type": signal.stop_type,
+                    "exit_conditions": signal.exit_conditions,
+                    "warnings": signal.warnings,
+                },
+                "indicators": indicator_results.get("indicators", {}),
+                "scores": signal.scores,
+                "weights": signal.weights,
+                "total_score": signal.total_score,
+                "decision_tree": signal.decision_tree,
+                "generated_at": datetime.now().isoformat(),
+            }
+
+            if output.endswith(".json"):
+                with open(output, "w") as f:
+                    json.dump(output_data, f, indent=2, default=str)
+                click.echo(f"\n💾 Analysis saved to {output}")
+            elif output.endswith(".csv"):
+                import csv
+
+                with open(output, "w", newline="") as f:
+                    writer = csv.writer(f)
+                    writer.writerow(["Metric", "Value"])
+                    writer.writerow(["Ticker", ticker])
+                    writer.writerow(["Signal Type", signal.signal_type])
+                    writer.writerow(["Confidence", f"{signal.confidence:.1%}"])
+                    writer.writerow(["Entry Price", f"{signal.entry_price:.2f}"])
+                    writer.writerow(["Target Price", f"{signal.target_price:.2f}"])
+                    writer.writerow(["Stop Loss", f"{signal.stop_loss:.2f}"])
+                    writer.writerow(["Risk/Reward", f"{signal.risk_reward:.2f}"])
+                click.echo(f"\n💾 Analysis saved to {output}")
+            else:
+                click.echo(f"⚠️  Warning: Unknown output format for '{output}'. Supported: .json, .csv")
+
+    except Exception as e:
+        click.echo(f"\n❌ Error during analysis: {str(e)}", err=True)
+        if verbose:
+            import traceback
+
+            traceback.print_exc()
+        sys.exit(1)
 
 
 @app.command()
