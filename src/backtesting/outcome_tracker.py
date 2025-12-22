@@ -149,7 +149,9 @@ class SignalOutcomeTracker:
                 }
 
             # Get high, low prices after signal date
-            prices_after = price_data[price_data.index > signal.signal_date].copy()
+            # Convert signal_date to Timestamp for proper comparison with DatetimeIndex
+            signal_date_ts = pd.Timestamp(signal.signal_date)
+            prices_after = price_data[price_data.index > signal_date_ts].copy()
 
             if prices_after.empty:
                 return {
