@@ -92,8 +92,9 @@ def analyze(ticker: str, date: str | None, timeframes: str, output: str | None, 
 @click.option("--tickers", type=str, help="Comma-separated list of tickers (e.g., GP,SQURPHARMA)")
 @click.option("--file", type=click.Path(exists=True), help="File with tickers (one per line)")
 @click.option("--output", type=click.Path(), help="Output file (JSON or CSV)")
-@click.option("--parallel", is_flag=True, help="Use parallel processing")
+@click.option("--parallel", is_flag=True, help="Use parallel processing (thread-based)")
 @click.option("--workers", type=int, default=4, help="Number of parallel workers (default: 4)")
+@click.option("--verbose", "-v", is_flag=True, help="Verbose output")
 def batch(
     analyze_all: bool,
     tickers: str | None,
@@ -101,6 +102,7 @@ def batch(
     output: str | None,
     parallel: bool,
     workers: int,
+    verbose: bool,
 ):
     """Analyze multiple stocks in batch.
 
@@ -110,16 +112,21 @@ def batch(
         quant-flow batch --file tickers.txt --output results.csv
         quant-flow batch --all --parallel --workers 8
     """
+    import json
+
+    from tqdm import tqdm
+
+    from src.fast_track.batch_calculator import BatchCalculator
     from src.utils.validators import validate_ticker
 
     # Determine which tickers to analyze
     ticker_list: list[str] = []
 
     if analyze_all:
-        # TODO: Load all active tickers from database
         click.echo("📊 Loading all active stocks from database...")
-        # Placeholder - would query database
-        ticker_list = ["GP", "SQURPHARMA", "BATBC"]  # Example
+        # TODO: Load all active tickers from database
+        # For now, placeholder
+        ticker_list = ["GP", "SQURPHARMA", "BATBC"]
     elif tickers:
         ticker_list = [t.strip().upper() for t in tickers.split(",")]
     elif file:
@@ -137,23 +144,86 @@ def batch(
 
     click.echo(f"📊 Batch analysis: {len(ticker_list)} stocks")
 
-    if parallel:
-        click.echo(f"⚙️  Using {workers} parallel workers")
+    # Initialize batch calculator
+    execution_mode = "thread" if parallel else "sequential"
+    if verbose:
+        click.echo(f"⚙️  Execution mode: {execution_mode} ({workers} workers)")
 
-    # Show progress bar
-    from tqdm import tqdm
+    batch_calc = BatchCalculator(execution_mode=execution_mode, max_workers=workers)
 
-    with tqdm(total=len(ticker_list), desc="Analyzing", unit="stock") as pbar:
-        for ticker in ticker_list:
-            # TODO: Implement actual analysis
-            # For now, just update progress
-            pbar.set_description(f"Analyzing {ticker}")
-            pbar.update(1)
+    # Progress tracking
+    pbar = tqdm(total=len(ticker_list), desc="Analyzing", unit="stock")
 
-    click.echo(f"\n✓ Batch analysis complete: {len(ticker_list)} stocks")
+    def progress_callback(current: int, total: int):
+        """Update progress bar."""
+        pbar.update(current - pbar.n)
 
-    if output:
-        click.echo(f"💾 Results saved to {output}")
+    try:
+        # Run batch calculation
+        results = batch_calc.calculate_batch(
+            ticker_list,
+            context=None,  # Could add market context here
+            progress_callback=progress_callback,
+        )
+
+        pbar.close()
+
+        # Summary output
+        summary = results.get_summary()
+        click.echo("\n✓ Batch analysis complete")
+        click.echo(f"  ✓ Successful: {summary['successful']}/{summary['total']}")
+        click.echo(f"  ✗ Failed: {summary['failed']}/{summary['total']}")
+        click.echo(f"  📊 Success rate: {summary['success_rate']:.1f}%")
+
+        # Show detailed results if requested
+        if verbose and results.results:
+            click.echo(f"\n📈 Detailed Results ({len(results.results)} successful):")
+            for ticker, result in sorted(results.results.items())[:10]:
+                indicators_count = len(result.get("indicators", {}))
+                click.echo(f"  {ticker:8s} - {indicators_count:3d} indicators calculated")
+
+        # Show errors if any
+        if results.errors and verbose:
+            click.echo(f"\n❌ Errors ({len(results.errors)} failed):")
+            for ticker, error in sorted(results.errors.items())[:10]:
+                click.echo(f"  {ticker:8s} - {error}")
+
+        # Save results to output file if specified
+        if output:
+            # Determine output format from extension
+            if output.endswith(".json"):
+                output_data = {
+                    "summary": summary,
+                    "successful": len(results.results),
+                    "failed": len(results.errors),
+                    "results": results.results if verbose else {},
+                    "errors": results.errors if verbose else {},
+                }
+                with open(output, "w") as f:
+                    json.dump(output_data, f, indent=2, default=str)
+                click.echo(f"\n💾 JSON results saved to {output}")
+
+            elif output.endswith(".csv"):
+                import csv
+
+                with open(output, "w", newline="") as f:
+                    writer = csv.writer(f)
+                    writer.writerow(["Ticker", "Status", "Indicators", "Error"])
+                    for ticker, result in results.results.items():
+                        indicators_count = len(result.get("indicators", {}))
+                        writer.writerow([ticker, "success", indicators_count, ""])
+                    for ticker, error in results.errors.items():
+                        writer.writerow([ticker, "error", 0, error])
+                click.echo(f"\n💾 CSV results saved to {output}")
+
+    except Exception as e:
+        pbar.close()
+        click.echo(f"\n❌ Error during batch analysis: {e}", err=True)
+        if verbose:
+            import traceback
+
+            traceback.print_exc()
+        sys.exit(1)
 
 
 @app.command()
