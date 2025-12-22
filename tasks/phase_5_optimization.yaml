@@ -1,0 +1,708 @@
+# ============================================================================
+# PHASE 5: Advanced Optimization
+# ============================================================================
+# Duration: Weeks 10-11 (2 weeks)
+# Prerequisites: Phase 1-4 completed
+# Effort: 70 hours (~25 tasks)
+# ============================================================================
+
+phase:
+  id: "PHASE-5"
+  name: "Advanced Optimization"
+  description: "Implement incremental calculation, market regime detection, caching optimization, and performance tuning"
+  depends_on: ["PHASE-4"]
+  estimated_hours: 70
+  gate_criteria:
+    - "Incremental indicator updates < 50ms (vs 500ms full)"
+    - "Market regime detection operational"
+    - "Cache hit rate > 85%"
+    - "System handles 1000 concurrent requests"
+    - "All performance targets met"
+
+# ============================================================================
+# EPIC 5.1: Incremental Calculation
+# ============================================================================
+
+epics:
+  - id: "EPIC-5.1"
+    name: "Incremental Indicator Calculation"
+    description: "Update only new day's indicators, not full recalculation"
+    estimated_hours: 18
+
+    stories:
+      - id: "STORY-5.1.1"
+        name: "Incremental Calculator"
+        description: "Fast daily indicator updates using rolling window math"
+        estimated_hours: 18
+
+        tasks:
+          - id: "P5.1.1a"
+            title: "Create IncrementalCalculator class"
+            description: |
+              Efficient daily indicator updates.
+
+              **File:** `src/fast_track/incremental_calculator.py`
+
+              **Purpose:** Update only affected indicator values
+
+              **Performance Target:** <50ms per stock (vs 500ms full)
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::optimization", "~priority::critical"]
+            assigned_agent: "claude-code"
+            critical_path: true
+            depends_on: ["PHASE-4"]
+
+            validation:
+              post_work:
+                - "File exists"
+                - "Class defined with update_indicators() method"
+
+          - id: "P5.1.1b"
+            title: "Implement incremental RSI calculation"
+            description: |
+              Update RSI using Wilder's smoothing method.
+
+              **Method:** `_update_rsi(historical_close, prev_rsi, new_close)`
+
+              **Formula:**
+              - RS = ((RS_prev * 13) + current_gain) / 14
+              - RSI = 100 - (100 / (1 + RS))
+
+              **Acceptance Criteria:**
+              - [ ] Single new value calculation
+              - [ ] Maintains Wilder's smoothing state
+              - [ ] Result matches full recalculation within 0.1
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::optimization"]
+            assigned_agent: "claude-code"
+            depends_on: ["P5.1.1a"]
+
+            validation:
+              post_work:
+                - "Test accuracy: pytest tests/test_incremental.py::test_rsi_accuracy -v"
+
+          - id: "P5.1.1c"
+            title: "Implement incremental SMA/EMA updates"
+            description: |
+              Rolling window updates for moving averages.
+
+              **Methods:**
+              - `_update_sma(window_data, new_value, window)`
+              - `_update_ema(prev_ema, new_value, period)`
+
+              **Formula (SMA):**
+              - SMA_new = SMA_old + (new_value - oldest_value) / window
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::optimization"]
+            assigned_agent: "claude-code"
+            depends_on: ["P5.1.1b"]
+
+            validation:
+              post_work:
+                - "SMA and EMA updates work correctly"
+                - "Test: pytest tests/test_incremental.py::test_ma_updates -v"
+
+          - id: "P5.1.1d"
+            title: "Implement incremental MACD/BBands"
+            description: |
+              MACD and Bollinger Bands incremental updates.
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::optimization"]
+            assigned_agent: "claude-code"
+            depends_on: ["P5.1.1c"]
+
+            validation:
+              post_work:
+                - "MACD and BBands updated correctly"
+
+          - id: "P5.1.1e"
+            title: "Implement full incremental workflow"
+            description: |
+              Integrate all incremental updates.
+
+              **Method:** `update_indicators(ticker, new_day_data)`
+
+              **Flow:**
+              1. Fetch yesterday's indicators
+              2. Update each indicator incrementally
+              3. Return new indicator set
+              4. Performance: <50ms
+
+            estimate_hours: 4
+            labels: ["~type::integration", "~component::optimization", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P5.1.1d"]
+
+            validation:
+              post_work:
+                - "Full workflow works"
+                - "Performance < 50ms: pytest tests/test_incremental.py::test_performance -v"
+
+          - id: "P5.1.1f"
+            title: "Add to IndicatorPipeline"
+            description: |
+              Use incremental calculation when previous day's indicators exist.
+
+              **Enhancement:** Check if yesterday's indicators cached, use incremental if yes
+
+            estimate_hours: 2
+            labels: ["~type::integration", "~component::optimization"]
+            assigned_agent: "claude-code"
+            depends_on: ["P5.1.1e"]
+
+            validation:
+              post_work:
+                - "Pipeline uses incremental when possible"
+                - "Cache hit triggers incremental path"
+
+          - id: "P5.1.1g"
+            title: "Write incremental calculator tests"
+            description: |
+              Comprehensive tests for accuracy and performance.
+
+              **Test Coverage:**
+              - Accuracy vs full calculation
+              - Performance benchmarks
+              - 30-day rolling accuracy
+
+            estimate_hours: 2
+            labels: ["~type::test", "~component::optimization"]
+            assigned_agent: "gemini"
+            depends_on: ["P5.1.1f"]
+
+            validation:
+              post_work:
+                - "All accuracy tests pass"
+                - "Performance target met"
+
+# ============================================================================
+# EPIC 5.2: Market Regime Detection
+# ============================================================================
+
+  - id: "EPIC-5.2"
+    name: "Market Regime Detection"
+    description: "Detect bull/bear/sideways/volatile market conditions"
+    estimated_hours: 14
+
+    stories:
+      - id: "STORY-5.2.1"
+        name: "Regime Detector"
+        description: "Classify market state and adapt signal thresholds"
+        estimated_hours: 14
+
+        tasks:
+          - id: "P5.2.1a"
+            title: "Create MarketRegimeDetector class"
+            description: |
+              Classify current market regime.
+
+              **File:** `src/regime/detector.py`
+
+              **Indicators:**
+              - DSEX Broad Index trend
+              - Volatility (ATR ratio)
+              - Trend strength (ADX)
+              - Sector breadth
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::regime", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P5.1.1g"]
+
+            validation:
+              post_work:
+                - "Class defined with detect_regime() method"
+
+          - id: "P5.2.1b"
+            title: "Implement trend classification"
+            description: |
+              Classify DSEX trend direction.
+
+              **Logic:**
+              - DSEX > SMA 200 * 1.05 → uptrend
+              - DSEX < SMA 200 * 0.95 → downtrend
+              - Otherwise → sideways
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::regime"]
+            assigned_agent: "claude-code"
+            depends_on: ["P5.2.1a"]
+
+            validation:
+              post_work:
+                - "Trend classification works"
+
+          - id: "P5.2.1c"
+            title: "Implement volatility classification"
+            description: |
+              Classify market volatility.
+
+              **Logic:**
+              - ATR / price > 0.03 → high
+              - ATR / price 0.015-0.03 → medium
+              - ATR / price < 0.015 → low
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::regime"]
+            assigned_agent: "copilot"
+            depends_on: ["P5.2.1b"]
+
+            validation:
+              post_work:
+                - "Volatility classification works"
+
+          - id: "P5.2.1d"
+            title: "Implement regime classification"
+            description: |
+              Combine indicators into regime type.
+
+              **Regime Types:**
+              - bull: uptrend + low volatility
+              - bear: downtrend + low volatility
+              - volatile: high volatility
+              - sideways: sideways trend
+
+              **Confidence:** Based on ADX (20-40 range)
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::regime", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P5.2.1c"]
+
+            validation:
+              post_work:
+                - "All 4 regime types detected"
+
+          - id: "P5.2.1e"
+            title: "Add adaptive threshold adjustments"
+            description: |
+              Adjust signal thresholds based on regime.
+
+              **Bull Market:**
+              - RSI overbought × 1.1 (less strict)
+              - Confidence boost +0.1
+
+              **Bear Market:**
+              - RSI oversold × 0.9 (more strict)
+              - Confidence penalty -0.1
+
+              **Volatile:**
+              - Min confidence threshold: 0.75
+              - Stop loss × 1.5 (wider)
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::regime", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P5.2.1d"]
+
+            validation:
+              post_work:
+                - "Threshold adjustments applied"
+                - "Signal generation respects regime"
+
+          - id: "P5.2.1f"
+            title: "Add daily regime tracking task"
+            description: |
+              Celery task to update regime daily.
+
+              **Task:** `@app.task def track_market_regime()`
+
+              **Schedule:** Daily at 5:00 PM
+
+            estimate_hours: 1
+            labels: ["~type::feature", "~component::celery"]
+            assigned_agent: "copilot"
+            depends_on: ["P5.2.1e"]
+
+            validation:
+              post_work:
+                - "Task scheduled and running"
+
+          - id: "P5.2.1g"
+            title: "Write regime detector tests"
+            description: |
+              Tests for regime detection and adjustments.
+
+            estimate_hours: 2
+            labels: ["~type::test", "~component::regime"]
+            assigned_agent: "gemini"
+            depends_on: ["P5.2.1f"]
+
+            validation:
+              post_work:
+                - "All regime types tested"
+                - "Adjustments verified"
+
+# ============================================================================
+# EPIC 5.3: Caching Optimization
+# ============================================================================
+
+  - id: "EPIC-5.3"
+    name: "Multi-Layer Cache Enhancement"
+    description: "Optimize caching with incremental updates"
+    estimated_hours: 12
+
+    stories:
+      - id: "STORY-5.3.1"
+        name: "Cache Integration"
+        description: "Multi-layer cache with incremental updates"
+        estimated_hours: 12
+
+        tasks:
+          - id: "P5.3.1a"
+            title: "Enhance cache invalidation logic"
+            description: |
+              Invalidate only affected cache entries.
+
+              **Logic:**
+              - New trading day: Invalidate only yesterday's TTL entries
+              - Incremental update: Keep cache, just update values
+              - Profile change: Invalidate affected stocks only
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::cache"]
+            assigned_agent: "claude-code"
+            depends_on: ["P5.2.1g"]
+
+            validation:
+              post_work:
+                - "Smart invalidation works"
+
+          - id: "P5.3.1b"
+            title: "Add cache hit metrics and monitoring"
+            description: |
+              Track cache performance.
+
+              **Metrics:**
+              - Cache hit rate
+              - Hit rate by indicator type
+              - L1 vs L2 hit rate
+              - Cache size and eviction rate
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::cache"]
+            assigned_agent: "copilot"
+            depends_on: ["P5.3.1a"]
+
+            validation:
+              post_work:
+                - "Metrics tracked and logged"
+                - "Target: > 85% hit rate"
+
+          - id: "P5.3.1c"
+            title: "Integrate incremental with cache"
+            description: |
+              Use incremental updates with caching.
+
+              **Flow:**
+              1. Check cache (hit → return)
+              2. If miss, check if yesterday cached
+              3. If yes, use incremental update
+              4. Cache new result
+              5. TTL: 1 hour for live data
+
+            estimate_hours: 3
+            labels: ["~type::integration", "~component::cache"]
+            assigned_agent: "claude-code"
+            depends_on: ["P5.3.1b"]
+
+            validation:
+              post_work:
+                - "Incremental + cache working together"
+                - "Performance: cache hit <10ms"
+
+          - id: "P5.3.1d"
+            title: "Write cache optimization tests"
+            description: |
+              Tests for cache performance and hit rate.
+
+            estimate_hours: 2
+            labels: ["~type::test", "~component::cache"]
+            assigned_agent: "gemini"
+            depends_on: ["P5.3.1c"]
+
+            validation:
+              post_work:
+                - "Hit rate > 85%"
+                - "Performance targets met"
+
+          - id: "P5.3.1e"
+            title: "Document caching strategy"
+            description: |
+              Document caching architecture and performance characteristics.
+
+            estimate_hours: 2
+            labels: ["~type::docs", "~component::cache"]
+            assigned_agent: "gemini"
+            depends_on: ["P5.3.1d"]
+
+            validation:
+              post_work:
+                - "Documentation complete"
+
+# ============================================================================
+# EPIC 5.4: Performance Tuning
+# ============================================================================
+
+  - id: "EPIC-5.4"
+    name: "System Performance Tuning"
+    description: "Database optimization, connection pooling, load testing"
+    estimated_hours: 26
+
+    stories:
+      - id: "STORY-5.4.1"
+        name: "Database Optimization"
+        description: "Query optimization and indexing"
+        estimated_hours: 8
+
+        tasks:
+          - id: "P5.4.1a"
+            title: "Add database indexes"
+            description: |
+              Index frequently queried columns.
+
+              **Indexes:**
+              - stock_data (scrip, date)
+              - signal_history (scrip, signal_date)
+              - stock_profiles (scrip)
+              - indicator_values (scrip, calculation_date)
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::database"]
+            assigned_agent: "copilot"
+            depends_on: ["P5.3.1e"]
+
+            validation:
+              post_work:
+                - "Indexes created"
+                - "Query explain plans reviewed"
+
+          - id: "P5.4.1b"
+            title: "Optimize batch query for multi-ticker fetch"
+            description: |
+              Single efficient query for 300+ stocks.
+
+              **Optimization:**
+              - Use PostgreSQL UNION DISTINCT
+              - Index on (scrip, date)
+              - Pre-fetch all data in one round trip
+
+            estimate_hours: 2
+            labels: ["~type::optimization", "~component::database"]
+            assigned_agent: "claude-code"
+            depends_on: ["P5.4.1a"]
+
+            validation:
+              post_work:
+                - "Batch query < 2 seconds for 300 stocks"
+
+          - id: "P5.4.1c"
+            title: "Add connection pooling"
+            description: |
+              PostgreSQL connection pooling with pgbouncer.
+
+              **Configuration:**
+              - Min connections: 5
+              - Max connections: 50
+              - Pool mode: transaction
+
+            estimate_hours: 2
+            labels: ["~type::infrastructure", "~component::database"]
+            assigned_agent: "copilot"
+            depends_on: ["P5.4.1b"]
+
+            validation:
+              post_work:
+                - "Connection pool configured"
+                - "Performance improved 10-20%"
+
+          - id: "P5.4.1d"
+            title: "Write database performance tests"
+            description: |
+              Benchmark common queries.
+
+            estimate_hours: 2
+            labels: ["~type::test", "~component::database"]
+            assigned_agent: "gemini"
+            depends_on: ["P5.4.1c"]
+
+            validation:
+              post_work:
+                - "All query benchmarks pass"
+
+      - id: "STORY-5.4.2"
+        name: "Load Testing & Stress Testing"
+        description: "Validate system handles peak load"
+        estimated_hours: 10
+
+        tasks:
+          - id: "P5.4.2a"
+            title: "Create load test scenarios"
+            description: |
+              Simulate production load.
+
+              **Scenarios:**
+              1. 100 concurrent signal requests
+              2. 1000 concurrent requests (max expected)
+              3. 10-hour stress test
+              4. Database connection exhaustion recovery
+
+            estimate_hours: 3
+            labels: ["~type::test", "~component::performance"]
+            assigned_agent: "gemini"
+            depends_on: ["P5.4.1d"]
+
+            validation:
+              post_work:
+                - "Load tests pass"
+                - "P95 response time < 500ms"
+
+          - id: "P5.4.2b"
+            title: "Run load tests and tune"
+            description: |
+              Execute load tests and optimize bottlenecks.
+
+              **Goals:**
+              - 1000 req/min sustained
+              - < 500ms p95 latency
+              - < 1000ms p99 latency
+
+            estimate_hours: 4
+            labels: ["~type::optimization", "~component::performance"]
+            assigned_agent: "gemini"
+            depends_on: ["P5.4.2a"]
+
+            validation:
+              post_work:
+                - "Load test targets met"
+                - "Bottlenecks identified and fixed"
+
+          - id: "P5.4.2c"
+            title: "Document performance characteristics"
+            description: |
+              Performance documentation and SLAs.
+
+            estimate_hours: 3
+            labels: ["~type::docs", "~component::performance"]
+            assigned_agent: "gemini"
+            depends_on: ["P5.4.2b"]
+
+            validation:
+              post_work:
+                - "SLA documentation complete"
+
+      - id: "STORY-5.4.3"
+        name: "Memory & Resource Management"
+        description: "Optimize memory usage and resource cleanup"
+        estimated_hours: 8
+
+        tasks:
+          - id: "P5.4.3a"
+            title: "Profile memory usage"
+            description: |
+              Identify memory bottlenecks.
+
+              **Tools:** memory_profiler, py-spy
+
+              **Targets:**
+              - Single indicator calculation < 10MB
+              - Batch 300 stocks < 500MB
+
+            estimate_hours: 2
+            labels: ["~type::optimization", "~component::performance"]
+            assigned_agent: "gemini"
+            depends_on: ["P5.4.2c"]
+
+            validation:
+              post_work:
+                - "Memory profile generated"
+                - "Bottlenecks identified"
+
+          - id: "P5.4.3b"
+            title: "Optimize large data processing"
+            description: |
+              Use generators and streaming for large datasets.
+
+              **Optimizations:**
+              - Generator functions for batch processing
+              - Streaming writes to database
+              - Garbage collection tuning
+
+            estimate_hours: 3
+            labels: ["~type::optimization", "~component::performance"]
+            assigned_agent: "claude-code"
+            depends_on: ["P5.4.3a"]
+
+            validation:
+              post_work:
+                - "Memory usage optimized"
+                - "Targets met: batch < 500MB"
+
+          - id: "P5.4.3c"
+            title: "Add resource cleanup and monitoring"
+            description: |
+              Ensure resources freed and monitored.
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::monitoring"]
+            assigned_agent: "copilot"
+            depends_on: ["P5.4.3b"]
+
+            validation:
+              post_work:
+                - "Resource cleanup verified"
+                - "No memory leaks detected"
+
+# ============================================================================
+# PHASE 5 GATE & SUMMARY
+# ============================================================================
+
+gate:
+  id: "GATE-5-TO-6"
+  from_phase: "PHASE-5"
+  to_phase: "PHASE-6"
+
+  required_checks:
+    automated:
+      - check: "incremental_performance"
+        command: "pytest tests/benchmarks/test_incremental_performance.py -v"
+        expected: "Incremental < 50ms, full < 500ms"
+
+      - check: "cache_hit_rate"
+        command: "pytest tests/test_cache_performance.py -v"
+        expected: "Hit rate > 85%"
+
+      - check: "load_test"
+        command: "pytest tests/load/test_1000_concurrent.py -v"
+        expected: "1000 req/min, p95 < 500ms"
+
+      - check: "regime_detection"
+        command: "pytest tests/test_regime_detector.py -v"
+        expected: "All regimes detected correctly"
+
+  auto_approve: false
+
+summary:
+  total_tasks: 25
+  total_hours: 70
+  critical_path_hours: 18
+
+  key_deliverables:
+    - "Incremental indicator updates (10x faster)"
+    - "Market regime detection (bull/bear/sideways/volatile)"
+    - "Regime-adaptive signal thresholds"
+    - "Multi-layer cache with incremental integration"
+    - "Database optimization and indexing"
+    - "Connection pooling"
+    - "Load testing infrastructure"
+    - "Performance documentation and SLAs"
+
+  dependencies:
+    - "Phase 4 complete (task queue, backtesting)"
+
+  blocks:
+    - "Phase 6 (deployment uses optimized infrastructure)"
