@@ -155,11 +155,30 @@ pip install -e .[dev]
 #### 4. Configure environment
 ```bash
 cp .env.example .env
-# Edit .env with your database credentials and settings
+# Edit .env with your GIBD database credentials
 ```
+
+**Database Configuration:**
+
+Quant-Flow uses the GIBD (Guardian Investment BD) PostgreSQL database as its data source. You'll need access to the GIBD database with the following credentials:
+
+```bash
+# In .env file
+DATABASE_URL=postgresql://ws_gibd:your_password@10.0.0.80:5432/ws_gibd_dse_daily_trades
+```
+
+The system reads from:
+- **ws_dse_daily_prices** - OHLCV stock price data (GIBD managed, read-only)
+- **indicators** - Computed technical indicators in JSONB format (GIBD managed, read-only)
+
+And creates the following Quant-Flow tables:
+- **stock_profiles** - Stock-specific calibrated parameters
+- **signal_history** - Trading signal history with outcomes
+- **market_regimes** - Market regime classifications
 
 #### 5. Run database migrations
 ```bash
+# This creates Quant-Flow tables in the GIBD database
 alembic upgrade head
 ```
 
