@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from src.database.connection import get_db_context
 from src.database.models import StockData
 from src.fast_track.analyzers.trend_detector import TrendDetector
-from src.fast_track.calculators import MultiTimeframeCalculator
+from src.fast_track.calculators import IndicatorCalculator, MultiTimeframeCalculator
 from src.fast_track.selectors.tool_selector import ConditionalToolSelector
 
 logger = logging.getLogger(__name__)
@@ -55,6 +55,7 @@ class IndicatorPipeline:
         self.multi_timeframe_calculator = MultiTimeframeCalculator()
         self.trend_detector = TrendDetector()
         self.tool_selector = ConditionalToolSelector()
+        self.indicator_calculator = IndicatorCalculator()
 
         # Cache configuration
         self.cache_size = cache_size
@@ -123,8 +124,24 @@ class IndicatorPipeline:
             result["selected_tools"] = selected_tools
             self.logger.info(f"[{ticker}] Selected {len(selected_tools)} tools")
 
-            # Step 3: Calculate multi-timeframe indicators (if data provided)
+            # Step 3: Calculate individual indicators using selected tools
             if data is not None:
+                self.logger.debug(f"[{ticker}] Calculating individual indicators")
+                try:
+                    indicators = self.indicator_calculator.calculate_all(
+                        data, ticker, selected_tools=selected_tools
+                    )
+                    result["indicators"] = indicators
+                    self.logger.info(
+                        f"[{ticker}] Individual indicator calculation complete: {len(indicators)} indicators"
+                    )
+                except Exception as e:
+                    self.logger.error(
+                        f"[{ticker}] Individual indicator calculation failed: {str(e)}"
+                    )
+                    result["indicators"] = {"error": str(e), "available": False}
+
+                # Step 4: Calculate multi-timeframe indicators (if data provided)
                 self.logger.debug(f"[{ticker}] Calculating multi-timeframe indicators")
                 try:
                     multi_timeframe_results = self.multi_timeframe_calculator.calculate(
@@ -136,31 +153,61 @@ class IndicatorPipeline:
                     self.logger.error(f"[{ticker}] Multi-timeframe calculation failed: {str(e)}")
                     result["multi_timeframe"] = {"error": str(e), "available": False}
 
-                # Step 4: Detect trends and patterns (if we have multi-timeframe results)
-                if "multi_timeframe" in result and "error" not in result["multi_timeframe"]:
+                # Step 5: Detect trends and patterns (if we have indicators and multi-timeframe results)
+                if (
+                    "indicators" in result
+                    and "error" not in result.get("indicators", {})
+                    and "multi_timeframe" in result
+                    and "error" not in result["multi_timeframe"]
+                ):
                     self.logger.debug(f"[{ticker}] Detecting trends and patterns")
                     try:
                         # Prepare indicators dict for trend detector
-                        indicators = {
-                            "rsi": None,  # Placeholder
-                            "bb_upper": None,
-                            "bb_lower": None,
-                            "volume": None,
-                            "macd": None,
-                            "stoch_k": None,
-                            "stoch_d": None,
+                        all_indicators = result.get("indicators", {})
+                        indicators_for_trend = {
+                            "rsi": (
+                                all_indicators.get("rsi", [None])[-1]
+                                if all_indicators.get("rsi")
+                                else None
+                            ),
+                            "bb_upper": (
+                                all_indicators.get("bb_upper", [None])[-1]
+                                if all_indicators.get("bb_upper")
+                                else None
+                            ),
+                            "bb_lower": (
+                                all_indicators.get("bb_lower", [None])[-1]
+                                if all_indicators.get("bb_lower")
+                                else None
+                            ),
+                            "volume": data["volume"].iloc[-1] if data is not None else None,
+                            "macd": (
+                                all_indicators.get("macd", [None])[-1]
+                                if all_indicators.get("macd")
+                                else None
+                            ),
+                            "stoch_k": (
+                                all_indicators.get("stoch_k", [None])[-1]
+                                if all_indicators.get("stoch_k")
+                                else None
+                            ),
+                            "stoch_d": (
+                                all_indicators.get("stoch_d", [None])[-1]
+                                if all_indicators.get("stoch_d")
+                                else None
+                            ),
                         }
 
-                        price_data = {"close": None if data is None else data["close"].tolist()}
+                        price_data = {"close": data["close"].tolist() if data is not None else None}
 
-                        trends = self.trend_detector.detect_all(indicators, price_data)
+                        trends = self.trend_detector.detect_all(indicators_for_trend, price_data)
                         result["trends"] = trends
                         self.logger.info(f"[{ticker}] Trend detection complete")
                     except Exception as e:
                         self.logger.error(f"[{ticker}] Trend detection failed: {str(e)}")
                         result["trends"] = {"error": str(e)}
 
-            # Step 5: Store supported tools for reference
+            # Step 6: Store supported tools for reference
             result["supported_tools"] = self.tool_selector.get_supported_tools()
 
             self.logger.info(f"[{ticker}] Comprehensive indicator calculation complete")
