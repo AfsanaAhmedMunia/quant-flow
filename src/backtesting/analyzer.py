@@ -20,7 +20,8 @@ import pandas as pd
 from sqlalchemy.orm import Session
 
 from src.database.connection import get_db_context
-from src.database.models import Scrip, SignalHistory
+from src.database.models import SignalHistory
+from src.sectors.manager import SectorManager
 
 logger = logging.getLogger(__name__)
 
@@ -140,17 +141,16 @@ class BacktestAnalyzer:
             DataFrame with signal data
         """
         data = []
+        sector_manager = SectorManager()
 
         for signal in signals:
-            scrip = session.query(Scrip).filter_by(id=signal.scrip_id).first()
-
             return_pct = signal.return_pct or 0.0
             is_profitable = return_pct > 0
 
             data.append(
                 {
                     "signal_id": signal.id,
-                    "ticker": scrip.symbol if scrip else f"ID_{signal.scrip_id}",
+                    "ticker": signal.ticker,
                     "signal_date": signal.signal_date,
                     "signal_type": signal.signal_type,
                     "confidence": signal.confidence,
@@ -158,7 +158,7 @@ class BacktestAnalyzer:
                     "outcome_result": signal.outcome_result,
                     "return_pct": return_pct,
                     "is_profitable": is_profitable,
-                    "sector": scrip.sector if scrip else "Unknown",
+                    "sector": sector_manager.get_sector(signal.ticker) or "Unknown",
                     "market_regime": signal.market_regime or "Unknown",
                 }
             )

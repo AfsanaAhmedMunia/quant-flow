@@ -24,7 +24,7 @@ from typing import Optional
 from sqlalchemy.orm import Session
 
 from src.database.connection import get_db_context
-from src.database.models import Scrip, StockData
+from src.database.models import WsDseDailyPrice
 
 logger = logging.getLogger(__name__)
 
@@ -569,28 +569,29 @@ class SectorManager:
             returns = []
 
             for ticker in tickers:
-                # Get scrip
-                scrip = session.query(Scrip).filter_by(symbol=ticker).first()
-                if not scrip:
-                    continue
-
-                # Get today's and previous close
+                # Get today's and previous close from GIBD
                 today_data = (
-                    session.query(StockData)
-                    .filter(StockData.scrip_id == scrip.id, StockData.date == target_date)
+                    session.query(WsDseDailyPrice)
+                    .filter(
+                        WsDseDailyPrice.txn_scrip == ticker,
+                        WsDseDailyPrice.txn_date == target_date,
+                    )
                     .first()
                 )
 
                 prev_data = (
-                    session.query(StockData)
-                    .filter(StockData.scrip_id == scrip.id, StockData.date < target_date)
-                    .order_by(StockData.date.desc())
+                    session.query(WsDseDailyPrice)
+                    .filter(
+                        WsDseDailyPrice.txn_scrip == ticker,
+                        WsDseDailyPrice.txn_date < target_date,
+                    )
+                    .order_by(WsDseDailyPrice.txn_date.desc())
                     .first()
                 )
 
                 if today_data and prev_data:
-                    close_today = float(today_data.close)
-                    close_prev = float(prev_data.close)
+                    close_today = float(today_data.txn_close)
+                    close_prev = float(prev_data.txn_close)
 
                     if close_prev > 0:
                         ret = (close_today - close_prev) / close_prev
@@ -678,29 +679,31 @@ class SectorManager:
         Returns:
             Relative strength ratio
         """
-        # Get stock return
-        scrip = session.query(Scrip).filter_by(symbol=ticker).first()
-        if not scrip:
-            return 1.0
-
+        # Get stock return from GIBD
         today_data = (
-            session.query(StockData)
-            .filter(StockData.scrip_id == scrip.id, StockData.date == target_date)
+            session.query(WsDseDailyPrice)
+            .filter(
+                WsDseDailyPrice.txn_scrip == ticker,
+                WsDseDailyPrice.txn_date == target_date,
+            )
             .first()
         )
 
         prev_data = (
-            session.query(StockData)
-            .filter(StockData.scrip_id == scrip.id, StockData.date < target_date)
-            .order_by(StockData.date.desc())
+            session.query(WsDseDailyPrice)
+            .filter(
+                WsDseDailyPrice.txn_scrip == ticker,
+                WsDseDailyPrice.txn_date < target_date,
+            )
+            .order_by(WsDseDailyPrice.txn_date.desc())
             .first()
         )
 
         if not (today_data and prev_data):
             return 1.0
 
-        close_today = float(today_data.close)
-        close_prev = float(prev_data.close)
+        close_today = float(today_data.txn_close)
+        close_prev = float(prev_data.txn_close)
 
         if close_prev == 0:
             return 1.0

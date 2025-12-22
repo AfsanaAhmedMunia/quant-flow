@@ -1,5 +1,9 @@
 """Indicator storage service for managing daily technical indicator snapshots.
 
+DEPRECATED: This service was designed for the old schema with scrip_id foreign keys.
+GIBD integration uses a different structure with JSONB indicators and ticker strings.
+This file is kept for backward compatibility but should not be used in new code.
+
 This module provides high-level methods to store and retrieve technical indicators
 from the database using efficient JSONB storage for complex multi-value indicators.
 """
@@ -10,13 +14,17 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from src.database.models import Indicator, Scrip
+from src.database.models import Indicator
 
 logger = logging.getLogger(__name__)
 
 
 class IndicatorStorageService:
-    """Service for storing and retrieving daily indicator snapshots."""
+    """Service for storing and retrieving daily indicator snapshots.
+
+    DEPRECATED: This service is no longer compatible with GIBD integration.
+    Use indicator_pipeline.py methods to read from GIBD indicators table instead.
+    """
 
     def __init__(self, session: Session):
         """Initialize storage service with database session.
@@ -24,31 +32,28 @@ class IndicatorStorageService:
         Args:
             session: SQLAlchemy database session
         """
+        logger.warning(
+            "IndicatorStorageService is DEPRECATED and incompatible with GIBD integration. "
+            "Use indicator_pipeline.py methods instead."
+        )
         self.session = session
         self._scrip_cache: dict[str, int] = {}  # symbol -> scrip_id cache
 
     def _get_scrip_id(self, symbol: str) -> int | None:
         """Get scrip ID for symbol, with caching.
 
+        DEPRECATED: No longer functional with GIBD integration.
+
         Args:
             symbol: Stock ticker symbol
 
         Returns:
-            Scrip ID or None if not found
+            None (method is non-functional)
         """
-        symbol = symbol.upper().strip()
-
-        # Check cache
-        if symbol in self._scrip_cache:
-            return self._scrip_cache[symbol]
-
-        # Query database
-        scrip = self.session.query(Scrip).filter_by(symbol=symbol).first()
-        if scrip:
-            scrip_id: int = scrip.id
-            self._scrip_cache[symbol] = scrip_id
-            return scrip_id
-
+        logger.error(
+            f"_get_scrip_id called for {symbol} but method is deprecated. "
+            "Use indicator_pipeline.py to read GIBD indicators instead."
+        )
         return None
 
     def store_indicator(

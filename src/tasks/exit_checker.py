@@ -21,7 +21,7 @@ from typing import Any, Optional
 from sqlalchemy.orm import Session
 
 from src.database.connection import get_db_context
-from src.database.models import Indicator, Scrip, SignalHistory, StockData
+from src.database.models import Indicator, SignalHistory, WsDseDailyPrice
 from src.sectors.manager import SectorManager
 
 logger = logging.getLogger(__name__)
@@ -151,25 +151,21 @@ class ExitSignalChecker:
         Returns:
             Dict with exit condition if triggered, None otherwise
         """
-        scrip = session.query(Scrip).filter_by(id=signal.scrip_id).first()
-        if not scrip:
-            return None
-
-        # Get recent price data
+        # Get recent price data from GIBD
         stock_data = (
-            session.query(StockData)
+            session.query(WsDseDailyPrice)
             .filter(
-                StockData.scrip_id == signal.scrip_id,
-                StockData.date >= signal.signal_date,
+                WsDseDailyPrice.txn_scrip == signal.ticker,
+                WsDseDailyPrice.txn_date >= signal.signal_date,
             )
-            .order_by(StockData.date)
+            .order_by(WsDseDailyPrice.txn_date)
             .all()
         )
 
         if not stock_data or len(stock_data) < 2:
             return None
 
-        current_price = float(stock_data[-1].close)
+        current_price = float(stock_data[-1].txn_close)
 
         # Check each condition in order
         # 1. Stop-loss hit (highest priority)
@@ -189,11 +185,11 @@ class ExitSignalChecker:
             return {"condition": "time_stop", "reason": "Maximum hold period exceeded"}
 
         # 5. RSI reversal
-        if self._check_rsi_reversal(signal, scrip.id, session):
+        if self._check_rsi_reversal(signal, signal.ticker, session):
             return {"condition": "rsi_reversal", "reason": "RSI peaked and declining"}
 
         # 6. Sector rotation
-        if self._check_sector_rotation(scrip.symbol):
+        if self._check_sector_rotation(signal.ticker):
             return {"condition": "sector_rotation", "reason": "Sector turned bearish"}
 
         # 7. Index breakdown
@@ -258,34 +254,39 @@ class ExitSignalChecker:
 
         return days_held > max_hold_period
 
-    def _check_rsi_reversal(self, signal: SignalHistory, scrip_id: int, session: Session) -> bool:
+    def _check_rsi_reversal(self, signal: SignalHistory, ticker: str, session: Session) -> bool:
         """Check RSI reversal (peaked and declined 3+ points).
 
         Args:
             signal: SignalHistory record
-            scrip_id: Scrip ID
+            ticker: Stock ticker symbol
             session: Database session
 
         Returns:
             True if RSI reversed, False otherwise
         """
         try:
-            # Get recent RSI values
+            # Get recent RSI values from GIBD indicators table
             recent_indicators = (
                 session.query(Indicator)
                 .filter(
-                    Indicator.scrip_id == scrip_id,
-                    Indicator.indicator_name == "rsi",
-                    Indicator.date >= signal.signal_date,
+                    Indicator.scrip == ticker,
+                    Indicator.trading_date >= signal.signal_date,
                 )
-                .order_by(Indicator.date)
+                .order_by(Indicator.trading_date)
                 .all()
             )
 
             if len(recent_indicators) < 3:
                 return False
 
-            rsi_values = [ind.value for ind in recent_indicators[-3:]]
+            # Extract RSI values from JSONB indicators column
+            rsi_values = []
+            for ind in recent_indicators[-3:]:
+                # Look for RSI in the indicators JSONB dict (e.g., "RSI_14")
+                rsi_key = next((k for k in ind.indicators.keys() if k.startswith("RSI")), None)
+                if rsi_key:
+                    rsi_values.append(float(ind.indicators[rsi_key]))
 
             # Check if peaked (first < second > third) and declined 3+ points
             if len(rsi_values) >= 3:
@@ -342,7 +343,7 @@ class ExitSignalChecker:
             logger.error(f"Error checking index breakdown: {str(e)}")
             return False
 
-    def _check_flat_price(self, stock_data: list[StockData]) -> bool:
+    def _check_flat_price(self, stock_data: list[WsDseDailyPrice]) -> bool:
         """Check if price stagnant (< 1% range for 3+ consecutive days).
 
         Args:
@@ -360,8 +361,8 @@ class ExitSignalChecker:
 
             for i in range(len(last_three)):
                 day = last_three[i]
-                high = float(day.high)
-                low = float(day.low)
+                high = float(day.txn_high)
+                low = float(day.txn_low)
 
                 if high == 0:
                     return False
@@ -377,7 +378,9 @@ class ExitSignalChecker:
             logger.error(f"Error checking flat price: {str(e)}")
             return False
 
-    def _check_chandelier_stop(self, signal: SignalHistory, stock_data: list[StockData]) -> bool:
+    def _check_chandelier_stop(
+        self, signal: SignalHistory, stock_data: list[WsDseDailyPrice]
+    ) -> bool:
         """Check if Chandelier trailing stop hit.
 
         Chandelier stop = highest_high - (2.5 × ATR)
@@ -393,17 +396,17 @@ class ExitSignalChecker:
             if len(stock_data) < 2:
                 return False
 
-            current_price = float(stock_data[-1].close)
+            current_price = float(stock_data[-1].txn_close)
 
             # Calculate ATR (simplified: average of high-low)
             if len(stock_data) >= 14:
-                tr_values = [float(d.high) - float(d.low) for d in stock_data[-14:]]
+                tr_values = [float(d.txn_high) - float(d.txn_low) for d in stock_data[-14:]]
                 atr = sum(tr_values) / len(tr_values)
             else:
-                atr = float(stock_data[-1].high) - float(stock_data[-1].low)
+                atr = float(stock_data[-1].txn_high) - float(stock_data[-1].txn_low)
 
             # Calculate highest high since entry
-            highest_high = max(float(d.high) for d in stock_data)
+            highest_high = max(float(d.txn_high) for d in stock_data)
 
             # Chandelier stop
             chandelier_stop = highest_high - (2.5 * atr)

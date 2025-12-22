@@ -13,11 +13,13 @@ import logging
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from sqlalchemy import distinct
+
 from src.backtesting.analyzer import BacktestAnalyzer
 from src.backtesting.outcome_tracker import SignalOutcomeTracker
 from src.celery_app import app
 from src.database.connection import get_db_context
-from src.database.models import Scrip
+from src.database.models import WsDseDailyPrice
 from src.fast_track.signal_engine import AdaptiveSignalEngine
 from src.tasks.exit_checker import ExitSignalChecker
 
@@ -95,27 +97,28 @@ def daily_market_analysis(self) -> dict[str, Any]:
         logger.info("Starting daily market analysis")
 
         with get_db_context() as session:
-            # Get all active tickers
-            active_scrips = session.query(Scrip).filter(Scrip.is_active == 1).all()
+            # Get all active tickers from GIBD
+            result = session.query(distinct(WsDseDailyPrice.txn_scrip)).all()
+            active_tickers = sorted([row[0] for row in result])
 
-            if not active_scrips:
-                logger.warning("No active scrips found")
+            if not active_tickers:
+                logger.warning("No active tickers found in GIBD")
                 return {
-                    "status": "no_scrips",
+                    "status": "no_tickers",
                     "total_analyzed": 0,
                     "signals_generated": 0,
                 }
 
-            logger.info(f"Found {len(active_scrips)} active scrips")
+            logger.info(f"Found {len(active_tickers)} active tickers in GIBD")
 
             # Queue individual stock analysis tasks
             results = []
             signal_count = 0
 
-            for scrip in active_scrips:
+            for ticker in active_tickers:
                 try:
                     result = analyze_single_stock.apply_async(
-                        args=(scrip.symbol,),
+                        args=(ticker,),
                         queue="analysis",
                         expires=3600,
                     )
@@ -130,13 +133,13 @@ def daily_market_analysis(self) -> dict[str, Any]:
                         pass
 
                 except Exception as e:
-                    logger.error(f"Error queuing analysis for {scrip.symbol}: {str(e)}")
+                    logger.error(f"Error queuing analysis for {ticker}: {str(e)}")
 
             logger.info(f"Daily market analysis complete: {signal_count} signals generated")
 
             return {
                 "status": "success",
-                "total_analyzed": len(active_scrips),
+                "total_analyzed": len(active_tickers),
                 "signals_generated": signal_count,
                 "timestamp": str(datetime.utcnow()),
             }
@@ -206,20 +209,19 @@ def precompute_indicators(self) -> dict[str, Any]:
         from src.fast_track.batch_calculator import BatchIndicatorCalculator
 
         with get_db_context() as session:
-            # Get all active tickers
-            active_scrips = session.query(Scrip).filter(Scrip.is_active == 1).all()
+            # Get all active tickers from GIBD
+            result = session.query(distinct(WsDseDailyPrice.txn_scrip)).all()
+            active_tickers = sorted([row[0] for row in result])
 
-            if not active_scrips:
-                logger.warning("No active scrips found for pre-computation")
+            if not active_tickers:
+                logger.warning("No active tickers found in GIBD for pre-computation")
                 return {
-                    "status": "no_scrips",
+                    "status": "no_tickers",
                     "indicators_computed": 0,
                 }
 
             calculator = BatchIndicatorCalculator(session=session)
-            results = calculator.batch_calculate_all(
-                tickers=[scrip.symbol for scrip in active_scrips]
-            )
+            results = calculator.batch_calculate_all(tickers=active_tickers)
 
             logger.info(f"Indicator pre-computation complete: {len(results)} stocks")
 

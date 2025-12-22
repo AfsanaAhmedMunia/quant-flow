@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from src.backtesting.analyzer import BacktestAnalyzer
 from src.database.connection import get_db_context
-from src.database.models import Scrip, SignalHistory
+from src.database.models import SignalHistory
 
 logger = logging.getLogger(__name__)
 
@@ -61,13 +61,12 @@ async def get_exit_signals(
             .all()
         )
 
-        # Get scrip symbols for each exit
+        # Build exit data from signals
         exit_data = []
         for signal in exit_signals:
-            scrip = session.query(Scrip).filter_by(id=signal.scrip_id).first()
             exit_data.append(
                 {
-                    "ticker": scrip.symbol if scrip else f"ID_{signal.scrip_id}",
+                    "ticker": signal.ticker,
                     "signal_type": signal.signal_type,
                     "entry_price": float(signal.entry_price),
                     "exit_price": float(signal.outcome_price) if signal.outcome_price else None,
@@ -128,10 +127,9 @@ async def get_signals(
 
         signal_data = []
         for signal in signals:
-            scrip = session.query(Scrip).filter_by(id=signal.scrip_id).first()
             signal_data.append(
                 {
-                    "ticker": scrip.symbol if scrip else f"ID_{signal.scrip_id}",
+                    "ticker": signal.ticker,
                     "signal_date": str(signal.signal_date),
                     "signal_type": signal.signal_type,
                     "confidence": signal.confidence,
@@ -170,17 +168,16 @@ async def get_ticker_signals(
         Dict with ticker signals data
     """
     try:
-        scrip = session.query(Scrip).filter_by(symbol=ticker).first()
-        if not scrip:
-            raise HTTPException(status_code=404, detail=f"Ticker {ticker} not found")
-
         signals = (
             session.query(SignalHistory)
-            .filter(SignalHistory.scrip_id == scrip.id)
+            .filter(SignalHistory.ticker == ticker)
             .order_by(SignalHistory.signal_date.desc())
             .limit(limit)
             .all()
         )
+
+        if not signals:
+            raise HTTPException(status_code=404, detail=f"No signals found for ticker {ticker}")
 
         signal_data = [
             {
@@ -293,14 +290,10 @@ async def get_ticker_performance(
         Dict with performance stats
     """
     try:
-        scrip = session.query(Scrip).filter_by(symbol=ticker).first()
-        if not scrip:
-            raise HTTPException(status_code=404, detail=f"Ticker {ticker} not found")
-
         signals = (
             session.query(SignalHistory)
             .filter(
-                SignalHistory.scrip_id == scrip.id,
+                SignalHistory.ticker == ticker,
                 SignalHistory.outcome_result.isnot(None),
             )
             .all()
