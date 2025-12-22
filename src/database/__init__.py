@@ -19,10 +19,9 @@ from src.database.models import (
     Base,
     Indicator,
     MarketRegime,
-    Scrip,
     SignalHistory,
-    StockData,
     StockProfile,
+    WsDseDailyPrice,
 )
 
 __all__ = [
@@ -35,8 +34,7 @@ __all__ = [
     "get_db_context",
     # ORM Models
     "Base",
-    "Scrip",
-    "StockData",
+    "WsDseDailyPrice",
     "Indicator",
     "StockProfile",
     "SignalHistory",

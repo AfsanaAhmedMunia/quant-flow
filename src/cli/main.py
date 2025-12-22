@@ -123,10 +123,21 @@ def batch(
     ticker_list: list[str] = []
 
     if analyze_all:
-        click.echo("📊 Loading all active stocks from database...")
-        # TODO: Load all active tickers from database
-        # For now, placeholder
-        ticker_list = ["GP", "SQURPHARMA", "BATBC"]
+        click.echo("📊 Loading all active stocks from GIBD database...")
+        # Load distinct tickers from ws_dse_daily_prices
+        from sqlalchemy import distinct
+
+        from src.database.connection import get_db_context
+        from src.database.models import WsDseDailyPrice
+
+        try:
+            with get_db_context() as session:
+                result = session.query(distinct(WsDseDailyPrice.txn_scrip)).all()
+                ticker_list = sorted([row[0] for row in result])
+            click.echo(f"   Found {len(ticker_list)} active stocks in GIBD")
+        except Exception as e:
+            click.echo(f"❌ Error loading tickers from database: {str(e)}", err=True)
+            sys.exit(1)
     elif tickers:
         ticker_list = [t.strip().upper() for t in tickers.split(",")]
     elif file:

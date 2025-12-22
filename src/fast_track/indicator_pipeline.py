@@ -13,7 +13,7 @@ import pandas as pd
 from sqlalchemy.orm import Session
 
 from src.database.connection import get_db_context
-from src.database.models import StockData
+from src.database.models import WsDseDailyPrice
 from src.fast_track.analyzers.trend_detector import TrendDetector
 from src.fast_track.calculators import IndicatorCalculator, MultiTimeframeCalculator
 from src.fast_track.selectors.tool_selector import ConditionalToolSelector
@@ -257,7 +257,7 @@ class IndicatorPipeline:
     def _query_cached_indicators(
         self, ticker: str, cache_date: date, session: Session
     ) -> dict[str, Any] | None:
-        """Query cached indicators from database for a specific ticker and date.
+        """Query cached indicators from GIBD indicators table for a specific ticker and date.
 
         Args:
             ticker: Stock ticker symbol
@@ -265,32 +265,28 @@ class IndicatorPipeline:
             session: Active database session
 
         Returns:
-            Dictionary mapping indicator names to values, or None if no data
+            Dictionary mapping indicator names to values from JSONB column, or None if no data
         """
-        from src.database.models import Indicator, Scrip
+        from src.database.models import Indicator
 
         try:
-            # Find scrip by symbol
-            scrip = session.query(Scrip).filter(Scrip.symbol == ticker).first()
-            if not scrip:
-                self.logger.debug(f"[{ticker}] Scrip not found in database")
-                return None
-
-            # Query all indicators for this scrip and date
-            indicators = (
+            # Query indicator record for this ticker and date
+            indicator = (
                 session.query(Indicator)
-                .filter(Indicator.scrip_id == scrip.id, Indicator.date == cache_date)
-                .all()
+                .filter(
+                    Indicator.scrip == ticker,
+                    Indicator.trading_date == cache_date,
+                    Indicator.status == "CALCULATED",
+                )
+                .first()
             )
 
-            if not indicators:
+            if not indicator:
                 self.logger.debug(f"[{ticker}] No cached indicators found for {cache_date}")
                 return None
 
-            # Build result dictionary
-            cached_indicators: dict[str, Any] = {}
-            for indicator in indicators:
-                cached_indicators[indicator.indicator_name] = indicator.value
+            # Return the entire indicators JSONB dict
+            cached_indicators = indicator.indicators
 
             self.logger.info(
                 f"[{ticker}] Cache hit: Found {len(cached_indicators)} indicators for {cache_date}"
@@ -336,7 +332,7 @@ class IndicatorPipeline:
     def _query_stock_data(
         self, ticker: str, lookback: int, session: Session
     ) -> pd.DataFrame | None:
-        """Query OHLCV data from database for a specific ticker.
+        """Query OHLCV data from GIBD ws_dse_daily_prices table for a specific ticker.
 
         Args:
             ticker: Stock ticker symbol
@@ -346,20 +342,12 @@ class IndicatorPipeline:
         Returns:
             DataFrame with columns [date, open, high, low, close, volume] or None
         """
-        from src.database.models import Scrip
-
         try:
-            # Find scrip by symbol
-            scrip = session.query(Scrip).filter(Scrip.symbol == ticker).first()
-            if not scrip:
-                self.logger.warning(f"[{ticker}] Scrip not found in database")
-                return None
-
-            # Query most recent N days of stock data
+            # Query most recent N days of stock data from GIBD table
             stock_data = (
-                session.query(StockData)
-                .filter(StockData.scrip_id == scrip.id)
-                .order_by(StockData.date.desc())
+                session.query(WsDseDailyPrice)
+                .filter(WsDseDailyPrice.txn_scrip == ticker)
+                .order_by(WsDseDailyPrice.txn_date.desc())
                 .limit(lookback)
                 .all()
             )
@@ -371,23 +359,23 @@ class IndicatorPipeline:
             # Reverse to get chronological order (oldest to newest)
             stock_data.reverse()
 
-            # Convert to DataFrame
+            # Convert to DataFrame with standard column names
             data = pd.DataFrame(
                 {
-                    "date": [row.date for row in stock_data],
-                    "open": [float(row.open) for row in stock_data],
-                    "high": [float(row.high) for row in stock_data],
-                    "low": [float(row.low) for row in stock_data],
-                    "close": [float(row.close) for row in stock_data],
-                    "volume": [int(row.volume) for row in stock_data],
+                    "date": [row.txn_date for row in stock_data],
+                    "open": [float(row.txn_open) for row in stock_data],
+                    "high": [float(row.txn_high) for row in stock_data],
+                    "low": [float(row.txn_low) for row in stock_data],
+                    "close": [float(row.txn_close) for row in stock_data],
+                    "volume": [int(row.txn_volume) for row in stock_data],
                 }
             )
 
-            self.logger.info(f"[{ticker}] Successfully fetched {len(data)} days of data")
+            self.logger.info(f"[{ticker}] Successfully fetched {len(data)} days of data from GIBD")
             return data
 
         except Exception as e:
-            self.logger.error(f"[{ticker}] Error querying stock data: {str(e)}")
+            self.logger.error(f"[{ticker}] Error querying stock data from GIBD: {str(e)}")
             return None
 
     def _store_cache(
@@ -436,6 +424,10 @@ class IndicatorPipeline:
     ) -> bool:
         """Write indicators to database cache.
 
+        NOTE: GIBD indicators table is managed by GIBD system.
+        Quant-Flow reads indicators but does not write to the table.
+        This method is kept for backwards compatibility but currently does nothing.
+
         Args:
             ticker: Stock ticker symbol
             cache_date: Date for indicators
@@ -443,73 +435,12 @@ class IndicatorPipeline:
             session: Active database session
 
         Returns:
-            True if successful, False otherwise
+            False (indicators are read-only from GIBD)
         """
-        from src.database.models import Indicator, Scrip
-
-        try:
-            # Find scrip by symbol
-            scrip = session.query(Scrip).filter(Scrip.symbol == ticker).first()
-            if not scrip:
-                self.logger.warning(
-                    f"[{ticker}] Scrip not found in database, skipping cache storage"
-                )
-                return False
-
-            stored_count = 0
-
-            # Store each indicator
-            for indicator_name, value in indicators.items():
-                try:
-                    # Check if indicator already exists (for update or skip)
-                    existing = (
-                        session.query(Indicator)
-                        .filter(
-                            Indicator.scrip_id == scrip.id,
-                            Indicator.date == cache_date,
-                            Indicator.indicator_name == indicator_name,
-                        )
-                        .first()
-                    )
-
-                    if existing:
-                        # Update existing indicator
-                        existing.value = value
-                        self.logger.debug(f"[{ticker}] Updated indicator {indicator_name}")
-                    else:
-                        # Create new indicator entry
-                        new_indicator = Indicator(
-                            scrip_id=scrip.id,
-                            date=cache_date,
-                            indicator_name=indicator_name,
-                            value=value,
-                        )
-                        session.add(new_indicator)
-                        self.logger.debug(f"[{ticker}] Created indicator {indicator_name}")
-
-                    stored_count += 1
-
-                except Exception as e:
-                    self.logger.warning(
-                        f"[{ticker}] Failed to store indicator {indicator_name}: {str(e)}"
-                    )
-                    continue
-
-            # Commit all changes
-            if stored_count > 0:
-                session.commit()
-                self.logger.info(
-                    f"[{ticker}] Successfully stored {stored_count} indicators in cache"
-                )
-                return True
-            else:
-                self.logger.warning(f"[{ticker}] No indicators were stored")
-                return False
-
-        except Exception as e:
-            self.logger.error(f"[{ticker}] Error writing indicators to cache: {str(e)}")
-            session.rollback()
-            return False
+        self.logger.debug(
+            f"[{ticker}] Skipping indicator cache storage - GIBD indicators table is managed by GIBD system (read-only for Quant-Flow)"
+        )
+        return False
 
     def get_pipeline_components(self) -> dict:
         """Get information about all pipeline components.

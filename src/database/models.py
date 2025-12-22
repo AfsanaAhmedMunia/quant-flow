@@ -1,15 +1,12 @@
-"""SQLAlchemy ORM models for quant-flow database schema.
+"""SQLAlchemy ORM models for quant-flow with GIBD database integration.
 
 Models:
-- Scrip: Stock ticker master list
-- StockData: Daily OHLCV time series
-- Indicator: Daily technical indicator snapshots
-- StockProfile: Stock-specific calibration data
-- SignalHistory: Generated trading signals with outcomes
+- WsDseDailyPrice: Read-only model for GIBD's ws_dse_daily_prices table (PRIMARY DATA SOURCE)
+- Indicator: Read-only model for GIBD's indicators table (COMPUTED INDICATORS)
+- StockProfile: Stock-specific calibration data (ticker-based)
+- SignalHistory: Generated trading signals with outcomes (ticker-based)
 - MarketRegime: Daily market regime classification
 """
-
-from datetime import datetime
 
 from sqlalchemy import (
     JSON,
@@ -17,16 +14,15 @@ from sqlalchemy import (
     Column,
     Date,
     DateTime,
-    Float,
-    ForeignKey,
     Index,
     Integer,
     Numeric,
-    String,
+    Text,
     UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import declarative_base, relationship
+from sqlalchemy.orm import declarative_base
+from sqlalchemy.sql import func
 
 Base = declarative_base()
 
@@ -34,104 +30,61 @@ Base = declarative_base()
 JSONType = JSONB().with_variant(JSON(), "sqlite")
 
 
-class Scrip(Base):
-    """Stock ticker master list.
+class WsDseDailyPrice(Base):
+    """Read-only model for GIBD's ws_dse_daily_prices table.
 
-    Stores all DSE (Dhaka Stock Exchange) stock symbols.
+    This is the PRIMARY source of OHLCV stock price data.
+    Data is managed by GIBD system - Quant-Flow reads only.
     """
 
-    __tablename__ = "scrips"
+    __tablename__ = "ws_dse_daily_prices"
 
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    symbol = Column(String(20), unique=True, nullable=False, index=True)
-    name = Column(String(200), nullable=True)
-    sector = Column(String(100), nullable=True)
-    is_active = Column(Integer, default=1, nullable=False)  # 1=active, 0=delisted
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-
-    # Relationships
-    stock_data = relationship("StockData", back_populates="scrip", lazy="dynamic")
-    indicators = relationship("Indicator", back_populates="scrip", lazy="dynamic")
-    profile = relationship("StockProfile", back_populates="scrip", uselist=False)
-    signals = relationship("SignalHistory", back_populates="scrip", lazy="dynamic")
+    txn_scrip = Column(Text, primary_key=True)  # Ticker symbol
+    txn_date = Column(Date, primary_key=True)  # Trading date
+    txn_open = Column(Numeric(12, 2), nullable=False)
+    txn_high = Column(Numeric(12, 2), nullable=False)
+    txn_low = Column(Numeric(12, 2), nullable=False)
+    txn_close = Column(Numeric(12, 2), nullable=False)
+    txn_volume = Column(BigInteger, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now())
 
     def __repr__(self) -> str:
-        return f"<Scrip(symbol='{self.symbol}', name='{self.name}')>"
-
-
-class StockData(Base):
-    """Daily OHLCV stock price data.
-
-    Time series data for all stocks.
-    """
-
-    __tablename__ = "stock_data"
-    __table_args__ = (
-        UniqueConstraint("scrip_id", "date", name="uq_stock_data_scrip_date"),
-        Index("ix_stock_data_scrip_date", "scrip_id", "date"),
-    )
-
-    id = Column(
-        BigInteger().with_variant(Integer(), "sqlite"), primary_key=True, autoincrement=True
-    )
-    scrip_id = Column(Integer, ForeignKey("scrips.id", ondelete="CASCADE"), nullable=False)
-    date = Column(Date, nullable=False, index=True)
-
-    # OHLCV data
-    open = Column(Numeric(12, 2), nullable=False)
-    high = Column(Numeric(12, 2), nullable=False)
-    low = Column(Numeric(12, 2), nullable=False)
-    close = Column(Numeric(12, 2), nullable=False)
-    volume = Column(BigInteger, nullable=False, default=0)
-
-    # Additional data
-    adjusted_close = Column(Numeric(12, 2), nullable=True)
-    trades = Column(Integer, nullable=True)  # Number of trades
-    turnover = Column(Numeric(18, 2), nullable=True)  # Total trade value
-
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-
-    # Relationships
-    scrip = relationship("Scrip", back_populates="stock_data")
-
-    def __repr__(self) -> str:
-        return f"<StockData(scrip_id={self.scrip_id}, date={self.date}, close={self.close})>"
+        return f"<WsDseDailyPrice(scrip='{self.txn_scrip}', date={self.txn_date}, close={self.txn_close})>"
 
 
 class Indicator(Base):
-    """Daily technical indicator snapshots.
+    """Read-only model for GIBD's indicators table.
 
-    Stores calculated indicators for each stock/date.
-    Uses JSONB for flexible storage of complex multi-value indicators.
+    Stores computed technical indicators in JSONB format.
+    Data is computed by GIBD system - Quant-Flow reads only.
+
+    Example indicators JSONB structure:
+    {
+        "SMA_20": 450.5,
+        "RSI_14": 62.5,
+        "MACD_line_12_26_9": 3.45,
+        "MACD_signal_12_26_9": 2.10,
+        "ATR_14": 12.34
+    }
     """
 
     __tablename__ = "indicators"
-    __table_args__ = (
-        UniqueConstraint("scrip_id", "date", "indicator_name", name="uq_indicator_scrip_date_name"),
-        Index("ix_indicators_scrip_date", "scrip_id", "date"),
-        Index("ix_indicators_name", "indicator_name"),
-    )
+    __table_args__ = (Index("ix_indicators_scrip_date", "scrip", "trading_date"),)
 
-    id = Column(
-        BigInteger().with_variant(Integer(), "sqlite"), primary_key=True, autoincrement=True
-    )
-    scrip_id = Column(Integer, ForeignKey("scrips.id", ondelete="CASCADE"), nullable=False)
-    date = Column(Date, nullable=False, index=True)
-    indicator_name = Column(String(50), nullable=False)  # rsi, macd, sma_20, etc.
-
-    # Value storage (supports both simple and complex indicators)
-    value = Column(JSONType, nullable=False)  # Single value or dict for complex indicators
-
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-
-    # Relationships
-    scrip = relationship("Scrip", back_populates="indicators")
+    scrip = Column(Text, primary_key=True)  # Ticker symbol
+    trading_date = Column(Date, primary_key=True)  # Trading date
+    indicators = Column(JSONB, nullable=False)  # All computed indicator values
+    status = Column(Text, nullable=False, server_default="CALCULATED")
+    computed_at = Column(DateTime(timezone=True), nullable=False)
+    version = Column(Integer, nullable=False, server_default="1")
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now())
 
     def __repr__(self) -> str:
         return (
-            f"<Indicator(scrip_id={self.scrip_id}, date={self.date}, name='{self.indicator_name}')>"
+            f"<Indicator(scrip='{self.scrip}', date={self.trading_date}, status='{self.status}')>"
         )
 
 
@@ -139,106 +92,92 @@ class StockProfile(Base):
     """Stock-specific calibration and profile data.
 
     Stores calibrated parameters and characteristics for each stock.
+    Uses ticker (TEXT) instead of scrip_id foreign key.
     """
 
     __tablename__ = "stock_profiles"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    scrip_id = Column(
-        Integer, ForeignKey("scrips.id", ondelete="CASCADE"), unique=True, nullable=False
-    )
-
-    # Classification
-    sector = Column(String(100), nullable=True)
-    volatility_category = Column(String(20), nullable=True)  # low, medium, high, extreme
+    ticker = Column(Text, unique=True, nullable=False, index=True)
 
     # Calibrated RSI thresholds
-    rsi_overbought = Column(Float, default=70.0, nullable=False)
-    rsi_oversold = Column(Float, default=30.0, nullable=False)
+    rsi_overbought = Column(Numeric(5, 2), server_default="70.0", nullable=False)
+    rsi_oversold = Column(Numeric(5, 2), server_default="30.0", nullable=False)
 
-    # Volume analysis
-    typical_volume = Column(BigInteger, nullable=True)  # Average daily volume
-    volume_spike_threshold = Column(Float, default=2.0, nullable=False)  # Multiple of typical
+    # Volatility classification
+    volatility_category = Column(Text, nullable=True)  # low, medium, high
+    avg_true_range = Column(Numeric(12, 2), nullable=True)
 
-    # Price levels (JSONB for flexibility)
-    support_levels = Column(JSONType, nullable=True)  # List of support prices
-    resistance_levels = Column(JSONType, nullable=True)  # List of resistance prices
+    # Volume characteristics
+    typical_volume = Column(BigInteger, nullable=True)
+    high_volume_threshold = Column(BigInteger, nullable=True)
 
-    # Calibration metadata
-    last_calibrated_at = Column(DateTime, nullable=True)
-    calibration_period_days = Column(
-        Integer, default=365, nullable=False
-    )  # Days used for calibration
+    # Support/Resistance levels
+    support_levels = Column(JSONType, nullable=True)  # Array of support price levels
+    resistance_levels = Column(JSONType, nullable=True)  # Array of resistance price levels
 
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-
-    # Relationships
-    scrip = relationship("Scrip", back_populates="profile")
+    # Metadata
+    last_calibrated_at = Column(DateTime(timezone=True), nullable=True)
+    calibration_period_days = Column(Integer, server_default="365", nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now())
 
     def __repr__(self) -> str:
-        return f"<StockProfile(scrip_id={self.scrip_id}, volatility='{self.volatility_category}')>"
+        return f"<StockProfile(ticker='{self.ticker}', volatility='{self.volatility_category}')>"
 
 
 class SignalHistory(Base):
     """Trading signal history with outcomes and exit tracking.
 
     Tracks all generated signals for backtesting and performance analysis.
-    Includes exit signal tracking for position lifecycle management.
+    Uses ticker (TEXT) instead of scrip_id foreign key.
     """
 
     __tablename__ = "signal_history"
-    __table_args__ = (Index("ix_signal_history_scrip_date", "scrip_id", "signal_date"),)
-
-    id = Column(
-        BigInteger().with_variant(Integer(), "sqlite"), primary_key=True, autoincrement=True
+    __table_args__ = (
+        UniqueConstraint("ticker", "signal_date", name="uq_signal_history_ticker_date"),
+        Index("idx_signal_history_ticker_date", "ticker", "signal_date"),
+        Index("idx_signal_history_signal_type", "signal_type"),
+        Index("idx_signal_history_outcome", "outcome_result"),
     )
-    scrip_id = Column(Integer, ForeignKey("scrips.id", ondelete="CASCADE"), nullable=False)
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    ticker = Column(Text, nullable=False, index=True)
 
     # Signal details
     signal_date = Column(Date, nullable=False, index=True)
-    signal_type = Column(String(20), nullable=False)  # buy, sell, hold, strong_buy, strong_sell
-    confidence = Column(Float, nullable=False)  # 0.0-1.0
+    signal_type = Column(Text, nullable=False)  # BUY, SELL, HOLD, STRONG_BUY, STRONG_SELL
+    confidence = Column(Numeric(4, 3), nullable=True)  # 0.0-1.0
 
     # Entry parameters
     entry_price = Column(Numeric(12, 2), nullable=False)
     target_price = Column(Numeric(12, 2), nullable=True)
     stop_loss = Column(Numeric(12, 2), nullable=True)
 
+    # Decision context
+    decision_tree = Column(JSONType, nullable=True)  # Complete reasoning chain
+    indicators_snapshot = Column(JSONType, nullable=True)  # Indicator values at signal time
+    market_regime = Column(Text, nullable=True)  # bull, bear, sideways, volatile
+
     # Outcome tracking (filled later)
     outcome_date = Column(Date, nullable=True)
     outcome_price = Column(Numeric(12, 2), nullable=True)
-    outcome_result = Column(
-        String(20), nullable=True
-    )  # target_hit, stop_loss, expired, manual_exit
-    return_pct = Column(Float, nullable=True)  # Actual return percentage
+    outcome_result = Column(Text, nullable=True)  # target_hit, stop_loss, partial, expired, error
+    return_pct = Column(Numeric(8, 3), nullable=True)
 
-    # Exit signal tracking (P4.3.2c)
-    exit_signal_date = Column(Date, nullable=True)  # When exit signal generated
-    exit_price = Column(Numeric(12, 2), nullable=True)  # Price when exiting
-    exit_reason = Column(
-        String(50), nullable=True
-    )  # rsi_reversal, partial_profit, time_stop, stop_loss_hit, sector_rotation, index_breakdown, flat_price, chandelier_stop
-    actual_hold_days = Column(Integer, nullable=True)  # Days held from entry to exit
-    exit_confidence = Column(Float, nullable=True)  # Confidence of exit signal (0.0-1.0)
-    trailing_stop_price = Column(Numeric(12, 2), nullable=True)  # Chandelier trailing stop price
-    highest_high_since_entry = Column(
-        Numeric(12, 2), nullable=True
-    )  # Highest price since entry (for trailing stop calc)
+    # Exit signal tracking
+    exit_signal_date = Column(Date, nullable=True)
+    exit_signal_type = Column(Text, nullable=True)
+    exit_reason = Column(Text, nullable=True)
+    actual_exit_date = Column(Date, nullable=True)
+    actual_exit_price = Column(Numeric(12, 2), nullable=True)
 
-    # Decision context (JSONB for flexibility)
-    decision_tree = Column(JSONType, nullable=True)  # Reasoning chain
-    indicators_snapshot = Column(JSONType, nullable=True)  # Indicator values at signal time
-    market_regime = Column(String(20), nullable=True)  # bull, bear, sideways, volatile
-
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-
-    # Relationships
-    scrip = relationship("Scrip", back_populates="signals")
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now())
 
     def __repr__(self) -> str:
-        return f"<SignalHistory(scrip_id={self.scrip_id}, date={self.signal_date}, type='{self.signal_type}')>"
+        return f"<SignalHistory(ticker='{self.ticker}', date={self.signal_date}, type='{self.signal_type}')>"
 
 
 class MarketRegime(Base):
@@ -248,24 +187,36 @@ class MarketRegime(Base):
     """
 
     __tablename__ = "market_regimes"
-    __table_args__ = (UniqueConstraint("regime_date", name="uq_market_regime_date"),)
+    __table_args__ = (
+        UniqueConstraint("regime_date", name="uq_market_regime_date"),
+        Index("idx_market_regimes_date", "regime_date"),
+        Index("idx_market_regimes_type", "regime_type"),
+    )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     regime_date = Column(Date, unique=True, nullable=False, index=True)
 
     # Regime classification
-    regime_type = Column(String(20), nullable=False)  # bull, bear, sideways, volatile
-    regime_confidence = Column(Float, nullable=False)  # 0.0-1.0
+    regime_type = Column(Text, nullable=False)  # bull, bear, sideways, volatile
+    confidence = Column(Numeric(4, 3), nullable=True)
 
-    # Market indicators
-    dse_broad_index = Column(Numeric(12, 2), nullable=True)  # DSEX or similar
-    volatility_index = Column(Float, nullable=True)  # VIX-like measure
-    trend_strength = Column(Float, nullable=True)  # ADX or similar
+    # Market metrics
+    dse_broad_index = Column(Numeric(12, 2), nullable=True)
+    dse_30_index = Column(Numeric(12, 2), nullable=True)
+    market_breadth = Column(Numeric(5, 2), nullable=True)
+    volatility_index = Column(Numeric(8, 4), nullable=True)
 
-    # Additional context (JSONB for flexibility)
-    market_metrics = Column(JSONType, nullable=True)  # Additional metrics
+    # Volume analysis
+    total_market_volume = Column(BigInteger, nullable=True)
+    avg_stock_volume = Column(BigInteger, nullable=True)
 
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    # Additional context
+    notes = Column(Text, nullable=True)
+    extra_metadata = Column(JSONType, nullable=True)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now())
 
     def __repr__(self) -> str:
         return f"<MarketRegime(date={self.regime_date}, type='{self.regime_type}')>"

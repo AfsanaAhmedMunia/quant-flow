@@ -25,7 +25,7 @@ from sklearn.cluster import DBSCAN
 from sqlalchemy.orm import Session
 
 from src.database.connection import get_db_context
-from src.database.models import Scrip, StockData, StockProfile
+from src.database.models import StockProfile, WsDseDailyPrice
 
 logger = logging.getLogger(__name__)
 
@@ -102,23 +102,18 @@ class StockCalibrator:
         """
         logger.info(f"Starting calibration for {ticker}")
 
-        # 1. Fetch scrip
-        scrip = session.query(Scrip).filter_by(symbol=ticker).first()
-        if not scrip:
-            raise ValueError(f"Ticker {ticker} not found in database")
-
-        # 2. Fetch historical data
+        # 1. Fetch historical data from GIBD
         end_date = datetime.now().date()
         start_date = end_date - timedelta(days=self.lookback_days)
 
         data = (
-            session.query(StockData)
+            session.query(WsDseDailyPrice)
             .filter(
-                StockData.scrip_id == scrip.id,
-                StockData.date >= start_date,
-                StockData.date <= end_date,
+                WsDseDailyPrice.txn_scrip == ticker,
+                WsDseDailyPrice.txn_date >= start_date,
+                WsDseDailyPrice.txn_date <= end_date,
             )
-            .order_by(StockData.date)
+            .order_by(WsDseDailyPrice.txn_date)
             .all()
         )
 
@@ -134,12 +129,12 @@ class StockCalibrator:
         df = pd.DataFrame(
             [
                 {
-                    "date": row.date,
-                    "open": float(row.open),
-                    "high": float(row.high),
-                    "low": float(row.low),
-                    "close": float(row.close),
-                    "volume": int(row.volume),
+                    "date": row.txn_date,
+                    "open": float(row.txn_open),
+                    "high": float(row.txn_high),
+                    "low": float(row.txn_low),
+                    "close": float(row.txn_close),
+                    "volume": int(row.txn_volume),
                 }
                 for row in data
             ]
@@ -175,19 +170,18 @@ class StockCalibrator:
         )
 
         # 9. Get or create stock profile
-        profile = session.query(StockProfile).filter_by(scrip_id=scrip.id).first()
+        profile = session.query(StockProfile).filter_by(ticker=ticker).first()
 
         if profile is None:
-            profile = StockProfile(scrip_id=scrip.id)
+            profile = StockProfile(ticker=ticker)
             session.add(profile)
 
         # 10. Update profile fields
-        profile.sector = scrip.sector
         profile.volatility_category = volatility_category
         profile.rsi_overbought = rsi_overbought
         profile.rsi_oversold = rsi_oversold
         profile.typical_volume = volume_metrics["median"]
-        profile.volume_spike_threshold = volume_metrics["spike_threshold"]
+        profile.high_volume_threshold = volume_metrics["spike_threshold"]
         profile.support_levels = sr_levels["support"]
         profile.resistance_levels = sr_levels["resistance"]
         profile.last_calibrated_at = datetime.utcnow()

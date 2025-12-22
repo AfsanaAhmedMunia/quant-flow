@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session
 
 from src.backtesting.outcome_tracker import SignalOutcomeTracker
 from src.database.connection import get_db_context
-from src.database.models import Indicator, Scrip, StockData, StockProfile
+from src.database.models import Indicator, StockProfile, WsDseDailyPrice
 from src.profiling.calibrator import StockCalibrator
 from src.sectors.manager import SectorManager
 
@@ -189,12 +189,7 @@ class AdaptiveSignalEngine:
         logger.info(f"Generating signal for {ticker} on {target_date}")
 
         # 1. Load stock profile
-        scrip = session.query(Scrip).filter_by(symbol=ticker).first()
-        if not scrip:
-            logger.warning(f"Ticker {ticker} not found")
-            return None
-
-        profile = session.query(StockProfile).filter_by(scrip_id=scrip.id).first()
+        profile = session.query(StockProfile).filter_by(ticker=ticker).first()
 
         # Calibrate if missing
         if not profile:
@@ -204,16 +199,16 @@ class AdaptiveSignalEngine:
                 logger.warning(f"Calibration failed for {ticker}")
                 return None
 
-        # 2. Fetch recent data (90 days for analysis)
+        # 2. Fetch recent data from GIBD (90 days for analysis)
         start_date = target_date - timedelta(days=90)
         stock_data = (
-            session.query(StockData)
+            session.query(WsDseDailyPrice)
             .filter(
-                StockData.scrip_id == scrip.id,
-                StockData.date >= start_date,
-                StockData.date <= target_date,
+                WsDseDailyPrice.txn_scrip == ticker,
+                WsDseDailyPrice.txn_date >= start_date,
+                WsDseDailyPrice.txn_date <= target_date,
             )
-            .order_by(StockData.date)
+            .order_by(WsDseDailyPrice.txn_date)
             .all()
         )
 
@@ -224,8 +219,8 @@ class AdaptiveSignalEngine:
         # Convert to DataFrame
         df = self._stock_data_to_df(stock_data)
 
-        # Fetch indicators for target date
-        indicators = self._fetch_indicators(scrip.id, target_date, session)
+        # Fetch indicators for target date from GIBD
+        indicators = self._fetch_indicators(ticker, target_date, session)
 
         # 3. Calculate scores
         scores = {}
@@ -293,7 +288,7 @@ class AdaptiveSignalEngine:
 
         # 11. Build decision tree
         decision_tree = self._build_decision_tree(
-            scores, self.weights, indicators, profile, peer_info, index_info
+            ticker, scores, self.weights, indicators, profile, peer_info, index_info
         )
 
         # 12. Create Signal object
@@ -351,45 +346,42 @@ class AdaptiveSignalEngine:
 
         return signal
 
-    def _stock_data_to_df(self, stock_data: list[StockData]) -> pd.DataFrame:
-        """Convert StockData list to DataFrame."""
+    def _stock_data_to_df(self, stock_data: list[WsDseDailyPrice]) -> pd.DataFrame:
+        """Convert WsDseDailyPrice list to DataFrame."""
         return pd.DataFrame(
             [
                 {
-                    "date": row.date,
-                    "open": float(row.open),
-                    "high": float(row.high),
-                    "low": float(row.low),
-                    "close": float(row.close),
-                    "volume": int(row.volume),
+                    "date": row.txn_date,
+                    "open": float(row.txn_open),
+                    "high": float(row.txn_high),
+                    "low": float(row.txn_low),
+                    "close": float(row.txn_close),
+                    "volume": int(row.txn_volume),
                 }
                 for row in stock_data
             ]
         )
 
     def _fetch_indicators(
-        self, scrip_id: int, target_date: date, session: Session
+        self, ticker: str, target_date: date, session: Session
     ) -> dict[str, float]:
-        """Fetch indicator values for target date."""
+        """Fetch indicator values from GIBD indicators table for target date."""
         indicators = {}
 
-        # Fetch recent indicators
-        indicator_rows = (
+        # Fetch indicators from GIBD table
+        indicator_record = (
             session.query(Indicator)
-            .filter(Indicator.scrip_id == scrip_id, Indicator.date == target_date)
-            .all()
+            .filter(
+                Indicator.scrip == ticker,
+                Indicator.trading_date == target_date,
+                Indicator.status == "CALCULATED",
+            )
+            .first()
         )
 
-        for row in indicator_rows:
-            name = row.indicator_name
-            value = row.value
-
-            # Handle different value types
-            if isinstance(value, dict):
-                # Complex indicator (e.g., MACD)
-                indicators.update({f"{name}_{k}": v for k, v in value.items()})
-            else:
-                indicators[name] = value
+        if indicator_record:
+            # Return entire JSONB indicators dict
+            indicators = indicator_record.indicators or {}
 
         return indicators
 
@@ -702,8 +694,14 @@ class AdaptiveSignalEngine:
         for peer_ticker in peers:
             # Simplified peer analysis
             # In production, would generate full signal for each peer
-            peer_scrip = session.query(Scrip).filter_by(symbol=peer_ticker).first()
-            if peer_scrip:
+            # Check if peer exists in GIBD database
+            peer_data = (
+                session.query(WsDseDailyPrice)
+                .filter(WsDseDailyPrice.txn_scrip == peer_ticker)
+                .limit(1)
+                .first()
+            )
+            if peer_data:
                 # Assume bullish if price above SMA (simplified)
                 bullish_count += 1 if np.random.random() > 0.5 else 0
 
@@ -730,6 +728,7 @@ class AdaptiveSignalEngine:
 
     def _build_decision_tree(
         self,
+        ticker: str,
         scores: dict[str, float],
         weights: dict[str, float],
         indicators: dict[str, float],
@@ -746,8 +745,8 @@ class AdaptiveSignalEngine:
                 "momentum": {
                     "rsi": {
                         "value": indicators.get("rsi", 50),
-                        "threshold_oversold": profile.rsi_oversold,
-                        "threshold_overbought": profile.rsi_overbought,
+                        "threshold_oversold": float(profile.rsi_oversold),
+                        "threshold_overbought": float(profile.rsi_overbought),
                         "interpretation": "RSI compared to adaptive thresholds",
                     },
                     "macd": {
@@ -756,7 +755,7 @@ class AdaptiveSignalEngine:
                     },
                 },
                 "sector": {
-                    "sector_name": self.sector_manager.get_sector(profile.scrip.symbol),
+                    "sector_name": self.sector_manager.get_sector(ticker),
                     "relative_strength": scores.get("sector", 0),
                     "interpretation": "Stock performance vs sector average",
                 },

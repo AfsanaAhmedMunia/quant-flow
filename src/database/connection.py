@@ -5,11 +5,15 @@ import os
 from collections.abc import Generator
 from contextlib import contextmanager
 
+from dotenv import load_dotenv
 from sqlalchemy import create_engine, event, pool
 from sqlalchemy import text as sql_text
 from sqlalchemy.orm import Session, scoped_session, sessionmaker
 
 from src.database.retry import retry_connection
+
+# Load environment variables from .env file
+load_dotenv()
 
 logger = logging.getLogger(__name__)
 

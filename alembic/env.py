@@ -27,10 +27,9 @@ if config.config_file_name is not None:
 from src.database.models import (  # noqa: E402, F401
     Indicator,
     MarketRegime,
-    Scrip,
     SignalHistory,
-    StockData,
     StockProfile,
+    WsDseDailyPrice,
 )
 
 target_metadata = Base.metadata

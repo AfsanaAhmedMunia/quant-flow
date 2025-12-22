@@ -15,7 +15,7 @@ import pandas as pd
 from sqlalchemy.orm import Session
 
 from src.database.connection import get_db_context
-from src.database.models import Scrip, SignalHistory, StockData
+from src.database.models import SignalHistory, WsDseDailyPrice
 
 logger = logging.getLogger(__name__)
 
@@ -81,15 +81,9 @@ class SignalOutcomeTracker:
         try:
             session = self._get_session()
 
-            # Get scrip by symbol
-            scrip = session.query(Scrip).filter(Scrip.symbol == ticker).first()
-            if not scrip:
-                logger.warning(f"Scrip not found for ticker: {ticker}")
-                return False
-
-            # Create signal history record
+            # Create signal history record using ticker directly
             signal = SignalHistory(
-                scrip_id=scrip.id,
+                ticker=ticker,
                 signal_date=signal_date,
                 signal_type=signal_type,
                 confidence=confidence,
@@ -308,14 +302,14 @@ class SignalOutcomeTracker:
 
             for signal in pending_signals:
                 try:
-                    # Get stock data from signal date onwards
+                    # Get stock data from GIBD from signal date onwards
                     stock_data = (
-                        session.query(StockData)
+                        session.query(WsDseDailyPrice)
                         .filter(
-                            StockData.scrip_id == signal.scrip_id,
-                            StockData.date >= signal.signal_date,
+                            WsDseDailyPrice.txn_scrip == signal.ticker,
+                            WsDseDailyPrice.txn_date >= signal.signal_date,
                         )
-                        .order_by(StockData.date)
+                        .order_by(WsDseDailyPrice.txn_date)
                         .all()
                     )
 
@@ -327,12 +321,12 @@ class SignalOutcomeTracker:
                     df_data = pd.DataFrame(
                         [
                             {
-                                "date": sd.date,
-                                "open": float(sd.open),
-                                "high": float(sd.high),
-                                "low": float(sd.low),
-                                "close": float(sd.close),
-                                "volume": sd.volume,
+                                "date": sd.txn_date,
+                                "open": float(sd.txn_open),
+                                "high": float(sd.txn_high),
+                                "low": float(sd.txn_low),
+                                "close": float(sd.txn_close),
+                                "volume": sd.txn_volume,
                             }
                             for sd in stock_data
                         ]
