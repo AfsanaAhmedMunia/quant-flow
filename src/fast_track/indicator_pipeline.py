@@ -6,10 +6,14 @@ tool selection into a unified pipeline.
 """
 
 import logging
+from datetime import date
 from typing import Any
 
 import pandas as pd
+from sqlalchemy.orm import Session
 
+from src.database.connection import get_db_context
+from src.database.models import StockData
 from src.fast_track.analyzers.trend_detector import TrendDetector
 from src.fast_track.calculators import MultiTimeframeCalculator
 from src.fast_track.selectors.tool_selector import ConditionalToolSelector
@@ -37,8 +41,13 @@ class IndicatorPipeline:
     8. Cache storage
     """
 
-    def __init__(self):
-        """Initialize the indicator pipeline with all components."""
+    def __init__(self, cache_size: int = 1000, cache_ttl_seconds: int = 3600):
+        """Initialize the indicator pipeline with all components.
+
+        Args:
+            cache_size: Maximum number of cached items (default: 1000)
+            cache_ttl_seconds: Cache TTL in seconds (default: 3600 = 1 hour)
+        """
         self.logger = logging.getLogger(f"{__name__}.{self.__class__.__name__}")
         self.logger.debug("IndicatorPipeline initialized")
 
@@ -46,6 +55,10 @@ class IndicatorPipeline:
         self.multi_timeframe_calculator = MultiTimeframeCalculator()
         self.trend_detector = TrendDetector()
         self.tool_selector = ConditionalToolSelector()
+
+        # Cache configuration
+        self.cache_size = cache_size
+        self.cache_ttl_seconds = cache_ttl_seconds
 
         self.logger.info("All pipeline components initialized")
 
@@ -159,83 +172,297 @@ class IndicatorPipeline:
 
         return result
 
-    def _check_cache(self, ticker: str, date: str) -> dict | None:
+    def _check_cache(
+        self, ticker: str, cache_date: date, session: Session | None = None
+    ) -> dict[str, Any] | None:
         """Check multi-layer cache for existing results.
 
-        Checks in this order:
-        1. L1 cache (Redis) - fastest, volatile
-        2. L2 cache (PostgreSQL indicator_values table) - persistent
+        Checks L2 cache (PostgreSQL indicator_values table) for indicators
+        calculated on the given date. L1 cache (Redis) would be implemented
+        separately with a dedicated caching layer.
 
         Args:
             ticker: Stock ticker symbol
-            date: Date for which to check cache
+            cache_date: Date for which to check cache
+            session: Optional SQLAlchemy session. If None, creates new session.
 
         Returns:
-            Cached result dictionary if found, None if cache miss
+            Dictionary of cached indicators if found, None if cache miss
 
         Note:
-            This is a placeholder. Real implementation would integrate with
-            Redis and PostgreSQL caching layers.
+            L1 (Redis) cache integration would be added as a separate layer.
+            Currently implements L2 (PostgreSQL) persistent cache.
         """
-        self.logger.debug(f"[{ticker}] Checking cache for {date}")
+        self.logger.debug(f"[{ticker}] Checking L2 cache (database) for {cache_date}")
 
-        # TODO: Implement cache check
-        # 1. Check Redis for key: f"indicators:{ticker}:{date}"
-        # 2. If miss, check PostgreSQL for indicator_values with ticker and date
-        # 3. Return cached result or None
+        try:
+            # Use provided session or create new one
+            if session is None:
+                with get_db_context() as db_session:
+                    return self._query_cached_indicators(ticker, cache_date, db_session)
+            else:
+                return self._query_cached_indicators(ticker, cache_date, session)
 
-        return None
+        except Exception as e:
+            self.logger.warning(f"[{ticker}] Cache check failed: {str(e)}")
+            return None
 
-    def _fetch_data(self, ticker: str, lookback: int = 220) -> dict | None:
-        """Fetch OHLCV data from data source.
+    def _query_cached_indicators(
+        self, ticker: str, cache_date: date, session: Session
+    ) -> dict[str, Any] | None:
+        """Query cached indicators from database for a specific ticker and date.
+
+        Args:
+            ticker: Stock ticker symbol
+            cache_date: Date to query
+            session: Active database session
+
+        Returns:
+            Dictionary mapping indicator names to values, or None if no data
+        """
+        from src.database.models import Indicator, Scrip
+
+        try:
+            # Find scrip by symbol
+            scrip = session.query(Scrip).filter(Scrip.symbol == ticker).first()
+            if not scrip:
+                self.logger.debug(f"[{ticker}] Scrip not found in database")
+                return None
+
+            # Query all indicators for this scrip and date
+            indicators = (
+                session.query(Indicator)
+                .filter(Indicator.scrip_id == scrip.id, Indicator.date == cache_date)
+                .all()
+            )
+
+            if not indicators:
+                self.logger.debug(f"[{ticker}] No cached indicators found for {cache_date}")
+                return None
+
+            # Build result dictionary
+            cached_indicators: dict[str, Any] = {}
+            for indicator in indicators:
+                cached_indicators[indicator.indicator_name] = indicator.value
+
+            self.logger.info(
+                f"[{ticker}] Cache hit: Found {len(cached_indicators)} indicators for {cache_date}"
+            )
+            return cached_indicators
+
+        except Exception as e:
+            self.logger.debug(f"[{ticker}] Error querying indicators: {str(e)}")
+            return None
+
+    def _fetch_data(
+        self, ticker: str, lookback: int = 220, session: Session | None = None
+    ) -> pd.DataFrame | None:
+        """Fetch OHLCV data from database for a given ticker.
+
+        Fetches the most recent N days of OHLCV data from the StockData table.
 
         Args:
             ticker: Stock ticker symbol
             lookback: Number of days to fetch (default 220 for 200d SMA + buffer)
+            session: Optional SQLAlchemy session. If None, creates new session.
 
         Returns:
             DataFrame with OHLCV data or None if fetch fails
 
-        Note:
-            This is a placeholder. Real implementation would integrate with
-            data fetching logic from the database or API.
+        Raises:
+            Logs errors instead of raising, returns None on failure
         """
-        self.logger.debug(f"[{ticker}] Fetching {lookback} days of data")
+        self.logger.debug(f"[{ticker}] Fetching {lookback} days of data from database")
 
-        # TODO: Implement data fetching
-        # 1. Query database or API for historical OHLCV data
-        # 2. Validate data completeness
-        # 3. Return DataFrame or raise error
+        try:
+            # Use provided session or create new one
+            if session is None:
+                with get_db_context() as db_session:
+                    return self._query_stock_data(ticker, lookback, db_session)
+            else:
+                return self._query_stock_data(ticker, lookback, session)
 
-        return None
+        except Exception as e:
+            self.logger.error(f"[{ticker}] Data fetch failed: {str(e)}")
+            return None
 
-    def _store_cache(self, ticker: str, date: str, result: dict) -> bool:
-        """Store result in multi-layer cache.
-
-        Stores in:
-        1. L1 cache (Redis) with TTL
-        2. L2 cache (PostgreSQL) for persistence
+    def _query_stock_data(
+        self, ticker: str, lookback: int, session: Session
+    ) -> pd.DataFrame | None:
+        """Query OHLCV data from database for a specific ticker.
 
         Args:
             ticker: Stock ticker symbol
-            date: Date for which result was calculated
-            result: Complete indicator result dictionary
+            lookback: Number of days to fetch
+            session: Active database session
+
+        Returns:
+            DataFrame with columns [date, open, high, low, close, volume] or None
+        """
+        from src.database.models import Scrip
+
+        try:
+            # Find scrip by symbol
+            scrip = session.query(Scrip).filter(Scrip.symbol == ticker).first()
+            if not scrip:
+                self.logger.warning(f"[{ticker}] Scrip not found in database")
+                return None
+
+            # Query most recent N days of stock data
+            stock_data = (
+                session.query(StockData)
+                .filter(StockData.scrip_id == scrip.id)
+                .order_by(StockData.date.desc())
+                .limit(lookback)
+                .all()
+            )
+
+            if not stock_data:
+                self.logger.warning(f"[{ticker}] No stock data found in database")
+                return None
+
+            # Reverse to get chronological order (oldest to newest)
+            stock_data.reverse()
+
+            # Convert to DataFrame
+            data = pd.DataFrame(
+                {
+                    "date": [row.date for row in stock_data],
+                    "open": [float(row.open) for row in stock_data],
+                    "high": [float(row.high) for row in stock_data],
+                    "low": [float(row.low) for row in stock_data],
+                    "close": [float(row.close) for row in stock_data],
+                    "volume": [int(row.volume) for row in stock_data],
+                }
+            )
+
+            self.logger.info(f"[{ticker}] Successfully fetched {len(data)} days of data")
+            return data
+
+        except Exception as e:
+            self.logger.error(f"[{ticker}] Error querying stock data: {str(e)}")
+            return None
+
+    def _store_cache(
+        self,
+        ticker: str,
+        cache_date: date,
+        indicators: dict[str, Any],
+        session: Session | None = None,
+    ) -> bool:
+        """Store indicators in L2 cache (database).
+
+        Stores calculated indicators in the PostgreSQL Indicator table for
+        persistent caching. L1 cache (Redis) integration would be added separately.
+
+        Args:
+            ticker: Stock ticker symbol
+            cache_date: Date for which indicators were calculated
+            indicators: Dictionary mapping indicator names to values
+            session: Optional SQLAlchemy session. If None, creates new session.
 
         Returns:
             True if storage successful, False otherwise
 
         Note:
-            This is a placeholder. Real implementation would integrate with
-            Redis and PostgreSQL storage layers.
+            L1 (Redis) cache storage would be implemented as a separate layer.
+            Currently implements L2 (PostgreSQL) persistent storage.
         """
-        self.logger.debug(f"[{ticker}] Storing result in cache for {date}")
+        self.logger.debug(
+            f"[{ticker}] Storing {len(indicators)} indicators in L2 cache for {cache_date}"
+        )
 
-        # TODO: Implement cache storage
-        # 1. Store in Redis with appropriate TTL
-        # 2. Store in PostgreSQL indicator_values table
-        # 3. Handle storage errors gracefully
+        try:
+            # Use provided session or create new one
+            if session is None:
+                with get_db_context() as db_session:
+                    return self._write_cached_indicators(ticker, cache_date, indicators, db_session)
+            else:
+                return self._write_cached_indicators(ticker, cache_date, indicators, session)
 
-        return True
+        except Exception as e:
+            self.logger.error(f"[{ticker}] Cache storage failed: {str(e)}")
+            return False
+
+    def _write_cached_indicators(
+        self, ticker: str, cache_date: date, indicators: dict[str, Any], session: Session
+    ) -> bool:
+        """Write indicators to database cache.
+
+        Args:
+            ticker: Stock ticker symbol
+            cache_date: Date for indicators
+            indicators: Dictionary of indicator name -> value
+            session: Active database session
+
+        Returns:
+            True if successful, False otherwise
+        """
+        from src.database.models import Indicator, Scrip
+
+        try:
+            # Find scrip by symbol
+            scrip = session.query(Scrip).filter(Scrip.symbol == ticker).first()
+            if not scrip:
+                self.logger.warning(
+                    f"[{ticker}] Scrip not found in database, skipping cache storage"
+                )
+                return False
+
+            stored_count = 0
+
+            # Store each indicator
+            for indicator_name, value in indicators.items():
+                try:
+                    # Check if indicator already exists (for update or skip)
+                    existing = (
+                        session.query(Indicator)
+                        .filter(
+                            Indicator.scrip_id == scrip.id,
+                            Indicator.date == cache_date,
+                            Indicator.indicator_name == indicator_name,
+                        )
+                        .first()
+                    )
+
+                    if existing:
+                        # Update existing indicator
+                        existing.value = value
+                        self.logger.debug(f"[{ticker}] Updated indicator {indicator_name}")
+                    else:
+                        # Create new indicator entry
+                        new_indicator = Indicator(
+                            scrip_id=scrip.id,
+                            date=cache_date,
+                            indicator_name=indicator_name,
+                            value=value,
+                        )
+                        session.add(new_indicator)
+                        self.logger.debug(f"[{ticker}] Created indicator {indicator_name}")
+
+                    stored_count += 1
+
+                except Exception as e:
+                    self.logger.warning(
+                        f"[{ticker}] Failed to store indicator {indicator_name}: {str(e)}"
+                    )
+                    continue
+
+            # Commit all changes
+            if stored_count > 0:
+                session.commit()
+                self.logger.info(
+                    f"[{ticker}] Successfully stored {stored_count} indicators in cache"
+                )
+                return True
+            else:
+                self.logger.warning(f"[{ticker}] No indicators were stored")
+                return False
+
+        except Exception as e:
+            self.logger.error(f"[{ticker}] Error writing indicators to cache: {str(e)}")
+            session.rollback()
+            return False
 
     def get_pipeline_components(self) -> dict:
         """Get information about all pipeline components.

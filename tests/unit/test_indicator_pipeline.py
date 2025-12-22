@@ -4,7 +4,8 @@ This module provides comprehensive unit tests for the IndicatorPipeline class,
 including tests for initialization, component integration, and end-to-end pipeline execution.
 """
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+from unittest.mock import MagicMock, Mock, patch
 
 import numpy as np
 import pandas as pd
@@ -431,28 +432,193 @@ class TestIntegration:
 
 
 class TestCacheMethods:
-    """Test cache-related methods (placeholder implementation)."""
+    """Test cache-related methods with database integration."""
 
-    def test_check_cache_returns_none(self, pipeline):
-        """Test that _check_cache returns None (placeholder)."""
-        result = pipeline._check_cache("AAPL", "2024-01-01")
+    @patch("src.fast_track.indicator_pipeline.get_db_context")
+    def test_check_cache_returns_none_on_cache_miss(self, mock_db_context, pipeline):
+        """Test that _check_cache returns None on cache miss."""
+        mock_session = MagicMock()
+        mock_db_context.return_value.__enter__.return_value = mock_session
 
-        # Placeholder always returns None
+        # Mock Scrip query
+        from src.database.models import Scrip
+
+        mock_scrip = Mock(spec=Scrip)
+        mock_scrip.id = 1
+        mock_session.query.return_value.filter.return_value.first.return_value = mock_scrip
+
+        # Mock Indicator query returning empty
+        mock_session.query.return_value.filter.return_value.all.return_value = []
+
+        result = pipeline._check_cache("AAPL", date(2024, 1, 1))
+
+        # Cache miss should return None
         assert result is None
 
-    def test_fetch_data_returns_none(self, pipeline):
-        """Test that _fetch_data returns None (placeholder)."""
-        result = pipeline._fetch_data("AAPL")
+    @patch("src.fast_track.indicator_pipeline.get_db_context")
+    def test_check_cache_returns_indicators_on_hit(self, mock_db_context, pipeline):
+        """Test that _check_cache returns indicators on cache hit."""
+        mock_session = MagicMock()
+        mock_db_context.return_value.__enter__.return_value = mock_session
 
-        # Placeholder always returns None
+        # Mock Scrip query
+        from src.database.models import Indicator, Scrip
+
+        mock_scrip = Mock(spec=Scrip)
+        mock_scrip.id = 1
+
+        # Create mock indicators
+        mock_indicator1 = Mock(spec=Indicator)
+        mock_indicator1.indicator_name = "rsi"
+        mock_indicator1.value = 65.5
+
+        mock_indicator2 = Mock(spec=Indicator)
+        mock_indicator2.indicator_name = "macd"
+        mock_indicator2.value = 0.5
+
+        # Mock the query chain
+        mock_query = MagicMock()
+        mock_session.query.return_value = mock_query
+        mock_query.filter.return_value = mock_query
+
+        # First call filters for Scrip, second for Indicators
+        call_count = 0
+
+        def mock_first_all(*args, **kwargs):
+            nonlocal call_count
+            call_count += 1
+            if call_count == 1:
+                return mock_scrip
+            else:
+                return [mock_indicator1, mock_indicator2]
+
+        mock_query.first.side_effect = lambda: mock_scrip
+        mock_query.all.return_value = [mock_indicator1, mock_indicator2]
+
+        result = pipeline._check_cache("AAPL", date(2024, 1, 1))
+
+        # Cache hit should return indicator dict
+        assert result is not None
+        assert "rsi" in result
+        assert "macd" in result
+
+    @patch("src.fast_track.indicator_pipeline.get_db_context")
+    def test_fetch_data_returns_dataframe_on_success(self, mock_db_context, pipeline):
+        """Test that _fetch_data returns DataFrame with stock data."""
+        mock_session = MagicMock()
+        mock_db_context.return_value.__enter__.return_value = mock_session
+
+        # Mock Scrip query
+        from src.database.models import Scrip, StockData
+
+        mock_scrip = Mock(spec=Scrip)
+        mock_scrip.id = 1
+
+        # Create mock stock data
+        mock_stock_data = []
+        for i in range(10):
+            stock = Mock(spec=StockData)
+            stock.date = date(2024, 1, i + 1)
+            stock.open = 100.0 + i
+            stock.high = 102.0 + i
+            stock.low = 98.0 + i
+            stock.close = 101.0 + i
+            stock.volume = 1000000
+            mock_stock_data.append(stock)
+
+        # Mock the query chain
+        mock_query = MagicMock()
+        mock_session.query.return_value = mock_query
+        mock_query.filter.return_value = mock_query
+        mock_query.order_by.return_value = mock_query
+
+        mock_query.first.return_value = mock_scrip
+        mock_query.limit.return_value.all.return_value = mock_stock_data
+
+        result = pipeline._fetch_data("AAPL", lookback=10)
+
+        # Should return DataFrame with correct columns
+        assert result is not None
+        assert isinstance(result, pd.DataFrame)
+        assert "date" in result.columns
+        assert "open" in result.columns
+        assert "close" in result.columns
+        assert len(result) == 10
+
+    @patch("src.fast_track.indicator_pipeline.get_db_context")
+    def test_fetch_data_returns_none_on_scrip_not_found(self, mock_db_context, pipeline):
+        """Test that _fetch_data returns None when scrip not found."""
+        mock_session = MagicMock()
+        mock_db_context.return_value.__enter__.return_value = mock_session
+
+        # Mock Scrip query returning None
+        mock_query = MagicMock()
+        mock_session.query.return_value = mock_query
+        mock_query.filter.return_value = mock_query
+        mock_query.first.return_value = None
+
+        result = pipeline._fetch_data("INVALID", lookback=10)
+
+        # Should return None when scrip not found
         assert result is None
 
-    def test_store_cache_returns_true(self, pipeline):
-        """Test that _store_cache returns True (placeholder)."""
-        result = pipeline._store_cache("AAPL", "2024-01-01", {})
+    @patch("src.fast_track.indicator_pipeline.get_db_context")
+    def test_store_cache_writes_indicators(self, mock_db_context, pipeline):
+        """Test that _store_cache writes indicators to database."""
+        mock_session = MagicMock()
+        mock_db_context.return_value.__enter__.return_value = mock_session
 
-        # Placeholder always returns True
+        # Mock Scrip query
+        from src.database.models import Scrip
+
+        mock_scrip = Mock(spec=Scrip)
+        mock_scrip.id = 1
+
+        # Create a separate mock for the initial Scrip query
+        scrip_query = MagicMock()
+        scrip_query.filter.return_value = MagicMock(first=MagicMock(return_value=mock_scrip))
+
+        # Create a separate mock for the Indicator existing check
+        indicator_query = MagicMock()
+        indicator_query.filter.return_value = MagicMock(first=MagicMock(return_value=None))
+
+        # Configure session.query to return different mocks
+        def mock_query_func(model):
+            if "Scrip" in str(model):
+                return scrip_query
+            else:  # Indicator
+                return indicator_query
+
+        mock_session.query.side_effect = mock_query_func
+
+        indicators = {"rsi": 65.5, "macd": 0.5, "sma_20": 100.0}
+
+        result = pipeline._store_cache("AAPL", date(2024, 1, 1), indicators)
+
+        # Should return True on success
         assert result is True
+
+        # Verify session.add was called for each indicator
+        assert mock_session.add.call_count == 3
+        # Verify session.commit was called
+        mock_session.commit.assert_called_once()
+
+    @patch("src.fast_track.indicator_pipeline.get_db_context")
+    def test_store_cache_returns_false_on_scrip_not_found(self, mock_db_context, pipeline):
+        """Test that _store_cache returns False when scrip not found."""
+        mock_session = MagicMock()
+        mock_db_context.return_value.__enter__.return_value = mock_session
+
+        # Mock Scrip query returning None
+        mock_query = MagicMock()
+        mock_session.query.return_value = mock_query
+        mock_query.filter.return_value = mock_query
+        mock_query.first.return_value = None
+
+        result = pipeline._store_cache("INVALID", date(2024, 1, 1), {"rsi": 65.5})
+
+        # Should return False when scrip not found
+        assert result is False
 
 
 class TestResultStructure:
