@@ -19,8 +19,9 @@ from src.backtesting.analyzer import BacktestAnalyzer
 from src.backtesting.outcome_tracker import SignalOutcomeTracker
 from src.celery_app import app
 from src.database.connection import get_db_context
-from src.database.models import WsDseDailyPrice
+from src.database.models import MarketRegime, WsDseDailyPrice
 from src.fast_track.signal_engine import AdaptiveSignalEngine
+from src.regime import MarketRegimeDetector
 from src.tasks.exit_checker import ExitSignalChecker
 
 logger = logging.getLogger(__name__)
@@ -321,3 +322,122 @@ def check_exit_signals(self) -> dict[str, Any]:
             "status": "error",
             "error": str(e),
         }
+
+
+@app.task(bind=True, max_retries=3, default_retry_delay=300)
+def track_market_regime(self) -> dict[str, Any]:
+    """Daily task to detect and track market regime.
+
+    Runs market regime detection using DSEX index data and stores
+    the result for signal threshold adjustments.
+
+    Phase 5 Optimization - EPIC 5.2: Market Regime Detection
+
+    Runs at 5:00 PM UTC daily (after market close).
+
+    Returns:
+        Dict with regime detection results
+    """
+    try:
+        logger.info("Starting market regime detection")
+
+        with get_db_context() as session:
+            # Fetch DSEX index data (200+ days for SMA calculation)
+            dsex_data = (
+                session.query(WsDseDailyPrice)
+                .filter(WsDseDailyPrice.txn_scrip == "DSEX")
+                .order_by(WsDseDailyPrice.txn_date.desc())
+                .limit(250)
+                .all()
+            )
+
+            if not dsex_data or len(dsex_data) < 200:
+                logger.warning("Insufficient DSEX data for regime detection")
+                return {
+                    "status": "insufficient_data",
+                    "regime": "sideways",
+                    "confidence": 0.5,
+                }
+
+            # Convert to DataFrame (reverse for chronological order)
+            dsex_data.reverse()
+            import pandas as pd
+
+            index_df = pd.DataFrame(
+                {
+                    "date": [row.txn_date for row in dsex_data],
+                    "open": [float(row.txn_open) for row in dsex_data],
+                    "high": [float(row.txn_high) for row in dsex_data],
+                    "low": [float(row.txn_low) for row in dsex_data],
+                    "close": [float(row.txn_close) for row in dsex_data],
+                    "volume": [int(row.txn_volume) for row in dsex_data],
+                }
+            )
+
+            # Detect regime
+            detector = MarketRegimeDetector()
+            regime = detector.detect_regime(index_df)
+
+            # Store in database
+            regime_record = MarketRegime(
+                regime_date=regime.regime_date,
+                regime_type=regime.regime_type.value,
+                confidence=regime.confidence,
+                trend_direction=regime.trend_direction.value,
+                volatility_level=regime.volatility_level.value,
+                index_price=regime.index_price,
+                index_sma_200=regime.index_sma_200,
+                atr_ratio=regime.atr_ratio,
+                adx_value=regime.adx_value,
+                breadth_ratio=regime.breadth_ratio,
+            )
+
+            # Check if record already exists for this date
+            existing = (
+                session.query(MarketRegime)
+                .filter(MarketRegime.regime_date == regime.regime_date)
+                .first()
+            )
+
+            if existing:
+                # Update existing record
+                existing.regime_type = regime.regime_type.value
+                existing.confidence = regime.confidence
+                existing.trend_direction = regime.trend_direction.value
+                existing.volatility_level = regime.volatility_level.value
+                existing.index_price = regime.index_price
+                existing.index_sma_200 = regime.index_sma_200
+                existing.atr_ratio = regime.atr_ratio
+                existing.adx_value = regime.adx_value
+                existing.breadth_ratio = regime.breadth_ratio
+                logger.info(f"Updated existing regime record for {regime.regime_date}")
+            else:
+                session.add(regime_record)
+                logger.info(f"Created new regime record for {regime.regime_date}")
+
+            session.commit()
+
+            logger.info(
+                f"Market regime detected: {regime.regime_type.value} "
+                f"(confidence: {regime.confidence:.2f})"
+            )
+
+            return {
+                "status": "success",
+                "regime": regime.regime_type.value,
+                "confidence": regime.confidence,
+                "trend": regime.trend_direction.value,
+                "volatility": regime.volatility_level.value,
+                "timestamp": str(datetime.utcnow()),
+            }
+
+    except Exception as e:
+        logger.error(f"Error in track_market_regime: {str(e)}", exc_info=True)
+
+        if self.request.retries < self.max_retries:
+            raise self.retry(exc=e, countdown=300)
+        else:
+            return {
+                "status": "error",
+                "error": str(e),
+            }

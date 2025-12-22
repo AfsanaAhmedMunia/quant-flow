@@ -90,7 +90,9 @@ def analyze(ticker: str, date: str | None, timeframes: str, output: str | None, 
         indicator_results = pipeline.calculate_all(ticker=ticker, data=None, context=None)
 
         if indicator_results.get("status") == "error":
-            click.echo(f"❌ Error calculating indicators: {indicator_results.get('error')}", err=True)
+            click.echo(
+                f"❌ Error calculating indicators: {indicator_results.get('error')}", err=True
+            )
             sys.exit(1)
 
         if verbose:
@@ -123,7 +125,9 @@ def analyze(ticker: str, date: str | None, timeframes: str, output: str | None, 
         if signal.stop_type == "trailing":
             click.echo(f"Trailing Stop:    {signal.trailing_stop:.2f} BDT")
 
-        click.echo(f"Hold Period:      {signal.recommended_hold_period[0]}-{signal.recommended_hold_period[1]} days")
+        click.echo(
+            f"Hold Period:      {signal.recommended_hold_period[0]}-{signal.recommended_hold_period[1]} days"
+        )
 
         # Display warnings if any
         if signal.warnings:
@@ -216,7 +220,9 @@ def analyze(ticker: str, date: str | None, timeframes: str, output: str | None, 
                     writer.writerow(["Risk/Reward", f"{signal.risk_reward:.2f}"])
                 click.echo(f"\n💾 Analysis saved to {output}")
             else:
-                click.echo(f"⚠️  Warning: Unknown output format for '{output}'. Supported: .json, .csv")
+                click.echo(
+                    f"⚠️  Warning: Unknown output format for '{output}'. Supported: .json, .csv"
+                )
 
     except Exception as e:
         click.echo(f"\n❌ Error during analysis: {str(e)}", err=True)
@@ -411,6 +417,313 @@ def calibrate(ticker: str | None, calibrate_all: bool, force: bool):
 
 # Register data-quality subcommand group
 app.add_command(data_quality_cli, name="data-quality")
+
+
+@app.command()
+@click.option(
+    "--type",
+    "signal_type",
+    type=click.Choice(["BUY", "SELL", "HOLD", "all"]),
+    default="all",
+    help="Filter by signal type",
+)
+@click.option("--ticker", type=str, help="Filter by ticker symbol")
+@click.option("--date", type=str, help="Filter by signal date (YYYY-MM-DD)")
+@click.option("--date-from", type=str, help="Start date (YYYY-MM-DD)")
+@click.option("--date-to", type=str, help="End date (YYYY-MM-DD)")
+@click.option(
+    "--min-confidence", type=float, default=0.0, help="Minimum confidence threshold (0.0-1.0)"
+)
+@click.option(
+    "--max-confidence", type=float, default=1.0, help="Maximum confidence threshold (0.0-1.0)"
+)
+@click.option("--has-outcome", is_flag=True, help="Only signals with outcomes")
+@click.option(
+    "--sort-by",
+    type=click.Choice(["date", "confidence", "ticker"]),
+    default="date",
+    help="Sort results by field",
+)
+@click.option("--limit", type=int, default=20, help="Limit number of results (default: 20)")
+@click.option(
+    "--format",
+    "output_format",
+    type=click.Choice(["table", "json", "csv", "compact"]),
+    default="table",
+    help="Output format",
+)
+@click.option("--output", type=click.Path(), help="Save to file (JSON or CSV)")
+def signals(
+    signal_type: str,
+    ticker: str | None,
+    date: str | None,
+    date_from: str | None,
+    date_to: str | None,
+    min_confidence: float,
+    max_confidence: float,
+    has_outcome: bool,
+    sort_by: str,
+    limit: int,
+    output_format: str,
+    output: str | None,
+):
+    """Query existing signals from the database.
+
+    Phase 5 CLI Enhancement - Signal query and filtering.
+
+    Examples:
+        quant-flow signals --type BUY --limit 10
+        quant-flow signals --ticker GP --date-from 2025-12-01
+        quant-flow signals --min-confidence 0.75 --format json
+        quant-flow signals --has-outcome --sort-by confidence
+    """
+    from datetime import datetime
+
+    from src.database.connection import get_db_context
+    from src.database.models import SignalHistory
+
+    click.echo("📊 Querying signals from database...")
+
+    try:
+        with get_db_context() as session:
+            # Build query
+            query = session.query(SignalHistory)
+
+            # Filter by signal type
+            if signal_type != "all":
+                query = query.filter(SignalHistory.signal_type == signal_type)
+
+            # Filter by ticker
+            if ticker:
+                query = query.filter(SignalHistory.ticker == ticker.upper())
+
+            # Filter by specific date
+            if date:
+                try:
+                    filter_date = datetime.strptime(date, "%Y-%m-%d").date()
+                    query = query.filter(SignalHistory.signal_date == filter_date)
+                except ValueError:
+                    click.echo(f"❌ Error: Invalid date format '{date}'. Use YYYY-MM-DD", err=True)
+                    sys.exit(1)
+
+            # Filter by date range
+            if date_from:
+                try:
+                    from_date = datetime.strptime(date_from, "%Y-%m-%d").date()
+                    query = query.filter(SignalHistory.signal_date >= from_date)
+                except ValueError:
+                    click.echo(
+                        f"❌ Error: Invalid date format '{date_from}'. Use YYYY-MM-DD", err=True
+                    )
+                    sys.exit(1)
+
+            if date_to:
+                try:
+                    to_date = datetime.strptime(date_to, "%Y-%m-%d").date()
+                    query = query.filter(SignalHistory.signal_date <= to_date)
+                except ValueError:
+                    click.echo(
+                        f"❌ Error: Invalid date format '{date_to}'. Use YYYY-MM-DD", err=True
+                    )
+                    sys.exit(1)
+
+            # Filter by confidence
+            if min_confidence > 0:
+                query = query.filter(SignalHistory.confidence >= min_confidence)
+            if max_confidence < 1.0:
+                query = query.filter(SignalHistory.confidence <= max_confidence)
+
+            # Filter by outcome
+            if has_outcome:
+                query = query.filter(SignalHistory.outcome_result.isnot(None))
+
+            # Sort results
+            if sort_by == "date":
+                query = query.order_by(SignalHistory.signal_date.desc())
+            elif sort_by == "confidence":
+                query = query.order_by(SignalHistory.confidence.desc())
+            elif sort_by == "ticker":
+                query = query.order_by(SignalHistory.ticker)
+
+            # Apply limit
+            query = query.limit(limit)
+
+            # Execute query
+            signals_list = query.all()
+
+            if not signals_list:
+                click.echo("ℹ️  No signals found matching the criteria.")
+                return
+
+            click.echo(f"✓ Found {len(signals_list)} signals\n")
+
+            # Format output
+            if output_format == "table":
+                _display_signals_table(signals_list)
+            elif output_format == "compact":
+                _display_signals_compact(signals_list)
+            elif output_format == "json":
+                _display_signals_json(signals_list)
+            elif output_format == "csv":
+                _display_signals_csv(signals_list)
+
+            # Save to file if requested
+            if output:
+                _save_signals_to_file(signals_list, output)
+
+    except Exception as e:
+        click.echo(f"❌ Error querying signals: {str(e)}", err=True)
+        sys.exit(1)
+
+
+def _display_signals_table(signals_list):
+    """Display signals in table format."""
+    try:
+        from rich.console import Console
+        from rich.table import Table
+
+        console = Console()
+        table = Table(title="Signal History")
+
+        table.add_column("Ticker", style="cyan", no_wrap=True)
+        table.add_column("Date", style="green")
+        table.add_column("Type", style="magenta")
+        table.add_column("Confidence", justify="right")
+        table.add_column("Entry", justify="right")
+        table.add_column("Target", justify="right")
+        table.add_column("Stop", justify="right")
+        table.add_column("Outcome", style="yellow")
+
+        for sig in signals_list:
+            outcome = sig.outcome_result or "-"
+            confidence_pct = f"{sig.confidence:.1%}" if sig.confidence else "-"
+            entry = f"{sig.entry_price:.2f}" if sig.entry_price else "-"
+            target = f"{sig.target_price:.2f}" if sig.target_price else "-"
+            stop = f"{sig.stop_loss:.2f}" if sig.stop_loss else "-"
+
+            table.add_row(
+                sig.ticker,
+                str(sig.signal_date),
+                sig.signal_type,
+                confidence_pct,
+                entry,
+                target,
+                stop,
+                outcome,
+            )
+
+        console.print(table)
+    except ImportError:
+        # Fallback to simple table if rich not installed
+        click.echo("-" * 80)
+        click.echo(
+            f"{'Ticker':<10} {'Date':<12} {'Type':<6} {'Conf':<8} {'Entry':<10} {'Target':<10} {'Outcome':<8}"
+        )
+        click.echo("-" * 80)
+        for sig in signals_list:
+            outcome = sig.outcome_result or "-"
+            conf = f"{sig.confidence:.1%}" if sig.confidence else "-"
+            entry = f"{sig.entry_price:.2f}" if sig.entry_price else "-"
+            target = f"{sig.target_price:.2f}" if sig.target_price else "-"
+            click.echo(
+                f"{sig.ticker:<10} {str(sig.signal_date):<12} {sig.signal_type:<6} {conf:<8} {entry:<10} {target:<10} {outcome:<8}"
+            )
+        click.echo("-" * 80)
+
+
+def _display_signals_compact(signals_list):
+    """Display signals in compact format."""
+    for sig in signals_list:
+        outcome = f" → {sig.outcome_result}" if sig.outcome_result else ""
+        conf = f"{sig.confidence:.0%}" if sig.confidence else "?"
+        click.echo(f"{sig.ticker} {sig.signal_date} {sig.signal_type} ({conf}){outcome}")
+
+
+def _display_signals_json(signals_list):
+    """Display signals in JSON format."""
+    import json
+
+    data = []
+    for sig in signals_list:
+        data.append(
+            {
+                "ticker": sig.ticker,
+                "signal_date": str(sig.signal_date),
+                "signal_type": sig.signal_type,
+                "confidence": sig.confidence,
+                "entry_price": sig.entry_price,
+                "target_price": sig.target_price,
+                "stop_loss": sig.stop_loss,
+                "outcome_result": sig.outcome_result,
+                "return_pct": sig.return_pct,
+            }
+        )
+    click.echo(json.dumps(data, indent=2))
+
+
+def _display_signals_csv(signals_list):
+    """Display signals in CSV format."""
+    import csv
+    import io
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(
+        ["Ticker", "Date", "Type", "Confidence", "Entry", "Target", "Stop", "Outcome", "Return%"]
+    )
+
+    for sig in signals_list:
+        writer.writerow(
+            [
+                sig.ticker,
+                sig.signal_date,
+                sig.signal_type,
+                sig.confidence,
+                sig.entry_price,
+                sig.target_price,
+                sig.stop_loss,
+                sig.outcome_result,
+                sig.return_pct,
+            ]
+        )
+
+    click.echo(output.getvalue())
+
+
+def _save_signals_to_file(signals_list, output: str):
+    """Save signals to file."""
+    import json
+
+    data = []
+    for sig in signals_list:
+        data.append(
+            {
+                "ticker": sig.ticker,
+                "signal_date": str(sig.signal_date),
+                "signal_type": sig.signal_type,
+                "confidence": sig.confidence,
+                "entry_price": sig.entry_price,
+                "target_price": sig.target_price,
+                "stop_loss": sig.stop_loss,
+                "outcome_result": sig.outcome_result,
+                "return_pct": sig.return_pct,
+            }
+        )
+
+    if output.endswith(".json"):
+        with open(output, "w") as f:
+            json.dump(data, f, indent=2)
+        click.echo(f"\n💾 Saved to {output}")
+    elif output.endswith(".csv"):
+        import csv
+
+        with open(output, "w", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=data[0].keys() if data else [])
+            writer.writeheader()
+            writer.writerows(data)
+        click.echo(f"\n💾 Saved to {output}")
+    else:
+        click.echo(f"⚠️  Warning: Unknown format for '{output}'. Supported: .json, .csv")
 
 
 @app.command()

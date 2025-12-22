@@ -1,0 +1,29 @@
+# Grafana Datasource Provisioning
+# Phase 6 - EPIC 6.2: Production Infrastructure
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: "15s"
+      httpMethod: POST
+
+  - name: PostgreSQL
+    type: postgres
+    url: postgres:5432
+    database: quantflow
+    user: quant
+    secureJsonData:
+      password: quantflow
+    jsonData:
+      sslmode: disable
+      maxOpenConns: 5
+      maxIdleConns: 2
+      connMaxLifetime: 14400
+    editable: false

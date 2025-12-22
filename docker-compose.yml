@@ -1,0 +1,200 @@
+# Quant-Flow Docker Compose Configuration
+# Phase 6 - EPIC 6.2: Production Infrastructure
+#
+# Services:
+# - app: Main FastAPI application
+# - celery: Celery workers for background tasks
+# - celery-beat: Celery scheduler
+# - postgres: PostgreSQL database
+# - redis: Redis cache and Celery broker
+# - prometheus: Metrics collection
+# - grafana: Dashboards and visualization
+
+version: '3.8'
+
+services:
+  # ==========================================================================
+  # Main Application
+  # ==========================================================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: quant-flow-app
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=postgresql://quant:quantflow@postgres:5432/quantflow
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      - APP_ENV=production
+      - LOG_LEVEL=INFO
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - quant-network
+
+  # ==========================================================================
+  # Celery Workers
+  # ==========================================================================
+  celery:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: quant-flow-celery
+    restart: unless-stopped
+    command: celery -A src.celery_app worker --loglevel=info --concurrency=4
+    environment:
+      - DATABASE_URL=postgresql://quant:quantflow@postgres:5432/quantflow
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      - APP_ENV=production
+      - LOG_LEVEL=INFO
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - quant-network
+
+  # ==========================================================================
+  # Celery Beat Scheduler
+  # ==========================================================================
+  celery-beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: quant-flow-celery-beat
+    restart: unless-stopped
+    command: celery -A src.celery_app beat --loglevel=info
+    environment:
+      - DATABASE_URL=postgresql://quant:quantflow@postgres:5432/quantflow
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      - APP_ENV=production
+      - LOG_LEVEL=INFO
+    depends_on:
+      - celery
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - quant-network
+
+  # ==========================================================================
+  # PostgreSQL Database
+  # ==========================================================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: quant-flow-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=quant
+      - POSTGRES_PASSWORD=quantflow
+      - POSTGRES_DB=quantflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quant -d quantflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quant-network
+
+  # ==========================================================================
+  # Redis Cache & Broker
+  # ==========================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: quant-flow-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quant-network
+
+  # ==========================================================================
+  # Prometheus Metrics
+  # ==========================================================================
+  prometheus:
+    image: prom/prometheus:v2.47.0
+    container_name: quant-flow-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./configs/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.enable-lifecycle'
+    depends_on:
+      - app
+    networks:
+      - quant-network
+
+  # ==========================================================================
+  # Grafana Dashboards
+  # ==========================================================================
+  grafana:
+    image: grafana/grafana:10.1.0
+    container_name: quant-flow-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=quantflow
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./configs/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+    networks:
+      - quant-network
+
+# =============================================================================
+# Networks
+# =============================================================================
+networks:
+  quant-network:
+    driver: bridge
+
+# =============================================================================
+# Volumes
+# =============================================================================
+volumes:
+  postgres-data:
+  redis-data:
+  prometheus-data:
+  grafana-data:

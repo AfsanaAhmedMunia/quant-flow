@@ -201,6 +201,8 @@ class MarketRegime(Base):
 
     # Regime classification
     regime_type = Column(Text, nullable=False)  # bull, bear, sideways, volatile
+    trend_direction = Column(Text, nullable=True)  # uptrend, downtrend, sideways
+    volatility_level = Column(Text, nullable=True)  # low, medium, high
     confidence = Column(Numeric(4, 3), nullable=True)
 
     # Market metrics
