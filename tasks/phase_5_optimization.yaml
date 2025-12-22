@@ -3,15 +3,15 @@
 # ============================================================================
 # Duration: Weeks 10-11 (2 weeks)
 # Prerequisites: Phase 1-4 completed
-# Effort: 70 hours (~25 tasks)
+# Effort: 78 hours (~33 tasks)
 # ============================================================================
 
 phase:
   id: "PHASE-5"
   name: "Advanced Optimization"
-  description: "Implement incremental calculation, market regime detection, caching optimization, and performance tuning"
+  description: "Implement incremental calculation, market regime detection, caching optimization, CLI enhancements, and performance tuning"
   depends_on: ["PHASE-4"]
-  estimated_hours: 70
+  estimated_hours: 78
   gate_criteria:
     - "Incremental indicator updates < 50ms (vs 500ms full)"
     - "Market regime detection operational"
@@ -445,22 +445,149 @@ epics:
                 - "Documentation complete"
 
 # ============================================================================
-# EPIC 5.4: Performance Tuning
+# EPIC 5.4: CLI Enhancements
 # ============================================================================
 
   - id: "EPIC-5.4"
+    name: "CLI Signal Query Commands"
+    description: "Add CLI commands to query and filter existing signals"
+    estimated_hours: 8
+
+    stories:
+      - id: "STORY-5.4.1"
+        name: "Signals Query Command"
+        description: "CLI command to query signals by type, date, confidence"
+        estimated_hours: 8
+
+        tasks:
+          - id: "P5.4.1a"
+            title: "Create signals CLI command"
+            description: |
+              Add new CLI command to query existing signals from database.
+
+              **File:** `src/cli/main.py`
+
+              **Command:** `quant-flow signals`
+
+              **Basic Options:**
+              - `--type BUY|SELL|HOLD` - Filter by signal type
+              - `--ticker SYMBOL` - Filter by ticker
+              - `--date DATE` - Filter by signal date
+              - `--limit N` - Limit results (default: 20)
+              - `--output FILE` - Save to JSON/CSV
+
+              **Example:**
+              ```bash
+              quant-flow signals --type BUY --limit 10
+              ```
+
+            estimate_hours: 3
+            labels: ["~type::feature", "~component::cli", "~priority::high"]
+            assigned_agent: "claude-code"
+            depends_on: ["P5.3.1e"]
+
+            validation:
+              post_work:
+                - "Command exists and is callable"
+                - "Basic filtering works"
+
+          - id: "P5.4.1b"
+            title: "Add advanced filtering options"
+            description: |
+              Advanced signal filtering capabilities.
+
+              **Additional Options:**
+              - `--min-confidence 0.7` - Minimum confidence threshold
+              - `--max-confidence 1.0` - Maximum confidence threshold
+              - `--date-from YYYY-MM-DD` - Start date
+              - `--date-to YYYY-MM-DD` - End date
+              - `--has-outcome` - Only signals with outcomes
+              - `--sort-by date|confidence|ticker` - Sort results
+
+              **Example:**
+              ```bash
+              quant-flow signals --type BUY --min-confidence 0.75 --date-from 2025-12-01
+              ```
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::cli"]
+            assigned_agent: "claude-code"
+            depends_on: ["P5.4.1a"]
+
+            validation:
+              post_work:
+                - "All filters work correctly"
+                - "Sort options work"
+
+          - id: "P5.4.1c"
+            title: "Add formatted output display"
+            description: |
+              Pretty-print signal results in table format.
+
+              **Display Formats:**
+              - Table view (default) - Uses rich/tabulate
+              - JSON format (--format json)
+              - CSV format (--format csv)
+              - Compact view (--compact)
+
+              **Table Columns:**
+              - Ticker
+              - Date
+              - Signal Type
+              - Confidence (%)
+              - Entry Price
+              - Target/Stop
+              - Outcome (if available)
+
+            estimate_hours: 2
+            labels: ["~type::feature", "~component::cli"]
+            assigned_agent: "claude-code"
+            depends_on: ["P5.4.1b"]
+
+            validation:
+              post_work:
+                - "Table display works"
+                - "All output formats work"
+
+          - id: "P5.4.1d"
+            title: "Write signals command tests"
+            description: |
+              Test signals query command.
+
+              **Test Coverage:**
+              - Filter by type
+              - Filter by confidence
+              - Filter by date range
+              - Output format options
+              - Error handling
+
+            estimate_hours: 1
+            labels: ["~type::test", "~component::cli"]
+            assigned_agent: "gemini"
+            depends_on: ["P5.4.1c"]
+
+            validation:
+              post_work:
+                - "All tests pass"
+                - "Edge cases covered"
+
+# ============================================================================
+# EPIC 5.5: Performance Tuning
+# ============================================================================
+
+  - id: "EPIC-5.5"
     name: "System Performance Tuning"
     description: "Database optimization, connection pooling, load testing"
     estimated_hours: 26
 
     stories:
-      - id: "STORY-5.4.1"
+      - id: "STORY-5.5.1"
         name: "Database Optimization"
         description: "Query optimization and indexing"
         estimated_hours: 8
 
         tasks:
-          - id: "P5.4.1a"
+          - id: "P5.5.1a"
             title: "Add database indexes"
             description: |
               Index frequently queried columns.
@@ -481,7 +608,7 @@ epics:
                 - "Indexes created"
                 - "Query explain plans reviewed"
 
-          - id: "P5.4.1b"
+          - id: "P5.5.1b"
             title: "Optimize batch query for multi-ticker fetch"
             description: |
               Single efficient query for 300+ stocks.
@@ -494,13 +621,13 @@ epics:
             estimate_hours: 2
             labels: ["~type::optimization", "~component::database"]
             assigned_agent: "claude-code"
-            depends_on: ["P5.4.1a"]
+            depends_on: ["P5.5.1a"]
 
             validation:
               post_work:
                 - "Batch query < 2 seconds for 300 stocks"
 
-          - id: "P5.4.1c"
+          - id: "P5.5.1c"
             title: "Add connection pooling"
             description: |
               PostgreSQL connection pooling with pgbouncer.
@@ -513,14 +640,14 @@ epics:
             estimate_hours: 2
             labels: ["~type::infrastructure", "~component::database"]
             assigned_agent: "copilot"
-            depends_on: ["P5.4.1b"]
+            depends_on: ["P5.5.1b"]
 
             validation:
               post_work:
                 - "Connection pool configured"
                 - "Performance improved 10-20%"
 
-          - id: "P5.4.1d"
+          - id: "P5.5.1d"
             title: "Write database performance tests"
             description: |
               Benchmark common queries.
@@ -528,19 +655,19 @@ epics:
             estimate_hours: 2
             labels: ["~type::test", "~component::database"]
             assigned_agent: "gemini"
-            depends_on: ["P5.4.1c"]
+            depends_on: ["P5.5.1c"]
 
             validation:
               post_work:
                 - "All query benchmarks pass"
 
-      - id: "STORY-5.4.2"
+      - id: "STORY-5.5.2"
         name: "Load Testing & Stress Testing"
         description: "Validate system handles peak load"
         estimated_hours: 10
 
         tasks:
-          - id: "P5.4.2a"
+          - id: "P5.5.2a"
             title: "Create load test scenarios"
             description: |
               Simulate production load.
@@ -554,14 +681,14 @@ epics:
             estimate_hours: 3
             labels: ["~type::test", "~component::performance"]
             assigned_agent: "gemini"
-            depends_on: ["P5.4.1d"]
+            depends_on: ["P5.5.1d"]
 
             validation:
               post_work:
                 - "Load tests pass"
                 - "P95 response time < 500ms"
 
-          - id: "P5.4.2b"
+          - id: "P5.5.2b"
             title: "Run load tests and tune"
             description: |
               Execute load tests and optimize bottlenecks.
@@ -574,14 +701,14 @@ epics:
             estimate_hours: 4
             labels: ["~type::optimization", "~component::performance"]
             assigned_agent: "gemini"
-            depends_on: ["P5.4.2a"]
+            depends_on: ["P5.5.2a"]
 
             validation:
               post_work:
                 - "Load test targets met"
                 - "Bottlenecks identified and fixed"
 
-          - id: "P5.4.2c"
+          - id: "P5.5.2c"
             title: "Document performance characteristics"
             description: |
               Performance documentation and SLAs.
@@ -589,19 +716,19 @@ epics:
             estimate_hours: 3
             labels: ["~type::docs", "~component::performance"]
             assigned_agent: "gemini"
-            depends_on: ["P5.4.2b"]
+            depends_on: ["P5.5.2b"]
 
             validation:
               post_work:
                 - "SLA documentation complete"
 
-      - id: "STORY-5.4.3"
+      - id: "STORY-5.5.3"
         name: "Memory & Resource Management"
         description: "Optimize memory usage and resource cleanup"
         estimated_hours: 8
 
         tasks:
-          - id: "P5.4.3a"
+          - id: "P5.5.3a"
             title: "Profile memory usage"
             description: |
               Identify memory bottlenecks.
@@ -615,14 +742,14 @@ epics:
             estimate_hours: 2
             labels: ["~type::optimization", "~component::performance"]
             assigned_agent: "gemini"
-            depends_on: ["P5.4.2c"]
+            depends_on: ["P5.5.2c"]
 
             validation:
               post_work:
                 - "Memory profile generated"
                 - "Bottlenecks identified"
 
-          - id: "P5.4.3b"
+          - id: "P5.5.3b"
             title: "Optimize large data processing"
             description: |
               Use generators and streaming for large datasets.
@@ -635,14 +762,14 @@ epics:
             estimate_hours: 3
             labels: ["~type::optimization", "~component::performance"]
             assigned_agent: "claude-code"
-            depends_on: ["P5.4.3a"]
+            depends_on: ["P5.5.3a"]
 
             validation:
               post_work:
                 - "Memory usage optimized"
                 - "Targets met: batch < 500MB"
 
-          - id: "P5.4.3c"
+          - id: "P5.5.3c"
             title: "Add resource cleanup and monitoring"
             description: |
               Ensure resources freed and monitored.
@@ -650,7 +777,7 @@ epics:
             estimate_hours: 3
             labels: ["~type::feature", "~component::monitoring"]
             assigned_agent: "copilot"
-            depends_on: ["P5.4.3b"]
+            depends_on: ["P5.5.3b"]
 
             validation:
               post_work:
@@ -687,8 +814,8 @@ gate:
   auto_approve: false
 
 summary:
-  total_tasks: 25
-  total_hours: 70
+  total_tasks: 33
+  total_hours: 78
   critical_path_hours: 18
 
   key_deliverables:
@@ -696,6 +823,7 @@ summary:
     - "Market regime detection (bull/bear/sideways/volatile)"
     - "Regime-adaptive signal thresholds"
     - "Multi-layer cache with incremental integration"
+    - "CLI signals query command (filter by type, date, confidence)"
     - "Database optimization and indexing"
     - "Connection pooling"
     - "Load testing infrastructure"
