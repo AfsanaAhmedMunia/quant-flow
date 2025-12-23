@@ -14,7 +14,7 @@ from typing import Any
 import pandas as pd
 from sqlalchemy.orm import Session
 
-from src.database.connection import get_db_context
+from src.database.connection import get_db_session
 from src.database.models import SignalHistory, WsDseDailyPrice
 
 logger = logging.getLogger(__name__)
@@ -34,19 +34,23 @@ class SignalOutcomeTracker:
         """Initialize tracker with optional database session.
 
         Args:
-            session: SQLAlchemy session. If None, creates new context.
+            session: SQLAlchemy session. If None, creates new context per operation.
         """
         self.session = session
-        self._session_context = None
+        self._managed_session = None
 
     def _get_session(self) -> Session:
-        """Get or create database session."""
+        """Get or create database session.
+
+        If a session was provided at init, use it.
+        Otherwise, create a new session for each operation.
+        """
         if self.session:
             return self.session
-        if self._session_context is None:
-            self._session_context = get_db_context()
-            return self._session_context.__enter__()
-        return self._session_context.__enter__()
+        # Create a new session each time if no session provided
+        if self._managed_session is None:
+            self._managed_session = get_db_session()
+        return self._managed_session
 
     def track_signal(
         self,
@@ -139,8 +143,6 @@ class SignalOutcomeTracker:
 
             with contextlib.suppress(Exception):
                 session.rollback()
-            if self.session is None and self._session_context:
-                self._session_context.__exit__(None, None, None)
             return False
 
     def _evaluate_outcome(self, signal: SignalHistory, price_data: pd.DataFrame) -> dict[str, Any]:
@@ -405,9 +407,10 @@ class SignalOutcomeTracker:
 
     def cleanup(self):
         """Clean up database session if created internally."""
-        if self._session_context:
+        if self._managed_session:
             try:
-                self._session_context.__exit__(None, None, None)
+                self._managed_session.close()
+                self._managed_session = None
             except Exception as e:
                 logger.error(f"Error cleaning up session: {str(e)}")
 
