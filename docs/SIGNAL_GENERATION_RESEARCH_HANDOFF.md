@@ -312,6 +312,39 @@ if adx > 30:
 
 ---
 
+## CRITICAL BUG DISCOVERED (2025-12-23)
+
+### The signal engine is NOT calculating RSI from price data!
+
+**Problem**: When indicators aren't stored in the database, `_fetch_indicators()` returns an empty dict. The `_score_momentum()` method then uses `RSI=50` (default) instead of calculating from price data.
+
+**Impact**: ALL signals are wrong. Stocks that should be BUY/SELL are showing as HOLD.
+
+**Evidence**:
+| Stock | Actual RSI | Threshold | Should Be | Currently Shows |
+|-------|-----------|-----------|-----------|-----------------|
+| GP | 19.28 | oversold: 30 | **BUY** | HOLD |
+| ACI | 84.47 | overbought: 65 | **SELL** | HOLD |
+
+**Root Cause Location**: [signal_engine.py:411](src/fast_track/signal_engine.py#L411)
+```python
+rsi = self._get_indicator_float(indicators, "rsi", 50.0)  # Returns 50 when not found!
+```
+
+**Fix Required**: The signal engine must calculate RSI, MACD, and other indicators from the price DataFrame when they're not in the indicators table. The code already has access to the price data in `df` variable.
+
+**Quick Fix Option**:
+```python
+def _score_momentum(self, indicators, profile, df):
+    # Calculate RSI from price data if not in indicators
+    rsi = self._get_indicator_float(indicators, "rsi", None)
+    if rsi is None:
+        rsi = self._calculate_rsi(df, period=14)
+    ...
+```
+
+---
+
 ## Summary of Fixes Applied (2025-12-23)
 
 Before handing off, the following fixes were applied:
@@ -324,3 +357,5 @@ Before handing off, the following fixes were applied:
 6. **--force flag added** - For bypassing cache (placeholder for future use)
 
 These are temporary fixes. The signal generation methodology needs fundamental research to achieve industry-standard performance.
+
+**IMPORTANT**: The critical RSI calculation bug must be fixed before the signal engine can generate accurate signals!
