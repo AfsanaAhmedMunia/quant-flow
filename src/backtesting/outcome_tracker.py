@@ -63,6 +63,9 @@ class SignalOutcomeTracker:
     ) -> bool:
         """Store signal details for future validation.
 
+        Uses upsert logic: updates existing record if (ticker, signal_date) exists,
+        otherwise inserts new record.
+
         Args:
             ticker: Stock symbol
             signal_date: Date signal was generated
@@ -81,30 +84,61 @@ class SignalOutcomeTracker:
         try:
             session = self._get_session()
 
-            # Create signal history record using ticker directly
-            signal = SignalHistory(
-                ticker=ticker,
-                signal_date=signal_date,
-                signal_type=signal_type,
-                confidence=confidence,
-                entry_price=entry_price,
-                target_price=target_price,
-                stop_loss=stop_loss,
-                decision_tree=decision_tree or {},
-                indicators_snapshot=indicators_snapshot or {},
-                market_regime=market_regime,
+            # Check for existing signal (upsert logic)
+            existing_signal = (
+                session.query(SignalHistory)
+                .filter(
+                    SignalHistory.ticker == ticker,
+                    SignalHistory.signal_date == signal_date,
+                )
+                .first()
             )
 
-            session.add(signal)
-            session.commit()
+            if existing_signal:
+                # Update existing record
+                existing_signal.signal_type = signal_type
+                existing_signal.confidence = confidence
+                existing_signal.entry_price = entry_price
+                existing_signal.target_price = target_price
+                existing_signal.stop_loss = stop_loss
+                existing_signal.decision_tree = decision_tree or {}
+                existing_signal.indicators_snapshot = indicators_snapshot or {}
+                existing_signal.market_regime = market_regime
+                existing_signal.updated_at = datetime.utcnow()
 
-            logger.info(
-                f"Tracked signal: {ticker} {signal_type} on {signal_date} (confidence: {confidence})"
-            )
+                session.commit()
+                logger.info(
+                    f"Updated signal: {ticker} {signal_type} on {signal_date} (confidence: {confidence})"
+                )
+            else:
+                # Create new signal history record
+                signal = SignalHistory(
+                    ticker=ticker,
+                    signal_date=signal_date,
+                    signal_type=signal_type,
+                    confidence=confidence,
+                    entry_price=entry_price,
+                    target_price=target_price,
+                    stop_loss=stop_loss,
+                    decision_tree=decision_tree or {},
+                    indicators_snapshot=indicators_snapshot or {},
+                    market_regime=market_regime,
+                )
+
+                session.add(signal)
+                session.commit()
+                logger.info(
+                    f"Tracked signal: {ticker} {signal_type} on {signal_date} (confidence: {confidence})"
+                )
+
             return True
 
         except Exception as e:
             logger.error(f"Error tracking signal for {ticker}: {str(e)}", exc_info=True)
+            import contextlib
+
+            with contextlib.suppress(Exception):
+                session.rollback()
             if self.session is None and self._session_context:
                 self._session_context.__exit__(None, None, None)
             return False

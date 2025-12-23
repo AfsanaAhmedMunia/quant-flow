@@ -9,9 +9,9 @@ This module implements the core signal generation logic using:
 - Explainable decision trees
 
 Signal Types:
-- BUY: Score >= 0.6
-- SELL: Score <= -0.6
-- HOLD: -0.6 < Score < 0.6
+- BUY: Score >= 0.4
+- SELL: Score <= -0.4
+- HOLD: -0.4 < Score < 0.4
 """
 
 import logging
@@ -177,6 +177,7 @@ class AdaptiveSignalEngine:
 
         except Exception as e:
             import traceback
+
             logger.error(f"Signal generation failed for {ticker}: {e}")
             logger.error(traceback.format_exc())
             return None
@@ -422,14 +423,14 @@ class AdaptiveSignalEngine:
             # Bullish - oversold
             score = (oversold - rsi) / oversold
         else:
-            # Neutral zone - interpolate
+            # Neutral zone - interpolate with boosted scoring (was ±0.3, now ±0.6)
             mid = (overbought + oversold) / 2
             if rsi > mid:
                 # Approaching overbought
-                score = -0.3 * ((rsi - mid) / (overbought - mid))
+                score = -0.6 * ((rsi - mid) / (overbought - mid))
             else:
                 # Approaching oversold
-                score = 0.3 * ((mid - rsi) / (mid - oversold))
+                score = 0.6 * ((mid - rsi) / (mid - oversold))
 
         # MACD contribution
         macd_hist = self._get_indicator_float(indicators, "macd_histogram", 0.0)
@@ -490,7 +491,9 @@ class AdaptiveSignalEngine:
         rvol = self._get_indicator_float(indicators, "rvol", 1.0)  # Relative volume
 
         # Use high_volume_threshold if available, otherwise default to 2.0
-        volume_threshold = float(profile.high_volume_threshold) if profile.high_volume_threshold else 2.0
+        volume_threshold = (
+            float(profile.high_volume_threshold) if profile.high_volume_threshold else 2.0
+        )
 
         if rvol > volume_threshold:
             return 0.6  # High volume spike
@@ -585,11 +588,17 @@ class AdaptiveSignalEngine:
             return 0.0
 
     def _classify_signal(self, total_score: float) -> tuple[str, float]:
-        """Convert total score to signal type and confidence."""
-        if total_score >= 0.6:
+        """Convert total score to signal type and confidence.
+
+        Thresholds:
+        - BUY: score >= 0.4 (was 0.6, lowered to generate more actionable signals)
+        - SELL: score <= -0.4 (was -0.6)
+        - HOLD: -0.4 < score < 0.4
+        """
+        if total_score >= 0.4:
             signal_type = "BUY"
             confidence = min(1.0, abs(total_score))
-        elif total_score <= -0.6:
+        elif total_score <= -0.4:
             signal_type = "SELL"
             confidence = min(1.0, abs(total_score))
         else:

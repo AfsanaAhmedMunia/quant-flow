@@ -20,6 +20,87 @@ import click
 from src.cli.data_quality import data_quality_cli
 
 
+# Score interpretation helpers for decision analysis display
+def _interpret_momentum_score(score: float) -> str:
+    """Interpret momentum score."""
+    if score >= 0.5:
+        return "(strong bullish)"
+    elif score >= 0.2:
+        return "(bullish)"
+    elif score <= -0.5:
+        return "(strong bearish)"
+    elif score <= -0.2:
+        return "(bearish)"
+    else:
+        return "(neutral)"
+
+
+def _interpret_trend_score(score: float) -> str:
+    """Interpret trend score."""
+    if score >= 0.5:
+        return "(strong uptrend)"
+    elif score >= 0.2:
+        return "(uptrend)"
+    elif score <= -0.5:
+        return "(strong downtrend)"
+    elif score <= -0.2:
+        return "(downtrend)"
+    else:
+        return "(sideways)"
+
+
+def _interpret_volume_score(score: float) -> str:
+    """Interpret volume score."""
+    if score >= 0.5:
+        return "(high volume)"
+    elif score >= 0.2:
+        return "(above avg)"
+    elif score <= -0.2:
+        return "(low volume)"
+    else:
+        return "(normal)"
+
+
+def _interpret_volatility_score(score: float) -> str:
+    """Interpret volatility score."""
+    if score <= -0.2:
+        return "(high risk)"
+    elif score >= 0.2:
+        return "(low risk)"
+    else:
+        return "(normal)"
+
+
+def _interpret_sector_score(score: float) -> str:
+    """Interpret sector score."""
+    if score >= 0.3:
+        return "(outperforming)"
+    elif score <= -0.3:
+        return "(underperforming)"
+    else:
+        return "(in line)"
+
+
+def _interpret_sr_score(score: float) -> str:
+    """Interpret support/resistance score."""
+    if score >= 0.4:
+        return "(near support)"
+    elif score <= -0.4:
+        return "(near resistance)"
+    else:
+        return "(mid-range)"
+
+
+def _interpret_timeframe_score(score: float) -> str:
+    """Interpret timeframe alignment score."""
+    if score >= 0.5:
+        return "(aligned bullish)"
+    elif score <= -0.5:
+        return "(aligned bearish)"
+    else:
+        return "(mixed)"
+
+
 @click.group()
 @click.version_option(version="0.1.0", prog_name="quant-flow")
 def app():
@@ -38,7 +119,10 @@ def app():
 )
 @click.option("--output", type=click.Path(), help="Output file (JSON or CSV)")
 @click.option("--verbose", "-v", is_flag=True, help="Verbose output")
-def analyze(ticker: str, date: str | None, timeframes: str, output: str | None, verbose: bool):
+@click.option("--force", "-f", is_flag=True, help="Force fresh calculation (bypass cache)")
+def analyze(
+    ticker: str, date: str | None, timeframes: str, output: str | None, verbose: bool, force: bool
+):
     """Analyze a single stock.
 
     Examples:
@@ -76,6 +160,8 @@ def analyze(ticker: str, date: str | None, timeframes: str, output: str | None, 
     if verbose:
         click.echo(f"   Date: {analysis_date or 'latest'}")
         click.echo(f"   Timeframes: {timeframe_list}")
+        if force:
+            click.echo("   Mode: Force fresh calculation")
 
     try:
         # Import analysis components
@@ -111,9 +197,12 @@ def analyze(ticker: str, date: str | None, timeframes: str, output: str | None, 
             sys.exit(1)
 
         # Step 3: Display results
+        from datetime import datetime as dt
+
         click.echo(f"\n✓ Analysis complete for {ticker}")
         click.echo("\n" + "=" * 60)
-        click.echo("TRADING SIGNAL")
+        click.echo(f"TRADING SIGNAL ({signal.signal_date})")
+        click.echo(f"Generated: {dt.now().strftime('%Y-%m-%d %H:%M:%S')}")
         click.echo("=" * 60)
         click.echo(f"Signal Type:      {signal.signal_type}")
         click.echo(f"Confidence:       {signal.confidence:.1%}")
@@ -128,6 +217,72 @@ def analyze(ticker: str, date: str | None, timeframes: str, output: str | None, 
         click.echo(
             f"Hold Period:      {signal.recommended_hold_period[0]}-{signal.recommended_hold_period[1]} days"
         )
+
+        # Display decision analysis (WHY the signal was generated)
+        click.echo("\n" + "-" * 60)
+        click.echo("DECISION ANALYSIS")
+        click.echo("-" * 60)
+
+        # Show score breakdown
+        threshold_note = "(threshold: ±0.4 for BUY/SELL)"
+        click.echo(f"Total Score:      {signal.total_score:+.3f} {threshold_note}")
+        click.echo("")
+
+        # Show individual component scores with interpretation
+        score_interpretations = {
+            "momentum": _interpret_momentum_score,
+            "trend": _interpret_trend_score,
+            "volume": _interpret_volume_score,
+            "volatility": _interpret_volatility_score,
+            "sector": _interpret_sector_score,
+            "support_resistance": _interpret_sr_score,
+            "timeframe_alignment": _interpret_timeframe_score,
+        }
+
+        for score_name, score_value in signal.scores.items():
+            weight = signal.weights.get(score_name, 0.0)
+            weighted = score_value * weight
+            interpret_fn = score_interpretations.get(score_name)
+            interpretation = interpret_fn(score_value) if interpret_fn else ""
+
+            # Format: name (weight) score -> weighted [interpretation]
+            click.echo(
+                f"  {score_name:20s} {score_value:+.2f} × {weight:.2f} = {weighted:+.3f}  {interpretation}"
+            )
+
+        # Show key indicator values from decision tree
+        if signal.decision_tree and "reasoning" in signal.decision_tree:
+            reasoning = signal.decision_tree["reasoning"]
+            click.echo("")
+            click.echo("Key Indicators:")
+
+            # RSI
+            if "momentum" in reasoning and "rsi" in reasoning["momentum"]:
+                rsi_info = reasoning["momentum"]["rsi"]
+                rsi_val = rsi_info.get("value", 0)
+                oversold = rsi_info.get("threshold_oversold", 30)
+                overbought = rsi_info.get("threshold_overbought", 70)
+                click.echo(
+                    f"  RSI: {rsi_val:.1f} (oversold: {oversold:.0f}, overbought: {overbought:.0f})"
+                )
+
+            # MACD
+            if "momentum" in reasoning and "macd" in reasoning["momentum"]:
+                macd_hist = reasoning["momentum"]["macd"].get("histogram", 0)
+                macd_dir = "bullish" if macd_hist > 0 else "bearish" if macd_hist < 0 else "neutral"
+                click.echo(f"  MACD Histogram: {macd_hist:.2f} ({macd_dir})")
+
+            # Support/Resistance
+            if "support_resistance" in reasoning:
+                sr_info = reasoning["support_resistance"]
+                supports = sr_info.get("support_levels", [])
+                resistances = sr_info.get("resistance_levels", [])
+                if supports:
+                    click.echo(f"  Support Levels: {', '.join(f'{s:.2f}' for s in supports[:3])}")
+                if resistances:
+                    click.echo(
+                        f"  Resistance Levels: {', '.join(f'{r:.2f}' for r in resistances[:3])}"
+                    )
 
         # Display warnings if any
         if signal.warnings:
