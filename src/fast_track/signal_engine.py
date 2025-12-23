@@ -652,13 +652,34 @@ class AdaptiveSignalEngine:
             ]
         )
 
+    # Mapping from GIBD indicator names to signal engine names
+    INDICATOR_KEY_MAP = {
+        "RSI_14": "rsi",
+        "SMA_20": "sma_20",
+        "SMA_50": "sma_50",
+        "MACD_histogram_12_26_9": "macd_histogram",
+        "MACD_line_12_26_9": "macd_line",
+        "MACD_signal_12_26_9": "macd_signal",
+        "ATR_14": "atr",
+        "ADX_14": "adx",
+        "BB_upper_20_2": "bb_upper",
+        "BB_lower_20_2": "bb_lower",
+        "BB_middle_20_2": "bb_middle",
+    }
+
     def _fetch_indicators(
         self, ticker: str, target_date: date, session: Session
     ) -> dict[str, float]:
-        """Fetch indicator values from GIBD indicators table for target date."""
+        """Fetch indicator values from GIBD indicators table.
+
+        First tries to fetch for target_date. If not found, fetches the most
+        recent available indicators for the ticker.
+
+        Maps GIBD indicator keys (e.g., 'RSI_14') to signal engine keys (e.g., 'rsi').
+        """
         indicators = {}
 
-        # Fetch indicators from GIBD table
+        # First try exact date
         indicator_record = (
             session.query(Indicator)
             .filter(
@@ -669,9 +690,37 @@ class AdaptiveSignalEngine:
             .first()
         )
 
+        # If not found, get most recent indicators
+        if not indicator_record:
+            indicator_record = (
+                session.query(Indicator)
+                .filter(
+                    Indicator.scrip == ticker,
+                    Indicator.trading_date <= target_date,
+                    Indicator.status == "CALCULATED",
+                )
+                .order_by(Indicator.trading_date.desc())
+                .first()
+            )
+
         if indicator_record:
-            # Return entire JSONB indicators dict
-            indicators = indicator_record.indicators or {}
+            raw_indicators = indicator_record.indicators or {}
+
+            # Map GIBD keys to signal engine keys
+            for gibd_key, engine_key in self.INDICATOR_KEY_MAP.items():
+                if gibd_key in raw_indicators:
+                    indicators[engine_key] = raw_indicators[gibd_key]
+
+            # Also copy any keys that match directly (lowercase)
+            for key, value in raw_indicators.items():
+                lower_key = key.lower()
+                if lower_key not in indicators:
+                    indicators[lower_key] = value
+
+            logger.debug(
+                f"Fetched {len(indicators)} indicators for {ticker} "
+                f"from {indicator_record.trading_date}"
+            )
 
         return indicators
 

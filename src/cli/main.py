@@ -929,6 +929,7 @@ def scan(
         quant-flow scan -v --output results.json  # Save detailed results
     """
     import json
+    import logging
 
     from sqlalchemy import distinct
     from tqdm import tqdm
@@ -936,6 +937,13 @@ def scan(
     from src.database.connection import get_db_context
     from src.database.models import WsDseDailyPrice
     from src.fast_track.signal_engine import AdaptiveSignalEngine
+
+    # Suppress noisy logging during scan unless verbose
+    if not verbose:
+        logging.getLogger("src.fast_track").setLevel(logging.ERROR)
+        logging.getLogger("src.profiling").setLevel(logging.ERROR)
+        logging.getLogger("src.sectors").setLevel(logging.ERROR)
+        logging.getLogger("src.backtesting").setLevel(logging.ERROR)
 
     # Set thresholds (use defaults if not specified)
     actual_buy_threshold = buy_threshold if buy_threshold is not None else 0.4
