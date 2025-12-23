@@ -1,0 +1,657 @@
+id,created_at,last_updated_at,record_status,company_name,trading_code,scrip_code,listing_year,market_category,sector,instrument_category,electronic_share,fiscal_year_end,operational_state,debut_trading_date,otc_delisting_relisting,remarks
+1,2025-09-21 00:02:09.414891,2025-09-21 00:02:09.414891,Active,aamra networks limited,AAMRANET,22649,2017,Z,IT Sector,Equity,Y,2025-06-30,Active,2017-10-02,NULL,-
+2,2025-09-21 00:02:10.447917,2025-09-21 00:02:10.447917,Active,aamra technologies limited,AAMRATECH,22647,2012,Z,IT Sector,Equity,Y,2025-06-30,Active,NULL,NULL,-
+3,2025-09-21 00:02:11.471991,2025-09-21 00:02:11.471991,Active,AB Bank 1st Mutual fund,ABB1STMF,12189,2012,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,2012-01-29,NULL,-
+4,2025-09-21 00:02:12.499264,2025-09-21 00:02:12.499264,Active,AB Bank PLC.,ABBANK,11101,1983,B,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+5,2025-09-21 00:02:13.530089,2025-09-21 00:02:13.530089,Active,AB Bank Perpetual Bond,ABBLPBOND,26013,2023,A,Corporate Bond,Corporate Bond,Y,2025-12-31,,2023-06-15,NULL,-
+6,2025-09-21 00:02:14.553737,2025-09-21 00:02:14.553737,Active,Aman Cotton Fibrous Limited,ACFL,17477,2018,A,Textile,Equity,Y,2025-06-30,Active,2018-08-06,NULL,"TK. 265,382,238 Revaluation Reserve has been added to Reserve & Surplus."
+7,2025-09-21 00:02:15.584028,2025-09-21 00:02:15.584028,Active,Advanced Chemical Industries PLC,ACI,18455,1976,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 5,852,066,113 Revaluation Reserve has been added to Reserve & Surplus."
+8,2025-09-21 00:02:16.612953,2025-09-21 00:02:16.612953,Active,ACI Formulations PLC,ACIFORMULA,18480,2008,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 1,442,196,308 Revaluation Reserve has been added Reserve & Surplus."
+9,2025-09-21 00:02:17.634005,2025-09-21 00:02:17.634005,Active,The ACME Laboratories Limited,ACMELAB,18491,2016,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2016-06-07,NULL,"1.TK 4,971,562,521 Revaluation Reserve has been added to Reserve & Surplus."
+10,2025-09-21 00:02:18.658294,2025-09-21 00:02:18.658294,Active,ACME Pesticides Limited,ACMEPL,18496,2021,B,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2021-11-14,NULL,"TK 5,183,844,849 Revaluation Reserve has been added to Reserve & Surplus."
+11,2025-09-21 00:02:19.682628,2025-09-21 00:02:19.682628,Active,Active Fine Chemicals Limited,ACTIVEFINE,18483,2010,Z,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 102,417,254 Revaluation Reserve has been added to Reserve & Surplus."
+12,2025-09-21 00:02:20.706456,2025-09-21 00:02:20.706456,Active,ADN Telecom Limited,ADNTEL,22651,2019,A,IT Sector,Equity,Y,2025-06-30,Active,2020-01-06,NULL,-
+13,2025-09-21 00:02:21.732355,2025-09-21 00:02:21.732355,Active,Advent Pharma Limited,ADVENT,18492,2018,Z,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2018-04-12,NULL,-
+14,2025-09-21 00:02:22.760118,2025-09-21 00:02:22.760118,Active,AFC Agro Biotech Ltd.,AFCAGRO,18489,2014,Z,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2014-02-11,NULL,-
+15,2025-09-21 00:02:23.790725,2025-09-21 00:02:23.790725,Active,Aftab Automobiles Limited,AFTABAUTO,13201,1987,Z,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,-
+16,2025-09-21 00:02:24.820452,2025-09-21 00:02:24.820452,Active,Agni Systems PLC.,AGNISYSL,22645,2003,B,IT Sector,Equity,Y,2025-06-30,Active,NULL,NULL,-
+17,2025-09-21 00:02:25.849989,2025-09-21 00:02:25.849989,Active,Agrani Insurance Co. Ltd.,AGRANINS,25722,2005,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+18,2025-09-21 00:02:26.879899,2025-09-21 00:02:26.879899,Active,AIBL 1st Islamic Mutual Fund,AIBL1STIMF,12183,2011,A,Mutual Funds,Mutual Funds,Y,2025-03-31,Active,NULL,NULL,Available Data have been provided as per latest Audited Reports.
+19,2025-09-21 00:02:27.909336,2025-09-21 00:02:27.909336,Active,AIBL Mudaraba Perpetual Bond,AIBLPBOND,26005,2021,A,Corporate Bond,Corporate Bond,Y,2025-12-31,,2021-12-05,NULL,-
+20,2025-09-21 00:02:28.933934,2025-09-21 00:02:28.933934,Active,Alif Industries Limited,AIL,17436,2017,A,Textile,Equity,Y,2025-06-30,Active,2017-12-28,NULL,"1. TK 261,808,538 Revaluation Reserve has been added to Reserve & Surplus."
+21,2025-09-21 00:02:29.964552,2025-09-21 00:02:29.964552,Active,Al-Haj Textile Mills Limited,AL-HAJTEX,17401,1983,B,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 8,341,096 Revaluation Reserve has been added to Reserve & Surplus."
+22,2025-09-21 00:02:30.995276,2025-09-21 00:02:30.995276,Active,Al-Arafah Islami Bank PLC.,ALARABANK,11115,1998,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,"TK 1,084,174,318 Revaluation Reserve has been added to Reserve & Surplus."
+23,2025-09-21 00:02:32.022817,2025-09-21 00:02:32.022817,Active,Alif Manufacturing Company Ltd.,ALIF,17444,1997,Z,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,"1. TK 333,720,095 Revaluation Reserve has been added to Reserve & Surplus."
+24,2025-09-21 00:02:33.048812,2025-09-21 00:02:33.048812,Active,Alltex Industries Ltd.,ALLTEX,17440,1996,Z,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,"1. TK 1,688,788,434 Revaluation Reserve has been added to Reserve & Surplus."
+25,2025-09-21 00:02:34.078325,2025-09-21 00:02:34.078325,Active,Aman Feed Limited,AMANFEED,99641,2015,A,Miscellaneous,Equity,Y,2025-06-30,Active,2015-09-01,NULL,"TK. 128,536,485 Revaluation Reserve has been added to Reserve & Surplus."
+26,2025-09-21 00:02:35.106529,2025-09-21 00:02:35.106529,Active,Ambee Pharmaceuticals PLC,AMBEEPHA,18451,1986,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,NULL,NULL,-
+27,2025-09-21 00:02:36.138105,2025-09-21 00:02:36.138105,Active,Agricultural Marketing Company Ltd. (Pran),AMCL(PRAN),14277,1996,A,Food & Allied,Equity,Y,2025-06-30,Active,NULL,NULL,"Tk. 12,915,450 revaluation reserve has been added reserve & surplus."
+28,2025-09-21 00:02:37.163998,2025-09-21 00:02:37.163998,Active,Anlimayarn Dyeing Ltd.,ANLIMAYARN,17441,1997,Z,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,-
+29,2025-09-21 00:02:38.191485,2025-09-21 00:02:38.191485,Active,Anwar Galvanizing Ltd.,ANWARGALV,13221,1996,A,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,-
+30,2025-09-21 00:02:39.219186,2025-09-21 00:02:39.219186,Active,Associated Oxygen Limited,AOL,15321,2020,Z,Fuel & Power,Equity,Y,2025-06-30,Active,2020-10-25,NULL,-
+31,2025-09-21 00:02:40.249869,2025-09-21 00:02:40.249869,Active,Apex Foods Limited,APEXFOODS,14254,1981,A,Food & Allied,Equity,Y,2025-06-30,Active,NULL,NULL,-
+32,2025-09-21 00:02:41.278192,2025-09-21 00:02:41.278192,Active,Apex Footwear Limited.,APEXFOOT,23619,1993,A,Tannery Industries,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 4,594,146,151 Revaluation Reserve has been added to Reserve & Surplus."
+33,2025-09-21 00:02:42.302741,2025-09-21 00:02:42.302741,Active,Apex Spinning & Knitting Mills Limited,APEXSPINN,17421,1994,A,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,-
+34,2025-09-21 00:02:43.32798,2025-09-21 00:02:43.32798,Active,Apex Tannery Limited,APEXTANRY,23601,1985,B,Tannery Industries,Equity,Y,2025-06-30,Active,NULL,NULL,-
+35,2025-09-21 00:02:44.35587,2025-09-21 00:02:44.35587,Active,Appollo Ispat Complex Limited,APOLOISPAT,13233,2013,Z,Engineering,Equity,Y,2025-06-30,Operation Shutdown,2013-12-24,NULL,"1. Reserve and Surplus 1,141,578,189 includes Revaluation Reserve"
+36,2025-09-21 00:02:45.381341,2025-09-21 00:02:45.381341,Active,APSCL Non-Convertible and Fully Redeemable Coupon Bearing Bond,APSCLBOND,26004,2020,A,Corporate Bond,Corporate Bond,Y,2025-06-30,,2020-01-16,NULL,-
+37,2025-09-21 00:02:46.408502,2025-09-21 00:02:46.408502,Active,Aramit Limited,ARAMIT,99602,1984,A,Miscellaneous,Equity,Y,2025-06-30,Active,NULL,NULL,-
+38,2025-09-21 00:02:47.435238,2025-09-21 00:02:47.435238,Active,Aramit Cement Limited,ARAMITCEM,21633,1998,Z,Cement,Equity,Y,2025-06-30,Operation/Production closed,NULL,NULL,"TK 1,058,923,908 Revaluation Reserve has been added to Reserve & Surplus."
+39,2025-09-21 00:02:48.460143,2025-09-21 00:02:48.460143,Active,Argon Denims Limited,ARGONDENIM,17456,2013,A,Textile,Equity,Y,2025-06-30,Active,2013-02-19,NULL,"1. TK 107,492,700 Revaluation Reserve has been added to Reserve & Surplus."
+40,2025-09-21 00:02:49.49331,2025-09-21 00:02:49.49331,Active,Asia Insurance PLC.,ASIAINS,25740,2009,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+41,2025-09-21 00:02:50.513172,2025-09-21 00:02:50.513172,Active,Asia Pacific General Insurance Co. Ltd.,ASIAPACINS,25729,2006,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+42,2025-09-21 00:02:51.536618,2025-09-21 00:02:51.536618,Active,Asiatic Laboratories Limited,ASIATICLAB,18498,2024,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2024-03-06,NULL,"TK 1,624,138,128 Revaluation Reserve has been added to Reserve & Surplus."
+43,2025-09-21 00:02:52.559658,2025-09-21 00:02:52.559658,Active,Asian Tiger Sandhani Life Growth Fund,ATCSLGF,12195,2015,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,2015-03-31,NULL,-
+44,2025-09-21 00:02:53.585806,2025-09-21 00:02:53.585806,Active,Atlas Bangladesh Ltd.,ATLASBANG,13212,1988,Z,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 3,405,803,067 Revaluation Reserve has been added to Reserve & Surplus."
+45,2025-09-21 00:02:54.617134,2025-09-21 00:02:54.617134,Active,Aziz Pipes Ltd.,AZIZPIPES,13202,1986,Z,Engineering,Equity,Y,2025-06-30,Operation Shutdown,NULL,NULL,"TK. 162,888,573 Revaluation Reserve has been added to Reserve & Surplus."
+46,2025-09-21 00:02:55.647323,2025-09-21 00:02:55.647323,Active,Bangas Ltd.,BANGAS,14257,1984,B,Food & Allied,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 68,104,105 Revaluation Reserve has been added to Reserve & Surplus."
+47,2025-09-21 00:02:56.671466,2025-09-21 00:02:56.671466,Active,Bank Asia 1st Perpetual Bond,BANKASI1PB,26016,0,N,Corporate Bond,Corporate Bond,Y,2025-12-31,,2024-01-01,NULL,-
+48,2025-09-21 00:02:57.694057,2025-09-21 00:02:57.694057,Active,Bank Asia PLC.,BANKASIA,11127,2004,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,"1. TK 4,300,808,341 Revaluation Reserve has been added to Reserve & Surplus."
+49,2025-09-21 00:02:58.726316,2025-09-21 00:02:58.726316,Active,Baraka Power Limited,BARKAPOWER,15313,2011,B,Fuel & Power,Equity,Y,2025-06-30,Operation Shutdown,NULL,NULL,-
+50,2025-09-21 00:02:59.751078,2025-09-21 00:02:59.751078,Active,Bata Shoe Company (Bangladesh) Limited,BATASHOE,23603,1985,A,Tannery Industries,Equity,Y,2025-12-31,Active,NULL,NULL,-
+51,2025-09-21 00:03:00.778575,2025-09-21 00:03:00.778575,Active,British American Tobacco Bangladesh Company Limited,BATBC,14259,1977,A,Food & Allied,Equity,Y,2025-12-31,Active,NULL,NULL,-
+52,2025-09-21 00:03:01.805235,2025-09-21 00:03:01.805235,Active,Bay Leasing & Investment Limited,BAYLEASING,11148,2009,Z,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,"TK 111,271,430 Revaluation Reserve has been added Reserve & Surplus."
+53,2025-09-21 00:03:02.836111,2025-09-21 00:03:02.836111,Active,Bangladesh Building Systems PLC.,BBS,13232,2013,B,Engineering,Equity,Y,2025-06-30,Active,2013-10-08,NULL,-
+54,2025-09-21 00:03:03.862675,2025-09-21 00:03:03.862675,Active,BBS Cables PLC.,BBSCABLES,13242,2017,B,Engineering,Equity,Y,2025-06-30,Active,2017-07-31,NULL,-
+55,2025-09-21 00:03:04.893265,2025-09-21 00:03:04.893265,Active,Bangladesh Autocars Ltd.,BDAUTOCA,13213,1988,B,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,-
+56,2025-09-21 00:03:05.924337,2025-09-21 00:03:05.924337,Active,BDCOM Online Ltd.,BDCOM,22643,2002,A,IT Sector,Equity,Y,2025-06-30,Active,NULL,NULL,-
+57,2025-09-21 00:03:06.951697,2025-09-21 00:03:06.951697,Active,Bangladesh Finance PLC.,BDFINANCE,11142,2007,Z,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,"1. TK. 525,158,414 Revaluation Reserve has been added to Reserve & Surplus."
+58,2025-09-21 00:03:07.977716,2025-09-21 00:03:07.977716,Active,Bangladesh Lamps PLC,BDLAMPS,13204,1981,A,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,-
+59,2025-09-21 00:03:09.0058,2025-09-21 00:03:09.0058,Active,Bangladesh Services Ltd.,BDSERVICE,20552,1984,Z,Travel & Leisure,Equity,Y,2025-06-30,Active,NULL,NULL,-
+60,2025-09-21 00:03:10.035155,2025-09-21 00:03:10.035155,Active,Bd.Thai Aluminium Ltd.,BDTHAI,13219,1990,B,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,"1. TK 1,701,130,546 Revaluation Reserve has been added to Reserve & Surplus."
+61,2025-09-21 00:03:11.06781,2025-09-21 00:03:11.06781,Active,BD Thai Food & Beverage Limited,BDTHAIFOOD,14297,2022,B,Food & Allied,Equity,Y,2025-06-30,Active,2022-01-24,NULL,"TK 93,469,332 Revaluation Reserve has been added to Reserve & Surplus."
+62,2025-09-21 00:03:12.097705,2025-09-21 00:03:12.097705,Active,Bangladesh Welding Electrodes Ltd.,BDWELDING,15305,1999,Z,Fuel & Power,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 28,774,633 Revaluation Reserve has been added to Reserve & Surplus."
+63,2025-09-21 00:03:13.125183,2025-09-21 00:03:13.125183,Active,Beach Hatchery Ltd.,BEACHHATCH,14291,2002,A,Food & Allied,Equity,Y,2025-06-30,Active,NULL,NULL,-
+64,2025-09-21 00:03:14.155749,2025-09-21 00:03:14.155749,Active,Beacon Pharmaceuticals PLC,BEACONPHAR,18482,2010,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2010-08-12,NULL,-
+65,2025-09-21 00:03:15.18408,2025-09-21 00:03:15.18408,Active,Bengal Windsor Thermoplastics PLC.,BENGALWTL,13231,2013,B,Engineering,Equity,Y,2025-06-30,Active,2013-04-16,NULL,-
+66,2025-09-21 00:03:16.21505,2025-09-21 00:03:16.21505,Active,Berger Paints Bangladesh Ltd.,BERGERPBL,99638,2006,A,Miscellaneous,Equity,Y,2025-03-31,Active,NULL,NULL,-
+67,2025-09-21 00:03:17.240997,2025-09-21 00:03:17.240997,Active,Best Holdings PLC.,BESTHLDNG,29005,2024,A,Travel & Leisure,Equity,Y,2025-06-30,Active,2024-02-06,NULL,"1.TK 22,132,113,734 Revaluation Reserve has been added to Reserve & Surplus."
+68,2025-09-21 00:03:18.271047,2025-09-21 00:03:18.271047,Active,Beximco Green Sukuk Al Istisna'a,BEXGSUKUK,26008,2022,A,Corporate Bond,Corporate Bond,Y,2025-12-31,,2022-01-13,NULL,-
+69,2025-09-21 00:03:19.295506,2025-09-21 00:03:19.295506,Active,Bangladesh Export Import Company Ltd.,BEXIMCO,99613,1989,B,Miscellaneous,Equity,Y,2025-06-30,Active,NULL,NULL,"33,820 shares has been added due to conversion of BEXGSUKUK into ordinary shares of BEXIMCO."
+70,2025-09-21 00:03:20.32456,2025-09-21 00:03:20.32456,Active,Bangladesh General Insurance Company PLC.,BGIC,25701,1989,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+71,2025-09-21 00:03:21.353934,2025-09-21 00:03:21.353934,Active,Bangladesh Industrial Fin. Co. Ltd.,BIFC,11136,2006,Z,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,"TK. 385,825,667 Revaluation Surplus has been added to Reserve & Surplus."
+72,2025-09-21 00:03:22.37883,2025-09-21 00:03:22.37883,Active,Bangladesh National Insurance Company Limited,BNICL,25747,2016,A,Insurance,Equity,Y,2025-12-31,Active,2016-04-21,NULL,-
+73,2025-09-21 00:03:23.405767,2025-09-21 00:03:23.405767,Active,Bashundhara Paper Mills Limited,BPML,19512,2018,A,Paper & Printing,Equity,Y,2025-06-30,Active,2018-07-02,NULL,"Tk. 6,951,628,675 revaluation reserve has been added reserve & surplus."
+74,2025-09-21 00:03:24.440931,2025-09-21 00:03:24.440931,Active,Baraka Patenga Power Limited,BPPL,15324,2021,B,Fuel & Power,Equity,Y,2025-06-30,Active,2021-07-15,NULL,-
+75,2025-09-21 00:03:25.46235,2025-09-21 00:03:25.46235,Active,BRAC Bank PLC.,BRACBANK,11138,2007,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,"TK 949,752,769 Revaluation Reserve has been added to Reserve & Surplus."
+76,2025-09-21 00:03:26.489327,2025-09-21 00:03:26.489327,Active,Bangladesh Shipping Corporation,BSC,99604,1977,A,Miscellaneous,Equity,Y,2025-06-30,Active,NULL,NULL,"Tk 4,076,100,142 Revaluation Reserve has been added to Reserve & Surplus."
+77,2025-09-21 00:03:27.516844,2025-09-21 00:03:27.516844,Active,Bangladesh Submarine Cables PLC,BSCPLC,27002,2012,A,Telecommunication,Equity,Y,2025-06-30,Active,2012-06-14,NULL,"1. TK 990,237,024 Revaluation Reserve has been added to Reserve & Surplus."
+78,2025-09-21 00:03:28.550359,2025-09-21 00:03:28.550359,Active,Bangladesh Steel Re-Rolling Mills Limited,BSRMLTD,13238,2015,A,Engineering,Equity,Y,2025-06-30,Active,2015-04-27,NULL,"1. TK 15,871,703,334 Revaluation Reserve has been added to Reserve & Surplus."
+79,2025-09-21 00:03:29.578373,2025-09-21 00:03:29.578373,Active,BSRM Steels Limited,BSRMSTEEL,13227,2009,A,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,"1. TK 7,869,893,691 Revaluation Reserve has been added to Reserve & Surplus."
+80,2025-09-21 00:03:30.601147,2025-09-21 00:03:30.601147,Active,Beximco Pharmaceuticals Ltd.,BXPHARMA,18453,1986,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 1,137,305,789 Revaluation Surplus has been added to Reserve and Surplus."
+81,2025-09-21 00:03:31.632266,2025-09-21 00:03:31.632266,Active,Capitec Grameen Bank Growth Fund,CAPITECGBF,12205,2023,A,Mutual Funds,Mutual Funds,Y,2025-06-30,,2023-10-17,NULL,-
+82,2025-09-21 00:03:32.65311,2025-09-21 00:03:32.65311,Active,CAPM BDBL Mutual Fund 01,CAPMBDBLMF,12199,2017,A,Mutual Funds,Mutual Funds,Y,2025-06-30,,2017-01-12,NULL,-
+83,2025-09-21 00:03:33.681159,2025-09-21 00:03:33.681159,Active,CAPM IBBL Islamic Mutual Fund,CAPMIBBLMF,12202,2018,A,Mutual Funds,Mutual Funds,Y,2025-06-30,,2018-03-05,NULL,-
+84,2025-09-21 00:03:34.709083,2025-09-21 00:03:34.709083,Active,City Bank Perpetual Bond,CBLPBOND,26011,2022,A,Corporate Bond,Corporate Bond,Y,2025-12-31,,2022-06-20,NULL,-
+85,2025-09-21 00:03:35.729684,2025-09-21 00:03:35.729684,Active,Central Insurance Company Ltd.,CENTRALINS,25709,1995,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,"TK. 1,509,776,080 Revaluation Reserve has been added to Reserve & Surplus."
+86,2025-09-21 00:03:36.760771,2025-09-21 00:03:36.760771,Active,Central Pharmaceuticals Limited,CENTRALPHL,18488,2013,Z,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2013-08-14,NULL,"Tk. 732,690,537 Revaluation Reserve has been added to Reserve & Surplus."
+87,2025-09-21 00:03:37.791381,2025-09-21 00:03:37.791381,Active,City Bank PLC.,CITYBANK,11102,1986,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+88,2025-09-21 00:03:38.819855,2025-09-21 00:03:38.819855,Active,City Insurance PLC.,CITYGENINS,25734,2007,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+89,2025-09-21 00:03:39.844333,2025-09-21 00:03:39.844333,Active,Chartered Life Insurance PLC.,CLICL,25755,2022,B,Insurance,Equity,Y,2025-12-31,,2022-10-30,NULL,-
+90,2025-09-21 00:03:40.872938,2025-09-21 00:03:40.872938,Active,C & A Textiles Limited,CNATEX,17465,2015,Z,Textile,Equity,N,2025-06-30,Active,2015-01-21,NULL,-
+91,2025-09-21 00:03:41.893379,2025-09-21 00:03:41.893379,Active,Confidence Cement PLC.,CONFIDCEM,21621,1995,A,Cement,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 362,752,801 Revaluation Surplus has been added to Reserve & Surplus."
+92,2025-09-21 00:03:42.92326,2025-09-21 00:03:42.92326,Active,Continental Insurance PLC.,CONTININS,25735,2008,B,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+93,2025-09-21 00:03:43.95356,2025-09-21 00:03:43.95356,Active,Coppertech Industries Limited,COPPERTECH,13247,2019,B,Engineering,Equity,Y,2025-06-30,Active,2019-08-05,NULL,-
+94,2025-09-21 00:03:44.979062,2025-09-21 00:03:44.979062,Active,Crown Cement PLC.,CROWNCEMNT,21644,2011,A,Cement,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 737,881,175 Revaluation Reserve has been added to Reserve & Surplus."
+95,2025-09-21 00:03:46.007167,2025-09-21 00:03:46.007167,Active,Crystal Insurance Company Limited,CRYSTALINS,25749,2020,A,Insurance,Equity,Y,2025-12-31,,2020-12-21,NULL,-
+96,2025-09-21 00:03:47.038762,2025-09-21 00:03:47.038762,Active,CVO Petrochemical Refinery PLC.,CVOPRL,14269,1990,A,Fuel & Power,Equity,Y,2025-06-30,Active,NULL,NULL,-
+97,2025-09-21 00:03:48.06435,2025-09-21 00:03:48.06435,Active,The Dacca Dyeing & Manufacturing Co.Ltd.,DACCADYE,17449,2009,Z,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 3,300,925,200 Revaluation Reserve has been added to Reserve & Surplus."
+98,2025-09-21 00:03:49.097893,2025-09-21 00:03:49.097893,Active,Daffodil Computers PLC.,DAFODILCOM,22646,2006,B,IT Sector,Equity,Y,2025-06-30,Active,NULL,NULL,-
+99,2025-09-21 00:03:50.123527,2025-09-21 00:03:50.123527,Active,DBH Finance PLC.,DBH,20621,2008,A,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,-
+100,2025-09-21 00:03:51.14871,2025-09-21 00:03:51.14871,Active,DBH First Mutual Fund,DBH1STMF,12174,2010,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,-
+101,2025-09-21 00:03:52.175453,2025-09-21 00:03:52.175453,Active,Dhaka Bank Perpetual Bond,DBLPBOND,26012,2023,A,Corporate Bond,Corporate Bond,Y,2025-12-31,,2023-02-05,NULL,-
+102,2025-09-21 00:03:53.205368,2025-09-21 00:03:53.205368,Active,Aramit Cement Ltd.(Deb-14%),DEBARACEM,91633,1998,A,Debenture,Debenture,N,2025-06-30,,NULL,NULL,-
+103,2025-09-21 00:03:54.240258,2025-09-21 00:03:54.240258,Active,Bangladesh Luggage Ind. Ltd.(Deb-14%),DEBBDLUGG,91625,1996,A,Debenture,Debenture,N,2025-06-30,,NULL,NULL,-
+104,2025-09-21 00:03:55.267707,2025-09-21 00:03:55.267707,Active,BD Welding Electrodes Ltd.(Deb-15%),DEBBDWELD,91305,1999,A,Debenture,Debenture,N,2025-06-30,,NULL,NULL,-
+105,2025-09-21 00:03:56.280248,2025-09-21 00:03:56.280248,Active,Bangladesh Zipper Ind. Ltd.(Deb-14%),DEBBDZIPP,91432,1995,A,Debenture,Debenture,N,2025-06-30,,NULL,NULL,-
+106,2025-09-21 00:03:57.301083,2025-09-21 00:03:57.301083,Active,Beximco Denims Ltd.(Deb-14%),DEBBXDENIM,91433,1995,A,Debenture,Debenture,N,2025-06-30,,NULL,NULL,-
+107,2025-09-21 00:03:58.323386,2025-09-21 00:03:58.323386,Active,Beximco Fisheries Ltd.(Deb-14%),DEBBXFISH,91273,1994,A,Debenture,Debenture,N,2025-06-30,,NULL,NULL,-
+108,2025-09-21 00:03:59.351886,2025-09-21 00:03:59.351886,Active,Beximco Knitting Ltd.(Deb-14%),DEBBXKNI,91422,1994,A,Debenture,Debenture,N,2025-06-30,,NULL,NULL,-
+109,2025-09-21 00:04:00.382292,2025-09-21 00:04:00.382292,Active,Beximco Textiles Ltd.(Deb-14%),DEBBXTEX,91431,1995,A,Debenture,Debenture,N,2025-06-30,,NULL,NULL,-
+110,2025-09-21 00:04:01.408444,2025-09-21 00:04:01.408444,Active,Delta Life Insurance Company Ltd.,DELTALIFE,25716,1995,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,"The company has stated that it has revised the list of Sponsor, in the share holding position of Sponsors/Directors/Promoters for the month June, 2019, under Regulation 2(1)(r) of Dhaka Stock Exchange Ltd."
+111,2025-09-21 00:04:02.430327,2025-09-21 00:04:02.430327,Active,Delta Spinners Ltd.,DELTASPINN,17427,1995,Z,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,"1.TK 387,115,202 Revaluation Reserve has been added to Reserve & Surplus."
+112,2025-09-21 00:04:03.451639,2025-09-21 00:04:03.451639,Active,Dhaka Electric Supply Company Ltd.,DESCO,15307,2006,A,Fuel & Power,Equity,Y,2025-06-30,Active,NULL,NULL,-
+113,2025-09-21 00:04:04.476433,2025-09-21 00:04:04.476433,Active,Deshbandhu Polymer Limited,DESHBANDHU,13229,2011,B,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 464,403,759 Revaluation Reserve has been added to Reserve & Surplus."
+114,2025-09-21 00:04:05.501046,2025-09-21 00:04:05.501046,Active,Desh General Insurance Company Limited,DGIC,25750,2021,B,Insurance,Equity,Y,2025-12-31,Active,2021-03-29,NULL,-
+115,2025-09-21 00:04:06.528646,2025-09-21 00:04:06.528646,Active,Dhaka Bank PLC.,DHAKABANK,11118,2000,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+116,2025-09-21 00:04:07.561754,2025-09-21 00:04:07.561754,Active,Dhaka Insurance Limited,DHAKAINS,25744,2010,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,"TK 426,680,577 Revaluation Reserve has been added to Reserve & Surplus."
+117,2025-09-21 00:04:08.588166,2025-09-21 00:04:08.588166,Active,Dominage Steel Building Systems Limited,DOMINAGE,13249,2020,B,Engineering,Equity,Y,2025-06-30,Active,2020-12-02,NULL,-
+118,2025-09-21 00:04:09.615949,2025-09-21 00:04:09.615949,Active,Doreen Power Generations and Systems Limited,DOREENPWR,15319,2016,A,Fuel & Power,Equity,Y,2025-06-30,Active,2016-04-06,NULL,"TK 112,723,917 Revaluation Reserve has been added Reserve & Surplus."
+119,2025-09-21 00:04:10.644101,2025-09-21 00:04:10.644101,Active,Desh Garments Ltd.,DSHGARME,17415,1989,B,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,-
+120,2025-09-21 00:04:11.675548,2025-09-21 00:04:11.675548,Active,Dragon Sweater and Spinning Limited,DSSL,17471,2016,B,Textile,Equity,Y,2025-06-30,Active,2016-03-23,NULL,"Tk. 442,592,078 Revaluation Reserve has been added to Reserve & Surplus"
+121,2025-09-21 00:04:12.70655,2025-09-21 00:04:12.70655,Active,Dulamia Cotton Spinning Mills Ltd.,DULAMIACOT,17416,1989,Z,Textile,Equity,Y,2025-06-30,Operation Shutdown,NULL,NULL,-
+122,2025-09-21 00:04:13.733876,2025-09-21 00:04:13.733876,Active,Dutch-Bangla Bank PLC.,DUTCHBANGL,11121,2001,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,"1. TK 1,766,827,195 Revaluation Reserve has been added to Reserve & Surplus. 2. The company has sent the revised shareholding for June 2025."
+123,2025-09-21 00:04:14.761183,2025-09-21 00:04:14.761183,Active,Eastern Insurance Company Ltd.,EASTERNINS,25705,1994,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,"TK 394,284,126 Revaluation Surplus has been added to Reserve & Surplus."
+124,2025-09-21 00:04:15.792781,2025-09-21 00:04:15.792781,Active,Eastland Insurance PLC.,EASTLAND,25708,1994,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+125,2025-09-21 00:04:16.820964,2025-09-21 00:04:16.820964,Active,Eastern Lubricants Blenders PLC.,EASTRNLUB,15303,1976,A,Fuel & Power,Equity,Y,2025-06-30,Active,NULL,NULL,-
+126,2025-09-21 00:04:17.844442,2025-09-21 00:04:17.844442,Active,Eastern Bank PLC.,EBL,11112,1993,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+127,2025-09-21 00:04:18.875611,2025-09-21 00:04:18.875611,Active,EBL First Mutual Fund,EBL1STMF,12169,2009,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,-
+427,2025-09-21 00:09:27.149645,2025-09-21 00:09:27.149645,Active,,TB15Y0227,88325,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+128,2025-09-21 00:04:19.902096,2025-09-21 00:04:19.902096,Active,EBL NRB Mutual Fund,EBLNRBMF,12186,2011,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,-
+129,2025-09-21 00:04:20.931746,2025-09-21 00:04:20.931746,Active,Eastern Cables Ltd.,ECABLES,13206,1986,B,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,"TK. 8,816,898,675 Revaluation Reserve has been added Reserve & Surplus."
+130,2025-09-21 00:04:21.962864,2025-09-21 00:04:21.962864,Active,eGeneration PLC.,EGEN,22652,2021,A,IT Sector,Equity,Y,2025-06-30,Active,2021-02-23,NULL,-
+131,2025-09-21 00:04:22.985344,2025-09-21 00:04:22.985344,Active,Eastern Housing Limited,EHL,20620,1994,A,Services & Real Estate,Equity,Y,2025-06-30,Active,NULL,NULL,"1. TK 3,873,931,511 Revaluation Reserve has been added to Reserve & Surplus."
+132,2025-09-21 00:04:24.013792,2025-09-21 00:04:24.013792,Active,Express Insurance Limited,EIL,25748,2020,B,Insurance,Equity,Y,2025-12-31,,2020-08-24,NULL,"TK 103,715,599 Revaluation Reserve has been added to Reserve & Surplus."
+133,2025-09-21 00:04:25.040914,2025-09-21 00:04:25.040914,Active,Emerald Oil Industries Ltd.,EMERALDOIL,14295,2014,Z,Food & Allied,Equity,Y,2025-06-30,Operation Shutdown,2014-03-19,NULL,-
+134,2025-09-21 00:04:26.068276,2025-09-21 00:04:26.068276,Active,Envoy Textiles Limited,ENVOYTEX,17455,2012,A,Textile,Equity,Y,2025-06-30,Active,2012-12-09,NULL,"TK 3,549,224,616 Revaluation Reserve has been added to Reserve & Surplus."
+135,2025-09-21 00:04:27.094784,2025-09-21 00:04:27.094784,Active,Energypac Power Generation PLC.,EPGL,15322,2021,B,Fuel & Power,Equity,Y,2025-06-30,Active,2021-01-19,NULL,"TK 2,263,887,124 Revaluation Reserve has been added to Reserve & Surplus."
+136,2025-09-21 00:04:28.119294,2025-09-21 00:04:28.119294,Active,Esquire Knit Composite PLC,ESQUIRENIT,17481,2019,A,Textile,Equity,Y,2025-06-30,Active,2019-04-09,NULL,"1. TK. 3,739,289,135 Revaluation Reserve has been added to Reserve & Surplus."
+137,2025-09-21 00:04:29.146375,2025-09-21 00:04:29.146375,Active,Evince Textiles Limited,ETL,17472,2016,B,Textile,Equity,Y,2025-06-30,Active,2016-07-17,NULL,"1. TK 326,564,404 Revaluation Reserve has been added to Reserve & Surplus. BSEC has given Consent to Evince Textiles Limited for raising of paid-up capital  by issuing 792,000 nos. of ordinary shares @Tk. 10/- each  to Shareholders of Evitex Fashions Limited in accordance with the Securities and Exchange  Commission (Issue of Capital) Rules, 2001 as per the Scheme of amalgamation approved by the shareholders and the Honorable High Court Division of the Supreme Court of Bangladesh."
+138,2025-09-21 00:04:30.178773,2025-09-21 00:04:30.178773,Active,EXIM Bank 1st Mutual Fund,EXIM1STMF,12194,2013,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,2013-07-16,NULL,Data have been provided as per company prospectus
+139,2025-09-21 00:04:31.207433,2025-09-21 00:04:31.207433,Active,Export Import (Exim) Bank of Bangladesh PLC.,EXIMBANK,11129,2004,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+140,2025-09-21 00:04:32.230923,2025-09-21 00:04:32.230923,Active,Familytex (BD) Limited,FAMILYTEX,17457,2013,Z,Textile,Equity,Y,2025-06-30,Operation Shutdown,2013-06-18,NULL,-
+141,2025-09-21 00:04:33.261356,2025-09-21 00:04:33.261356,Active,Far Chemical Industries Limited,FARCHEM,18490,2014,B,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2014-07-08,NULL,-
+142,2025-09-21 00:04:34.286424,2025-09-21 00:04:34.286424,Active,Fareast Finance & Investment Limited,FAREASTFIN,28023,2013,Z,Financial Institutions,Equity,Y,2025-12-31,Active,2013-09-17,NULL,"TK. 79,495,313 Revaluation Reserve has been added to Reserve & Surplus."
+143,2025-09-21 00:04:35.312459,2025-09-21 00:04:35.312459,Active,Fareast Islami Life Insurance Co. Ltd.,FAREASTLIF,25725,2005,Z,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,"As per company’s reporting for the month of May 2025, Tradenext International Ltd. and Jupitar Business Ltd. (holding 9.91% & 9.90% shares respectively) are no more Directors in the company."
+144,2025-09-21 00:04:36.343268,2025-09-21 00:04:36.343268,Active,FAS Finance & Investment Limited,FASFIN,11146,2008,Z,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,"1. TK. 144,908,888 Revaluation Reserve has been added to Reserve & Surplus."
+145,2025-09-21 00:04:37.373801,2025-09-21 00:04:37.373801,Active,First Bangladesh Fixed Income Fund,FBFIF,12191,2012,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,-
+146,2025-09-21 00:04:38.4053,2025-09-21 00:04:38.4053,Active,Federal Insurance PLC,FEDERALINS,25713,1995,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,"TK  17,091,219 Revaluation Reserve has been added to Reserve & Surplus."
+147,2025-09-21 00:04:39.437924,2025-09-21 00:04:39.437924,Active,Far East Knitting & Dyeing Industries PLC.,FEKDIL,17462,2014,A,Textile,Equity,Y,2025-06-30,Active,2014-08-28,NULL,"1. TK 697,767,283 Revaluation Reserve has been added to Reserve & Surplus."
+148,2025-09-21 00:04:40.463841,2025-09-21 00:04:40.463841,Active,Fine Foods Limited,FINEFOODS,14292,2002,A,Food & Allied,Equity,Y,2025-06-30,Active,NULL,NULL,-
+149,2025-09-21 00:04:41.493261,2025-09-21 00:04:41.493261,Active,First Finance Limited,FIRSTFIN,11124,2003,Z,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,-
+150,2025-09-21 00:04:42.527354,2025-09-21 00:04:42.527354,Active,First Security Islami Bank PLC.,FIRSTSBANK,11147,2008,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,"TK  2,843,074,725 Revaluation Reserve has been added to Reserve & Surplus."
+151,2025-09-21 00:04:43.557194,2025-09-21 00:04:43.557194,Active,Fortune Shoes Limited,FORTUNE,23637,2016,Z,Tannery Industries,Equity,Y,2025-06-30,Active,2016-10-20,NULL,-
+152,2025-09-21 00:04:44.585137,2025-09-21 00:04:44.585137,Active,Fu-Wang Ceramic Industries Ltd.,FUWANGCER,24632,1998,B,Ceramics Sector,Equity,Y,2025-06-30,Active,NULL,NULL,-
+153,2025-09-21 00:04:45.608224,2025-09-21 00:04:45.608224,Active,Fu Wang Food Ltd.,FUWANGFOOD,14286,2000,B,Food & Allied,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 169,109,648 Revaluation Reserve has been added to Reserve & Surplus."
+154,2025-09-21 00:04:46.629346,2025-09-21 00:04:46.629346,Active,GBB Power Ltd.,GBBPOWER,15315,2012,Z,Fuel & Power,Equity,Y,2025-06-30,Operation Shutdown,2012-06-13,NULL,-
+155,2025-09-21 00:04:47.654298,2025-09-21 00:04:47.654298,Active,Gemini Sea Food PLC,GEMINISEA,14262,1985,A,Food & Allied,Equity,Y,2025-06-30,Active,NULL,NULL,-
+156,2025-09-21 00:04:48.683271,2025-09-21 00:04:48.683271,Active,Genex Infosys PLC,GENEXIL,22650,2019,Z,IT Sector,Equity,Y,2025-06-30,Active,2019-02-06,NULL,-
+157,2025-09-21 00:04:49.713953,2025-09-21 00:04:49.713953,Active,Generation Next Fashions Limited,GENNEXT,17454,2012,Z,Textile,Equity,Y,2025-06-30,Operation Shutdown,2012-12-05,NULL,"1. TK 375,156,284 Revaluation Reserve has been added to Reserve & Surplus."
+158,2025-09-21 00:04:50.742856,2025-09-21 00:04:50.742856,Active,Golden Harvest Agro Industries Ltd.,GHAIL,14294,2013,B,Food & Allied,Equity,Y,2025-06-30,Active,2013-03-04,NULL,"TK 215,304,,188 Revaluation Reserve has been added to Reserve & Surplus."
+159,2025-09-21 00:04:51.77467,2025-09-21 00:04:51.77467,Active,Global Heavy Chemicals Limited,GHCL,18485,2013,Z,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2013-03-06,NULL,"1. TK 1,464,644,749 Revaluation Reserve has been added to Reserve & Surplus."
+160,2025-09-21 00:04:52.803078,2025-09-21 00:04:52.803078,Active,Global Islami Bank PLC,GIB,11153,2022,Z,Bank,Equity,Y,2025-12-31,Active,2022-11-16,NULL,-
+161,2025-09-21 00:04:53.827262,2025-09-21 00:04:53.827262,Active,ICB AMCL CMSF Golden Jubilee Mutual Fund,GLDNJMF,12204,2022,A,Mutual Funds,Mutual Funds,Y,2025-12-31,,2022-09-21,NULL,-
+162,2025-09-21 00:04:54.856621,2025-09-21 00:04:54.856621,Active,Global Insurance PLC,GLOBALINS,25723,2005,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+163,2025-09-21 00:04:55.882481,2025-09-21 00:04:55.882481,Active,Golden Son Ltd.,GOLDENSON,13226,2007,B,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,"1. TK. 293,351,010 Revaluation Reserve has been added to Reserve & Surplus. 2. Company has sent copy of REVISED Shareholding report for the month of January 2025 vide their letter dated January 19, 2025."
+164,2025-09-21 00:04:56.911135,2025-09-21 00:04:56.911135,Active,Grameenphone Ltd.,GP,27001,2009,A,Telecommunication,Equity,Y,2025-12-31,Active,NULL,NULL,-
+428,2025-09-21 00:09:28.175055,2025-09-21 00:09:28.175055,Active,,TB15Y0228,88347,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+165,2025-09-21 00:04:57.941377,2025-09-21 00:04:57.941377,Active,GPH Ispat Ltd.,GPHISPAT,13230,2012,A,Engineering,Equity,Y,2025-06-30,Active,2012-04-19,NULL,"TK 15,053,,604,444 Revaluation Reserve has been added Reserve & Surplus."
+166,2025-09-21 00:04:58.969802,2025-09-21 00:04:58.969802,Active,GQ Ball Pen Industries Ltd.,GQBALLPEN,99605,1986,B,Miscellaneous,Equity,Y,2025-06-30,,NULL,NULL,"TK 450,275,054 Revaluation Reserve has been added to Reserve & Surplus."
+167,2025-09-21 00:04:59.994204,2025-09-21 00:04:59.994204,Active,Grameen One : Scheme Two,GRAMEENS2,12167,2008,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,-
+168,2025-09-21 00:05:01.019076,2025-09-21 00:05:01.019076,Active,Green Delta Mutual Fund,GREENDELMF,12179,2010,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,-
+169,2025-09-21 00:05:02.043336,2025-09-21 00:05:02.043336,Active,Green Delta Insurance PLC.,GREENDELT,25702,1989,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,"Tk. 1,007,618,225 revaluation reserve has been added Reserve & Surplus."
+170,2025-09-21 00:05:03.078084,2025-09-21 00:05:03.078084,Active,GSP Finance Company (Bangladesh) PLC.,GSPFINANCE,11149,2012,Z,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,"1. TK 2,096,001,242 Revaluation Reserve has been added to Reserve & Surplus. 2. Dr. ATM Shamsul Huda, the Nominated Director of the Company, who was nominated by Tai Ping Asian Investment Ltd. passed away on July 5, 2025. Therefore, the position of Nominated Director is currently vacant until Tai Ping Asian Investment  Ltd. nominates a new person as Director."
+171,2025-09-21 00:05:04.104371,2025-09-21 00:05:04.104371,Active,Hakkani Pulp & Paper Mills PLC.,HAKKANIPUL,19510,2001,B,Paper & Printing,Equity,Y,2025-06-30,Active,NULL,NULL,"TK. 241,697,668 Revaluation Reserve has been added to Reserve & Surplus."
+172,2025-09-21 00:05:05.13199,2025-09-21 00:05:05.13199,Active,Hami Industries PLC,HAMI,18474,1996,Z,Miscellaneous,Equity,Y,2025-06-30,Active,NULL,NULL,-
+173,2025-09-21 00:05:06.160149,2025-09-21 00:05:06.160149,Active,Heidelberg Materials Bangladesh PLC.,HEIDELBCEM,21614,1989,A,Cement,Equity,Y,2025-12-31,Active,NULL,NULL,-
+174,2025-09-21 00:05:07.198332,2025-09-21 00:05:07.198332,Active,Hamid Fabrics PLC,HFL,17464,2014,Z,Textile,Equity,Y,2025-06-30,Active,2014-12-04,NULL,"1. TK 618,482,066 Revaluation Reserve has been added to Reserve & Surplus."
+175,2025-09-21 00:05:08.2257,2025-09-21 00:05:08.2257,Active,H.R.Textile Ltd.,HRTEX,17442,1997,Z,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 649,179,158 Revaluation Reserve has been added to Reserve & Surplus."
+176,2025-09-21 00:05:09.256156,2025-09-21 00:05:09.256156,Active,Hwa Well Textiles (BD) PLC.,HWAWELLTEX,17461,2014,A,Textile,Equity,Y,2025-06-30,Active,2014-05-14,NULL,"1. TK 304,421,733 Revaluation Reserve has been added to Reserve & Surplus."
+177,2025-09-21 00:05:10.280713,2025-09-21 00:05:10.280713,Active,IBBL 2nd Perpetual Mudaraba Bond,IBBL2PBOND,26006,2021,N,Corporate Bond,Corporate Bond,Y,2025-12-31,,2021-12-23,NULL,-
+178,2025-09-21 00:05:11.307494,2025-09-21 00:05:11.307494,Active,IBBL Mudaraba Perpetual Bond,IBBLPBOND,26001,2007,A,Corporate Bond,Corporate Bond,Y,2025-12-31,,NULL,NULL,-
+179,2025-09-21 00:05:12.33257,2025-09-21 00:05:12.33257,Active,The IBN SINA  Pharmaceutical Industry PLC,IBNSINA,18464,1989,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,NULL,NULL,-
+180,2025-09-21 00:05:13.36128,2025-09-21 00:05:13.36128,Active,Indo-Bangla Pharmaceuticals Limited,IBP,18494,2018,B,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2018-10-18,NULL,-
+181,2025-09-21 00:05:14.389949,2025-09-21 00:05:14.389949,Active,Investment Corporation Of Bangladesh,ICB,12151,1977,B,Financial Institutions,Equity,Y,2025-06-30,Active,NULL,NULL,-
+182,2025-09-21 00:05:15.417696,2025-09-21 00:05:15.417696,Active,ICB AMCL Third NRB Mutual Fund,ICB3RDNRB,12177,2010,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,-
+183,2025-09-21 00:05:16.4504,2025-09-21 00:05:16.4504,Active,ICB AMCL First Agrani Bank Mutual Fund,ICBAGRANI1,12201,2017,A,Mutual Funds,Mutual Funds,Y,2025-06-30,,2017-10-08,NULL,-
+184,2025-09-21 00:05:17.477499,2025-09-21 00:05:17.477499,Active,ICB AMCL Second Mutual Fund,ICBAMCL2ND,12170,2009,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,-
+185,2025-09-21 00:05:18.507478,2025-09-21 00:05:18.507478,Active,ICB Employees Provident MF 1: Scheme 1,ICBEPMF1S1,12171,2009,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,-
+186,2025-09-21 00:05:19.535802,2025-09-21 00:05:19.535802,Active,ICB Islamic Bank Limited,ICBIBANK,11110,1990,Z,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+187,2025-09-21 00:05:20.561005,2025-09-21 00:05:20.561005,Active,ICB AMCL Sonali Bank Limited 1st Mutual Fund,ICBSONALI1,12193,2013,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,2013-06-12,NULL,Data has been provided as per audited accounts
+188,2025-09-21 00:05:21.589532,2025-09-21 00:05:21.589532,Active,Islami Commercial Insurance PLC.,ICICL,25756,2022,A,Insurance,Equity,Y,2025-12-31,,2022-12-18,NULL,"1. TK. 105,604,768 Revaluation Reserve has been added to Reserve & Surplus."
+189,2025-09-21 00:05:22.616745,2025-09-21 00:05:22.616745,Active,IDLC Finance PLC.,IDLC,11111,1992,A,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,-
+190,2025-09-21 00:05:23.644716,2025-09-21 00:05:23.644716,Active,IFAD Autos PLC.,IFADAUTOS,13237,2015,B,Engineering,Equity,Y,2025-06-30,Active,2015-02-05,NULL,"1.TK 844,130,672 Revaluation Reserve has been added to Reserve & Surplus."
+191,2025-09-21 00:05:24.674103,2025-09-21 00:05:24.674103,Active,IFIC Bank PLC,IFIC,11103,1986,B,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,"1. TK. 138,155,094 Revaluation Reserve has been added to Reserve & Surplus."
+192,2025-09-21 00:05:25.705437,2025-09-21 00:05:25.705437,Active,IFIC Bank 1st Mutual Fund,IFIC1STMF,12175,2010,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,-
+193,2025-09-21 00:05:26.734252,2025-09-21 00:05:26.734252,Active,IFIL Islamic Mutual Fund-1,IFILISLMF1,12181,2010,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,-
+194,2025-09-21 00:05:27.763782,2025-09-21 00:05:27.763782,Active,International Leasing & Financial Services Limited,ILFSL,11143,2007,Z,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,-
+195,2025-09-21 00:05:28.795909,2025-09-21 00:05:28.795909,Active,Index Agro Industries Limited,INDEXAGRO,99643,2021,A,Miscellaneous,Equity,Y,2025-06-30,Active,2021-04-07,NULL,"TK 495,425,715 Revaluation Reserve has been added Reserve & Surplus."
+196,2025-09-21 00:05:29.825195,2025-09-21 00:05:29.825195,Active,Intech Limited,INTECH,22644,2002,B,IT Sector,Equity,Y,2025-06-30,Active,NULL,NULL,-
+197,2025-09-21 00:05:30.851915,2025-09-21 00:05:30.851915,Active,Intraco Refueling Station PLC,INTRACO,15320,2018,B,Fuel & Power,Equity,Y,2025-06-30,Active,2018-05-17,NULL,-
+198,2025-09-21 00:05:31.884904,2025-09-21 00:05:31.884904,Active,IPDC Finance PLC.,IPDC,11137,2006,A,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,"TK 290,414,727 Revaluation Reserve has been added to Reserve & Surplus"
+199,2025-09-21 00:05:32.91111,2025-09-21 00:05:32.91111,Active,Islami Bank Bangladesh PLC.,ISLAMIBANK,11104,1985,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+200,2025-09-21 00:05:33.934095,2025-09-21 00:05:33.934095,Active,Islamic Finance & Investment PLC.,ISLAMICFIN,11133,2005,Z,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,-
+201,2025-09-21 00:05:34.962079,2025-09-21 00:05:34.962079,Active,Islami Insurance Bangladesh Limited,ISLAMIINS,25742,2009,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+202,2025-09-21 00:05:35.987208,2025-09-21 00:05:35.987208,Active,Information Services Network Ltd.,ISNLTD,22641,2002,B,IT Sector,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 19,670,875 Revaluation Surplus has been added to Reserve."
+203,2025-09-21 00:05:37.016111,2025-09-21 00:05:37.016111,Active,IT Consultants PLC.,ITC,22648,2016,A,IT Sector,Equity,Y,2025-06-30,Active,2016-01-10,NULL,"1. TK 165,072,293 Revaluation Reserve has been added to Reserve & Surplus."
+204,2025-09-21 00:05:38.049327,2025-09-21 00:05:38.049327,Active,Jamuna Bank PLC.,JAMUNABANK,11134,2006,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+205,2025-09-21 00:05:39.080231,2025-09-21 00:05:39.080231,Active,Jamuna Oil Company Limited,JAMUNAOIL,15309,2007,A,Fuel & Power,Equity,Y,2025-06-30,Active,NULL,NULL,-
+206,2025-09-21 00:05:40.103752,2025-09-21 00:05:40.103752,Active,Janata Insurance PLC,JANATAINS,25706,1994,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+207,2025-09-21 00:05:41.127713,2025-09-21 00:05:41.127713,Active,JMI Hospital Requisite Manufacturing Limited,JHRML,99644,2022,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2022-03-31,NULL,-
+208,2025-09-21 00:05:42.156501,2025-09-21 00:05:42.156501,Active,JMI Syringes & Medical Devices Ltd.,JMISMDL,18487,2013,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2013-06-19,NULL,"1. TK 358,610,853 Revaluation Reserve has been added to Reserve & Surplus."
+209,2025-09-21 00:05:43.186571,2025-09-21 00:05:43.186571,Active,Jute Spinners Ltd.,JUTESPINN,16355,1984,Z,Jute,Equity,Y,2025-06-30,Active,NULL,NULL,-
+210,2025-09-21 00:05:44.213342,2025-09-21 00:05:44.213342,Active,Karnaphuli Insurance PLC,KARNAPHULI,25710,1995,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+211,2025-09-21 00:05:45.244466,2025-09-21 00:05:45.244466,Active,Kay & Que (Bangladesh) Ltd.,KAY&QUE,13222,1996,B,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 441,279,541 Revaluation Surplus has been added to Reserve."
+212,2025-09-21 00:05:46.272451,2025-09-21 00:05:46.272451,Active,Khan Brothers PP Woven Bag Industries Limited,KBPPWBIL,99639,2014,B,Miscellaneous,Equity,Y,2025-06-30,Active,2014-11-18,NULL,"1. TK 88,494,066 Revaluation Reserve has been added to Reserve & Surplus."
+213,2025-09-21 00:05:47.296388,2025-09-21 00:05:47.296388,Active,KDS Accessories Limited,KDSALTD,13240,2015,A,Engineering,Equity,Y,2025-06-30,Active,2015-10-15,NULL,"TK 214,391,703 Revaluation Reserve has been added to Reserve & Surplus."
+214,2025-09-21 00:05:48.329329,2025-09-21 00:05:48.329329,Active,Keya Cosmetics Ltd.,KEYACOSMET,18477,2001,Z,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 468,576 Revaluation Reserve has been added to Reserve & Surplus."
+215,2025-09-21 00:05:49.354947,2025-09-21 00:05:49.354947,Active,Kohinoor Chemical Company (Bangladesh) Ltd.,KOHINOOR,18463,1988,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,NULL,NULL,-
+216,2025-09-21 00:05:50.381914,2025-09-21 00:05:50.381914,Active,Khulna Power Company Limited,KPCL,15312,2010,Z,Fuel & Power,Equity,Y,2025-06-30,Operation Shutdown,NULL,NULL,-
+217,2025-09-21 00:05:51.409222,2025-09-21 00:05:51.409222,Active,Khulna Printing & Packaging Limited,KPPL,19511,2014,Z,Paper & Printing,Equity,Y,2025-06-30,Operation Shutdown,2014-08-18,NULL,"TK 128,007,991 Revaluation Reserve has been added to Reserve & Surplus."
+218,2025-09-21 00:05:52.437722,2025-09-21 00:05:52.437722,Active,Kattali Textile Limited,KTL,17480,2018,B,Textile,Equity,Y,2025-06-30,Active,2018-11-12,NULL,-
+219,2025-09-21 00:05:53.469083,2025-09-21 00:05:53.469083,Active,LankaBangla Finance PLC.,LANKABAFIN,11135,2006,A,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,-
+220,2025-09-21 00:05:54.496086,2025-09-21 00:05:54.496086,Active,Legacy Footwear Ltd.,LEGACYFOOT,23636,2000,B,Tannery Industries,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 115,393,669 Revaluation Reserve has been added to Reserve & Surplus."
+221,2025-09-21 00:05:55.51663,2025-09-21 00:05:55.51663,Active,LafargeHolcim Bangladesh PLC.,LHB,21643,2003,A,Cement,Equity,Y,2025-12-31,Active,NULL,NULL,-
+222,2025-09-21 00:05:56.545378,2025-09-21 00:05:56.545378,Active,Libra Infusions Limited,LIBRAINFU,18471,1994,Z,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,NULL,NULL,"Tk. 1,777,589,592 has been added to shareholders equity representing Revaluation Surplus."
+223,2025-09-21 00:05:57.574454,2025-09-21 00:05:57.574454,Active,Linde Bangladesh Limited,LINDEBD,15301,1976,A,Fuel & Power,Equity,Y,2025-12-31,Active,NULL,NULL,Annual EPS figure (for the year December 2024) 421.940 is including  extra-ordinary income and 24.920 is excluding extra-ordinary income.
+224,2025-09-21 00:05:58.602446,2025-09-21 00:05:58.602446,Active,Taufika Foods and Lovello Ice-cream PLC,LOVELLO,14296,2021,A,Food & Allied,Equity,Y,2025-06-30,Active,2021-02-10,NULL,-
+225,2025-09-21 00:05:59.63259,2025-09-21 00:05:59.63259,Active,Lub-rref (Bangladesh) Limited,LRBDL,15323,2021,Z,Fuel & Power,Equity,Y,2025-06-30,Active,2021-03-09,NULL,"TK. 579,455,285 Revaluation Reserve has been added Reserve & Surplus."
+226,2025-09-21 00:06:00.665921,2025-09-21 00:06:00.665921,Active,LR Global Bangladesh Mutual Fund One,LRGLOBMF1,12188,2011,A,Mutual Funds,Mutual Funds,Y,2025-09-30,Active,NULL,NULL,-
+227,2025-09-21 00:06:01.69467,2025-09-21 00:06:01.69467,Active,Magura Multiplex PLC.,MAGURAPLEX,19506,1990,A,Paper & Printing,Equity,Y,2025-06-30,Active,2021-06-13,NULL,"TK 1,018,775,385 Revaluation Reserve has been added Reserve & Surplus"
+228,2025-09-21 00:06:02.719307,2025-09-21 00:06:02.719307,Active,Maksons Spinning Mills PLC.,MAKSONSPIN,17448,2009,Z,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 334,684,096 Revaluation Reserve has been added Reserve & Surplus."
+229,2025-09-21 00:06:03.742441,2025-09-21 00:06:03.742441,Active,Malek Spinning Mills PLC.,MALEKSPIN,17451,2010,A,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 3,264,817,970 Revaluation Surplus has been added To Reserve & Surplus."
+230,2025-09-21 00:06:04.76693,2025-09-21 00:06:04.76693,Active,Marico Bangladesh Limited,MARICO,18481,2009,A,Pharmaceuticals & Chemicals,Equity,Y,2025-03-31,Active,NULL,NULL,-
+231,2025-09-21 00:06:05.793077,2025-09-21 00:06:05.793077,Active,Matin Spinning Mills PLC,MATINSPINN,17460,2014,A,Textile,Equity,Y,2025-06-30,Active,2014-04-08,NULL,"1.TK 1,446,111,259 Revaluation Reserve has been added to Reserve & Surplus."
+232,2025-09-21 00:06:06.821651,2025-09-21 00:06:06.821651,Active,MBL 1st Mutual Fund,MBL1STMF,12184,2011,A,Mutual Funds,Mutual Funds,Y,2025-03-31,Active,NULL,NULL,Available Data have been provided as per latest Audited Reports.
+233,2025-09-21 00:06:07.850767,2025-09-21 00:06:07.850767,Active,Mercantile Bank Perpetual Bond,MBPLCPBOND,26014,2023,A,Corporate Bond,Corporate Bond,Y,2025-12-31,,2023-11-21,NULL,-
+234,2025-09-21 00:06:08.87662,2025-09-21 00:06:08.87662,Active,Meghna Condensed Milk Industries Ltd.,MEGCONMILK,14290,2001,Z,Food & Allied,Equity,Y,2025-06-30,Operation Shutdown,NULL,NULL,"TK 1,192,451,561 Revaluation Reserve has been added to Reserve & Surplus"
+235,2025-09-21 00:06:09.903612,2025-09-21 00:06:09.903612,Active,Meghna Cement Mills PLC.,MEGHNACEM,21622,1995,A,Cement,Equity,Y,2025-06-30,Active,NULL,NULL,"1. TK 1,967,210 Revaluation Reserve has been added to Reserve & Surplus."
+236,2025-09-21 00:06:10.933247,2025-09-21 00:06:10.933247,Active,Meghna Insurance Company Limited,MEGHNAINS,25754,2022,A,Insurance,Equity,Y,2025-12-31,Active,2022-06-08,NULL,"1. TK. 3,599,696 Revaluation Reserve has been added to Reserve & Surplus."
+237,2025-09-21 00:06:11.961387,2025-09-21 00:06:11.961387,Active,Meghna Life Insurance PLC,MEGHNALIFE,25726,2005,-,Insurance,Unknown,Y,2025-12-31,Active,NULL,NULL,-
+238,2025-09-21 00:06:12.986031,2025-09-21 00:06:12.986031,Active,Meghna Pet Industries Ltd.,MEGHNAPET,14287,2001,Z,Food & Allied,Equity,Y,2025-06-30,Operation Shutdown,NULL,NULL,"TK. 943,192,706 Revaluation Reserve has been added to Reserve & Surplus."
+239,2025-09-21 00:06:14.008742,2025-09-21 00:06:14.008742,Active,Mercantile Bank PLC.,MERCANBANK,11128,2004,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+240,2025-09-21 00:06:15.03919,2025-09-21 00:06:15.03919,Active,Mercantile Islami Insurance PLC,MERCINS,25721,2004,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+241,2025-09-21 00:06:16.066438,2025-09-21 00:06:16.066438,Active,Metro Spinning Ltd.,METROSPIN,17447,2002,Z,Textile,Equity,Y,2025-06-30,Shutdown for on going BMRE,NULL,NULL,-
+242,2025-09-21 00:06:17.097392,2025-09-21 00:06:17.097392,Active,Mozaffar Hossain Spinning Mills Ltd.,MHSML,17459,2014,B,Textile,Equity,Y,2025-06-30,Active,2014-01-21,NULL,"1.TK 500,545,475 Revaluation Reserve has been added to Reserve & Surplus."
+243,2025-09-21 00:06:18.126013,2025-09-21 00:06:18.126013,Active,MIDAS Financing PLC.,MIDASFIN,11122,2002,Z,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,-
+244,2025-09-21 00:06:19.148896,2025-09-21 00:06:19.148896,Active,Midland Bank PLC.,MIDLANDBNK,11154,2023,B,Bank,Equity,Y,2025-12-31,Active,2023-03-27,NULL,-
+245,2025-09-21 00:06:20.170256,2025-09-21 00:06:20.170256,Active,Miracle Industries Ltd.,MIRACLEIND,99637,2000,Z,Miscellaneous,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 730,312,742 Revaluation Reserve has been added to Reserve & Surplus."
+246,2025-09-21 00:06:21.19949,2025-09-21 00:06:21.19949,Active,Mir Akhter Hossain Limited,MIRAKHTER,13250,2021,A,Engineering,Equity,Y,2025-06-30,Active,2021-02-02,NULL,"TK 107,539,881 Revaluation Reserve has been added Reserve & Surplus."
+247,2025-09-21 00:06:22.227606,2025-09-21 00:06:22.227606,Active,Mithun Knitting and Dyeing Ltd.,MITHUNKNIT,17424,1994,Z,Textile,Equity,Y,2025-06-30,Factory operation suspended,NULL,NULL,"The Company informed that (1) Due to suspension of factory operation, the EPS has been null Since 2021.  (2) BSEC has formed a  committee on 19.09.2022; It is not possible to disclose the NAV of the Company before a final report of the enquiry committee recoinniended by BSEC has been submitted."
+248,2025-09-21 00:06:23.257097,2025-09-21 00:06:23.257097,Active,MJL Bangladesh PLC.,MJLBD,15314,2011,A,Fuel & Power,Equity,Y,2025-06-30,Active,NULL,NULL,-
+249,2025-09-21 00:06:24.283834,2025-09-21 00:06:24.283834,Active,M.L. Dyeing Limited,MLDYEING,17479,2018,B,Textile,Equity,Y,2025-06-30,Active,2018-09-17,NULL,-
+250,2025-09-21 00:06:25.306171,2025-09-21 00:06:25.306171,Active,Monno Agro & General Machinery Limited,MONNOAGML,13209,1982,A,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 432,590,019 Revaluation Reserve has been added Reserve & Surplus."
+251,2025-09-21 00:06:26.340039,2025-09-21 00:06:26.340039,Active,Monno Ceramic Industries Ltd.,MONNOCERA,24606,1983,B,Ceramics Sector,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 2,364,752,378 Revaluation Reserve has been added Reserve & Surplus."
+252,2025-09-21 00:06:27.370605,2025-09-21 00:06:27.370605,Active,Monno Fabrics Limited,MONNOFABR,17439,1996,B,Textile,Equity,Y,2025-06-30,Active,2021-06-13,NULL,"TK. 4,063,575,356 Revaluation Reserve has been added to Reserve & Surplus."
+253,2025-09-21 00:06:28.396721,2025-09-21 00:06:28.396721,Active,Monospool Bangladesh PLC,MONOSPOOL,19505,1989,A,Paper & Printing,Equity,Y,2025-06-30,Active,2021-06-13,NULL,"1. TK 268,677,021 Revaluation Reserve has been added to Reserve & Surplus."
+254,2025-09-21 00:06:29.423613,2025-09-21 00:06:29.423613,Active,Meghna Petroleum Limited,MPETROLEUM,15310,2007,A,Fuel & Power,Equity,Y,2025-06-30,Active,NULL,NULL,-
+255,2025-09-21 00:06:30.449291,2025-09-21 00:06:30.449291,Active,Mutual Trust Bank PLC,MTB,11123,2003,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+256,2025-09-21 00:06:31.474874,2025-09-21 00:06:31.474874,Active,Mutual Trust Bank Perpetual Bond,MTBPBOND,26015,2023,A,Corporate Bond,Corporate Bond,Y,2025-12-31,,2023-12-06,NULL,-
+257,2025-09-21 00:06:32.498085,2025-09-21 00:06:32.498085,Active,Nahee Aluminum Composite Panel PLC.,NAHEEACP,13244,2017,B,Engineering,Equity,Y,2025-06-30,Active,2017-12-24,NULL,-
+258,2025-09-21 00:06:33.521907,2025-09-21 00:06:33.521907,Active,National Life Insurance PLC,NATLIFEINS,25712,1995,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+259,2025-09-21 00:06:34.54995,2025-09-21 00:06:34.54995,Active,Navana CNG Limited,NAVANACNG,13228,2009,Z,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,-
+260,2025-09-21 00:06:35.578373,2025-09-21 00:06:35.578373,Active,Navana Pharmaceuticals PLC,NAVANAPHAR,18497,2022,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2022-10-18,NULL,-
+261,2025-09-21 00:06:36.605108,2025-09-21 00:06:36.605108,Active,National Bank Ltd.,NBL,11105,1984,Z,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+262,2025-09-21 00:06:37.632412,2025-09-21 00:06:37.632412,Active,National Credit and Commerce Bank PLC.,NCCBANK,11119,2000,A,Bank,Equity,Y,2025-12-31,Active,2000-05-28,NULL,"TK 533,717,079 Revaluation Reserve has been added to Reserve & Surplus."
+263,2025-09-21 00:06:38.663422,2025-09-21 00:06:38.663422,Active,NCCBL Mutual Fund-1,NCCBLMF1,12192,2012,A,Mutual Funds,Mutual Funds,Y,2025-12-31,Active,NULL,NULL,-
+264,2025-09-21 00:06:39.689951,2025-09-21 00:06:39.689951,Active,New Line Clothings Limited,NEWLINE,17482,2019,Z,Textile,Equity,Y,2025-06-30,Operation/Production closed.,2019-05-27,NULL,"TK 365,551,656 Revaluation Reserve has been added to Reserve & Surplus."
+265,2025-09-21 00:06:40.717248,2025-09-21 00:06:40.717248,Active,National Feed Mill Limited,NFML,99640,2015,Z,Miscellaneous,Equity,Y,2025-06-30,Active,2015-01-19,NULL,-
+266,2025-09-21 00:06:41.746814,2025-09-21 00:06:41.746814,Active,National Housing Finance PLC,NHFIL,20623,2009,A,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,-
+267,2025-09-21 00:06:42.773412,2025-09-21 00:06:42.773412,Active,Nitol Insurance Co. Ltd.,NITOLINS,25727,2005,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+268,2025-09-21 00:06:43.803697,2025-09-21 00:06:43.803697,Active,Northern Jute Manufacturing Co. Ltd.,NORTHERN,16357,1994,Z,Jute,Equity,Y,2025-06-30,Operation Shutdown,NULL,NULL,"1.TK 213,141,574 Revaluation Reserve has been added to Reserve & Surplus."
+269,2025-09-21 00:06:44.830073,2025-09-21 00:06:44.830073,Active,Northern Islami Insurance PLC.,NORTHRNINS,25738,2008,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,"TK 117,105,121 Revaluation Reserve has been added to Reserve & Surplus."
+270,2025-09-21 00:06:45.859914,2025-09-21 00:06:45.859914,Active,National Polymer Industries PLC.,NPOLYMER,13469,1993,A,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 496,260,922 Revaluation Reserve has been added to Reserve & Surplus."
+271,2025-09-21 00:06:46.885401,2025-09-21 00:06:46.885401,Active,NRB Bank PLC.,NRBBANK,11155,2024,A,Bank,Equity,Y,2025-12-31,Active,2024-02-27,NULL,Dissolving the post of directorship of six (6) shareholder by Bangladesh Bank.
+272,2025-09-21 00:06:47.909602,2025-09-21 00:06:47.909602,Active,NRBC Bank PLC.,NRBCBANK,11150,2021,A,Bank,Equity,Y,2025-12-31,Active,2021-03-22,NULL,"TK 39,446,961 Revaluation Reserve has been added to Reserve & Surplus."
+273,2025-09-21 00:06:48.938555,2025-09-21 00:06:48.938555,Active,National Tea Company Ltd.,NTC,14263,1979,Z,Food & Allied,Equity,Y,2025-06-30,Active,NULL,NULL,-
+274,2025-09-21 00:06:49.965079,2025-09-21 00:06:49.965079,Active,National Tubes Limited,NTLTUBES,13218,1989,B,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 4,397,987,018 Revaluation Surplus has been added to Reserve & Surplus."
+275,2025-09-21 00:06:50.991159,2025-09-21 00:06:50.991159,Active,Nurani Dyeing & Sweater Limited,NURANI,17475,2017,Z,Textile,Equity,Y,2025-06-30,Operation Shutdown,2017-06-01,NULL,-
+276,2025-09-21 00:06:52.015285,2025-09-21 00:06:52.015285,Active,Olympic Accessories Limited,OAL,13239,2015,Z,Engineering,Equity,Y,2025-06-30,Active,2015-06-25,NULL,-
+277,2025-09-21 00:06:53.043065,2025-09-21 00:06:53.043065,Active,Oimex Electrode Limited,OIMEX,13243,2017,B,Engineering,Equity,Y,2025-06-30,Active,2017-11-06,NULL,-
+278,2025-09-21 00:06:54.067772,2025-09-21 00:06:54.067772,Active,Olympic Industries PLC.,OLYMPIC,13203,1989,A,Food & Allied,Equity,Y,2025-06-30,Active,NULL,NULL,-
+279,2025-09-21 00:06:55.095971,2025-09-21 00:06:55.095971,Active,One Bank PLC,ONEBANKPLC,11126,2003,B,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,"TK 472,895,104 Revaluation Reserve has been added Reserve & Surplus."
+280,2025-09-21 00:06:56.124784,2025-09-21 00:06:56.124784,Active,Orion Infusion Ltd.,ORIONINFU,18472,1994,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,NULL,NULL,-
+281,2025-09-21 00:06:57.153206,2025-09-21 00:06:57.153206,Active,Orion Pharma Ltd.,ORIONPHARM,18486,2013,Z,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2013-03-20,NULL,"TK 1,654,377,559 Revaluation Reserve has been added to Reserve & Surplus."
+282,2025-09-21 00:06:58.181125,2025-09-21 00:06:58.181125,Active,Padma Islami Life Insurance Limited,PADMALIFE,25745,2012,Z,Insurance,Equity,Y,2025-12-31,,NULL,NULL,-
+283,2025-09-21 00:06:59.209047,2025-09-21 00:06:59.209047,Active,Padma Oil PLC.,PADMAOIL,15302,1976,A,Fuel & Power,Equity,Y,2025-06-30,Active,NULL,NULL,-
+284,2025-09-21 00:07:00.234568,2025-09-21 00:07:00.234568,Active,Paramount Insurance PLC.,PARAMOUNT,25733,2007,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+285,2025-09-21 00:07:01.262011,2025-09-21 00:07:01.262011,Active,Pubali Bank Perpetual Bond,PBLPBOND,26010,2022,A,Corporate Bond,Corporate Bond,Y,2025-12-31,,2022-03-24,NULL,-
+286,2025-09-21 00:07:02.287494,2025-09-21 00:07:02.287494,Active,Pacific Denims Limited,PDL,17473,2017,Z,Textile,Equity,Y,2025-06-30,Active,2017-02-07,NULL,"TK 141,319,701 Revaluation Reserve has been added to Reserve & Surplus."
+287,2025-09-21 00:07:03.312229,2025-09-21 00:07:03.312229,Active,The Peninsula Chittagong PLC,PENINSULA,29003,2014,Z,Travel & Leisure,Equity,Y,2025-06-30,Active,2014-06-15,NULL,"TK 1,228,413,842 Revaluation Reserve has been added to Reserve & Surplus."
+288,2025-09-21 00:07:04.335937,2025-09-21 00:07:04.335937,Active,Peoples Insurance Company Ltd.,PEOPLESINS,25704,1990,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+289,2025-09-21 00:07:05.364053,2025-09-21 00:07:05.364053,Active,Phoenix Finance 1st Mutual Fund,PF1STMF,12176,2010,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,-
+290,2025-09-21 00:07:06.392949,2025-09-21 00:07:06.392949,Active,Pharma Aids Limited,PHARMAID,18462,1987,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,NULL,NULL,-
+291,2025-09-21 00:07:07.422013,2025-09-21 00:07:07.422013,Active,Phoenix Insurance Company Ltd.,PHENIXINS,25707,1994,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+292,2025-09-21 00:07:08.457601,2025-09-21 00:07:08.457601,Active,Phoenix Finance and Investments Ltd.,PHOENIXFIN,11144,2007,Z,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,"1.TK 521,230,308 Revaluation Reserve has been added to Reserve & Surplus."
+293,2025-09-21 00:07:09.494188,2025-09-21 00:07:09.494188,Active,PHP First Mutual Fund,PHPMF1,12182,2010,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,-
+294,2025-09-21 00:07:10.52011,2025-09-21 00:07:10.52011,Active,Pioneer Insurance Company Ltd.,PIONEERINS,25720,2001,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+295,2025-09-21 00:07:11.55174,2025-09-21 00:07:11.55174,Active,Peoples Leasing and Fin. Services Ltd.,PLFSL,11130,2005,Z,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,-
+296,2025-09-21 00:07:12.581132,2025-09-21 00:07:12.581132,Active,Popular Life First Mutual Fund,POPULAR1MF,12180,2010,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,Net Profit and EPS of 2011 are calculated based on the period of Eight (08) months (19 October 2010 to 30 June 2011)
+297,2025-09-21 00:07:13.614738,2025-09-21 00:07:13.614738,Active,Popular Life Insurance Co. Ltd.,POPULARLIF,25724,2005,A,Insurance,Equity,Y,2025-12-31,,NULL,NULL,"Company\'s Profit, EPS & NAV are updated as per latest Annual Report"
+298,2025-09-21 00:07:14.645521,2025-09-21 00:07:14.645521,Active,Power Grid Company of Bangladesh Ltd.,POWERGRID,15308,2006,A,Fuel & Power,Equity,Y,2025-06-30,Active,NULL,NULL,"Note:1.  Total Paid-up shares of the company is 1,106,03,17,990 including 913,806,991 ordinary shares and 1,014,65,10,999 Irredeemable and Noncumulative Preference Shares 2. Market Cap. and share holding of the company is shown based on ordinary shares only."
+299,2025-09-21 00:07:15.668631,2025-09-21 00:07:15.668631,Active,Pragati Insurance Ltd,PRAGATIINS,25717,1996,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+300,2025-09-21 00:07:16.693807,2025-09-21 00:07:16.693807,Active,Pragati Life Insurance PLC.,PRAGATILIF,25731,2006,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+301,2025-09-21 00:07:17.722293,2025-09-21 00:07:17.722293,Active,Premier Bank Perpetual Bond,PREBPBOND,26009,2022,A,Corporate Bond,Corporate Bond,Y,2025-12-31,,2022-01-10,NULL,-
+302,2025-09-21 00:07:18.742394,2025-09-21 00:07:18.742394,Active,The Premier Bank PLC.,PREMIERBAN,11140,2007,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+303,2025-09-21 00:07:19.771483,2025-09-21 00:07:19.771483,Active,Premier Cement Mills PLC,PREMIERCEM,21645,2013,A,Cement,Equity,Y,2025-06-30,Active,2013-03-03,NULL,"1. TK 3,083,344,891 Revaluation Reserve has been added to Reserve & Surplus."
+304,2025-09-21 00:07:20.798977,2025-09-21 00:07:20.798977,Active,Premier Leasing & Finance Limited,PREMIERLEA,11132,2005,Z,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,"Reserve and Surplus includes TK. 392,134,891 in Revaluation Reserve"
+305,2025-09-21 00:07:21.829941,2025-09-21 00:07:21.829941,Active,Prime Bank 1st ICB AMCL Mutual Fund,PRIME1ICBA,12173,2010,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,-
+306,2025-09-21 00:07:22.85722,2025-09-21 00:07:22.85722,Active,Prime Bank PLC.,PRIMEBANK,11116,2000,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,"TK 179,163,243 Revaluation Reserve has been added to Reserve & Surplus."
+307,2025-09-21 00:07:23.888451,2025-09-21 00:07:23.888451,Active,Prime Finance & Investment Ltd.,PRIMEFIN,11131,2005,Z,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,"TK 687,015,979 Revaluation Reserve has been added to Reserve & Surplus."
+308,2025-09-21 00:07:24.916858,2025-09-21 00:07:24.916858,Active,Prime Insurance Company Ltd.,PRIMEINSUR,25719,2001,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+309,2025-09-21 00:07:25.942262,2025-09-21 00:07:25.942262,Active,Prime Islami Life Insurance Ltd.,PRIMELIFE,25732,2007,-,Insurance,Unknown,Y,2025-12-31,Active,NULL,NULL,-
+310,2025-09-21 00:07:26.964201,2025-09-21 00:07:26.964201,Active,Prime Textile Spinning Mills Limited,PRIMETEX,17434,1995,-,Textile,Unknown,Y,2025-06-30,Operation Shutdown,NULL,NULL,"TK 1,702,295,726 Revaluation Surplus has been added to Reserve & Surplus."
+311,2025-09-21 00:07:27.994481,2025-09-21 00:07:27.994481,Active,Progressive Life Insurance Co. Ltd.,PROGRESLIF,25728,2006,-,Insurance,Unknown,Y,2025-12-31,,NULL,NULL,-
+312,2025-09-21 00:07:29.019783,2025-09-21 00:07:29.019783,Active,Provati Insurance Company Limited,PROVATIINS,25743,2009,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+313,2025-09-21 00:07:30.052083,2025-09-21 00:07:30.052083,Active,Paramount Textile PLC.,PTL,17458,2013,A,Textile,Equity,Y,2025-06-30,Active,2013-11-19,NULL,-
+314,2025-09-21 00:07:31.07837,2025-09-21 00:07:31.07837,Active,Pubali Bank PLC.,PUBALIBANK,11106,1984,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+315,2025-09-21 00:07:32.106325,2025-09-21 00:07:32.106325,Active,Purabi Gen. Insurance Company Ltd.,PURABIGEN,25715,1995,Z,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+316,2025-09-21 00:07:33.135817,2025-09-21 00:07:33.135817,Active,Quasem Industries Ltd.,QUASEMIND,13214,1989,B,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,"TK. 831,006,494 Revaluation Reserve has been added to Reserve & Surplus."
+317,2025-09-21 00:07:34.163772,2025-09-21 00:07:34.163772,Active,Queen South Textile Mills Limited,QUEENSOUTH,17476,2018,B,Textile,Equity,Y,2025-06-30,Active,2018-03-13,NULL,-
+318,2025-09-21 00:07:35.188744,2025-09-21 00:07:35.188744,Active,Rahima Food Corporation Limited,RAHIMAFOOD,14281,0,A,Food & Allied,Equity,Y,2025-06-30,Shutdown,2020-12-29,NULL,-
+319,2025-09-21 00:07:36.218322,2025-09-21 00:07:36.218322,Active,Rahim Textile Mills PLC.,RAHIMTEXT,17410,1988,A,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 72,758,538 Revaluation Surplus has been added to Reserve & Surplus."
+320,2025-09-21 00:07:37.246994,2025-09-21 00:07:37.246994,Active,RAK Ceramics (Bangladesh) Limited,RAKCERAMIC,24634,2010,A,Ceramics Sector,Equity,Y,2025-12-31,Active,NULL,NULL,-
+321,2025-09-21 00:07:38.279314,2025-09-21 00:07:38.279314,Active,Rangpur Foundry Ltd.,RANFOUNDRY,13224,1999,A,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,-
+322,2025-09-21 00:07:39.306939,2025-09-21 00:07:39.306939,Active,Rangpur Dairy & Food Products Ltd.,RDFOOD,14293,2011,B,Food & Allied,Equity,Y,2025-06-30,Active,NULL,NULL,"1. TK 92,011,576 Revaluation Reserve has been added to Reserve & Surplus."
+323,2025-09-21 00:07:40.334205,2025-09-21 00:07:40.334205,Active,Reckitt Benckiser (Bangladesh) PLC,RECKITTBEN,18460,1987,A,Pharmaceuticals & Chemicals,Equity,Y,2025-12-31,Active,NULL,NULL,-
+324,2025-09-21 00:07:41.360085,2025-09-21 00:07:41.360085,Active,Regent Textile Mills Limited,REGENTTEX,17470,2015,Z,Textile,Equity,Y,2025-06-30,Operation Shutdown,2015-12-14,NULL,-
+325,2025-09-21 00:07:42.389306,2025-09-21 00:07:42.389306,Active,Reliance One the first scheme of Reliance Insurance Mutual Fund,RELIANCE1,12187,2011,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,Data are provided as per Company\'s Prospectus
+326,2025-09-21 00:07:43.420569,2025-09-21 00:07:43.420569,Active,Reliance Insurance Ltd.,RELIANCINS,25714,1995,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+327,2025-09-21 00:07:44.451259,2025-09-21 00:07:44.451259,Active,Renata PLC,RENATA,18457,1979,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,NULL,NULL,-
+328,2025-09-21 00:07:45.477001,2025-09-21 00:07:45.477001,Active,Renwick Jajneswar & Co (Bd) Ltd.,RENWICKJA,13215,1989,Z,Engineering,Equity,Y,2025-06-30,Active,NULL,NULL,-
+329,2025-09-21 00:07:46.500896,2025-09-21 00:07:46.500896,Active,Republic Insurance Company Limited,REPUBLIC,25739,2009,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+330,2025-09-21 00:07:47.52759,2025-09-21 00:07:47.52759,Active,Ring Shine Textiles Limited,RINGSHINE,17483,2019,Z,Textile,Equity,Y,2025-06-30,Active,2019-12-12,NULL,-
+331,2025-09-21 00:07:48.553091,2025-09-21 00:07:48.553091,Active,Robi Axiata PLC.,ROBI,27003,2020,A,Telecommunication,Equity,Y,2025-12-31,Active,2020-12-24,NULL,-
+332,2025-09-21 00:07:49.582159,2025-09-21 00:07:49.582159,Active,Ratanpur Steel Re-Rolling Mills Limited,RSRMSTEEL,13235,2014,Z,Engineering,Equity,Y,2025-06-30,Operation Shutdown,2014-09-22,NULL,"1.TK 943,950,000 Revaluation Reserve has been added to Reserve & Surplus."
+333,2025-09-21 00:07:50.60367,2025-09-21 00:07:50.60367,Active,Runner Automobiles PLC,RUNNERAUTO,13246,2019,A,Engineering,Equity,Y,2025-06-30,Active,2019-05-21,NULL,"TK 2,282,739,514 Revaluation Reserve has been added to Reserve & Surplus."
+334,2025-09-21 00:07:51.636057,2025-09-21 00:07:51.636057,Active,Rupali Bank PLC.,RUPALIBANK,11107,1986,B,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,"TK 555,661,238 Revaluation Reserve has been added to Reserve & Surplus."
+335,2025-09-21 00:07:52.661917,2025-09-21 00:07:52.661917,Active,Rupali Insurance Company Ltd.,RUPALIINS,25711,1995,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,"BDT. 84,100,000 Revaluation Reserve has been added to Reserve & Surplus."
+336,2025-09-21 00:07:53.690614,2025-09-21 00:07:53.690614,Active,Rupali Life Insurance Company Limited,RUPALILIFE,25741,2009,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+337,2025-09-21 00:07:54.718874,2025-09-21 00:07:54.718874,Active,Safko Spinnings Mills Ltd.,SAFKOSPINN,17445,2000,Z,Textile,Equity,Y,2025-06-30,,NULL,NULL,"1. TK 546,759,776 Revaluation Reserve has been added to Reserve & Surplus."
+338,2025-09-21 00:07:55.752881,2025-09-21 00:07:55.752881,Active,SAIF Powertec Limited,SAIFPOWER,20625,2014,Z,Services & Real Estate,Equity,Y,2025-06-30,Active,2014-09-29,NULL,"TK 82,059,122 Revaluation Reserve has been added to Reserve & Surplus."
+339,2025-09-21 00:07:56.778073,2025-09-21 00:07:56.778073,Active,Saiham Cotton Mills Limited,SAIHAMCOT,17453,2012,B,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 2,173,759,767 Revaluation Reserve has been added to Reserve & Surplus."
+340,2025-09-21 00:07:57.802918,2025-09-21 00:07:57.802918,Active,Saiham Textile Mills Ltd.,SAIHAMTEX,17412,1988,B,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,"1. TK 1,822,143,144 Revaluation Reserve has been added to Reserve & Surplus."
+341,2025-09-21 00:07:58.826255,2025-09-21 00:07:58.826255,Active,S. Alam Cold Rolled Steels Ltd.,SALAMCRST,13225,2006,B,Engineering,Equity,Y,2025-06-30,,NULL,NULL,-
+342,2025-09-21 00:07:59.85358,2025-09-21 00:07:59.85358,Active,Salvo Chemical Industry Limited,SALVOCHEM,18484,2011,B,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 2,649,589 Revaluation Surplus has been added to Reserve & Surplus."
+343,2025-09-21 00:08:00.87907,2025-09-21 00:08:00.87907,Active,Samata Leather Complex Ltd.,SAMATALETH,23634,1998,B,Tannery Industries,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 17,554,618 Revaluation Reserve has been to Reserve & Surplus."
+344,2025-09-21 00:08:01.900784,2025-09-21 00:08:01.900784,Active,Samorita Hospital Limited,SAMORITA,20553,1997,B,Services & Real Estate,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 717,969,060 Revaluation Reserve has been added to Reserve & Surplus."
+345,2025-09-21 00:08:02.925768,2025-09-21 00:08:02.925768,Active,Sandhani Life Insurance Company Ltd.,SANDHANINS,25718,1996,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+346,2025-09-21 00:08:03.953277,2025-09-21 00:08:03.953277,Active,Summit Alliance Port Limited,SAPORTL,20622,2008,A,Services & Real Estate,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 5,274,786,622 Revaluation Reserve has been added to Reserve & Surplus."
+347,2025-09-21 00:08:04.981324,2025-09-21 00:08:04.981324,Active,Savar Refractories Limited,SAVAREFR,99611,1988,Z,Miscellaneous,Equity,Y,2025-06-30,Active,NULL,NULL,-
+348,2025-09-21 00:08:06.008656,2025-09-21 00:08:06.008656,Active,SBAC Bank PLC.,SBACBANK,11151,2021,B,Bank,Equity,Y,2025-12-31,Active,2021-08-11,NULL,-
+349,2025-09-21 00:08:07.034401,2025-09-21 00:08:07.034401,Active,Sea Pearl Beach Resort & Spa Limited,SEAPEARL,29004,2019,B,Travel & Leisure,Equity,Y,2025-06-30,Active,2019-07-16,NULL,-
+350,2025-09-21 00:08:08.062615,2025-09-21 00:08:08.062615,Active,Southeast Bank 1st Perpetual Bond,SEB1PBOND,26018,2024,A,Corporate Bond,Corporate Bond,Y,2025-12-31,,2024-03-19,NULL,-
+351,2025-09-21 00:08:09.08725,2025-09-21 00:08:09.08725,Active,SEML FBLSL Growth Fund,SEMLFBSLGF,12203,2019,A,Mutual Funds,Mutual Funds,Y,2025-06-30,,2019-03-04,NULL,-
+352,2025-09-21 00:08:10.11952,2025-09-21 00:08:10.11952,Active,SEML IBBL Shariah Fund,SEMLIBBLSF,12200,2017,A,Mutual Funds,Mutual Funds,Y,2025-06-30,,2017-02-12,NULL,-
+353,2025-09-21 00:08:11.14804,2025-09-21 00:08:11.14804,Active,SEML Lecture Equity Management Fund,SEMLLECMF,12196,2016,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,2016-01-14,NULL,Data are provided as per company prospectus.
+354,2025-09-21 00:08:12.173865,2025-09-21 00:08:12.173865,Active,Shahjalal Islami Bank PLC.,SHAHJABANK,11139,2007,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+355,2025-09-21 00:08:13.195463,2025-09-21 00:08:13.195463,Active,Sharp Industries PLC,SHARPIND,17450,2010,B,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,-
+356,2025-09-21 00:08:14.218756,2025-09-21 00:08:14.218756,Active,Shasha Denims PLC.,SHASHADNIM,17466,2015,A,Textile,Equity,Y,2025-06-30,Active,2015-03-05,NULL,"1. TK. 1,534,915,175 Revaluation Reserve has been added to Reserve & Surplus."
+357,2025-09-21 00:08:15.247336,2025-09-21 00:08:15.247336,Active,Shepherd Industries PLC,SHEPHERD,17474,2017,B,Textile,Equity,Y,2025-06-30,Active,2017-03-08,NULL,"TK. 509,315,847 Revaluation Reserve has been added to Reserve and Surplus"
+358,2025-09-21 00:08:16.277282,2025-09-21 00:08:16.277282,Active,Shurwid Industries Limited,SHURWID,13234,2014,Z,Engineering,Equity,Y,2025-06-30,Operation Shutdown,2014-09-08,NULL,"1.TK 29,579,923 Revaluation Reserve has been added to Reserve & Surplus."
+359,2025-09-21 00:08:17.303553,2025-09-21 00:08:17.303553,Active,Shyampur Sugar Mills Ltd.,SHYAMPSUG,14279,1996,Z,Food & Allied,Equity,Y,2025-06-30,Operation Shutdown,NULL,NULL,-
+360,2025-09-21 00:08:18.327977,2025-09-21 00:08:18.327977,Active,Social Islami Bank PLC.,SIBL,11120,2000,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,"TK.  516,752,966 Revaluation Reserve has been added to Reserve & Surplus."
+361,2025-09-21 00:08:19.35558,2025-09-21 00:08:19.35558,Active,Sikder Insurance Company Limited,SICL,25758,2024,B,Insurance,Equity,Y,2025-12-31,,2024-01-24,NULL,-
+362,2025-09-21 00:08:20.385785,2025-09-21 00:08:20.385785,Active,Silco Pharmaceuticals Limited,SILCOPHL,18495,2019,B,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,,2019-06-13,NULL,-
+363,2025-09-21 00:08:21.411326,2025-09-21 00:08:21.411326,Active,Silva Pharmaceuticals Limited,SILVAPHL,18493,2018,B,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2018-10-10,NULL,-
+364,2025-09-21 00:08:22.436897,2025-09-21 00:08:22.436897,Active,Simtex Industries PLC.,SIMTEX,17469,2015,A,Textile,Equity,Y,2025-06-30,Active,2015-11-23,NULL,"1. TK 103,668,899 Revaluation Reserve has been added to Reserve & Surplus. 2. Company provided a REVISED shareholding report for the month of August 2025."
+365,2025-09-21 00:08:23.46459,2025-09-21 00:08:23.46459,Active,Singer Bangladesh Limited,SINGERBD,13211,1983,A,Engineering,Equity,Y,2025-12-31,Active,NULL,NULL,-
+366,2025-09-21 00:08:24.491405,2025-09-21 00:08:24.491405,Active,Sinobangla Industries Ltd.,SINOBANGLA,99635,1999,A,Miscellaneous,Equity,Y,2025-06-30,Active,NULL,NULL,"TK. 995,157 Revaluation Reserve has been added to Reserve & Surplus."
+367,2025-09-21 00:08:25.508537,2025-09-21 00:08:25.508537,Active,Sena Insurance PLC,SIPLC,25752,2021,A,Insurance,Equity,Y,2025-12-31,,2021-11-07,NULL,-
+368,2025-09-21 00:08:26.532458,2025-09-21 00:08:26.532458,Active,SJIBL Mudaraba Perpetual Bond,SJIBLPBOND,26007,2021,A,Corporate Bond,Corporate Bond,Y,2025-12-31,,2021-12-26,NULL,-
+369,2025-09-21 00:08:27.557726,2025-09-21 00:08:27.557726,Active,SK Trims & Industries Limited,SKTRIMS,99642,2018,Z,Miscellaneous,Equity,Y,2025-06-30,Active,2018-07-15,NULL,-
+370,2025-09-21 00:08:28.586595,2025-09-21 00:08:28.586595,Active,Sonali Aansh Industries Limited,SONALIANSH,16360,1985,A,Jute,Equity,Y,2025-06-30,Active,NULL,NULL,"1. TK. 504,310,971 Revaluation Reserve has been added to Reserve & Surplus."
+371,2025-09-21 00:08:29.609399,2025-09-21 00:08:29.609399,Active,Sonali Life Insurance Company Limited,SONALILIFE,25751,2021,A,Insurance,Equity,Y,2025-12-31,,2021-06-30,NULL,-
+429,2025-09-21 00:09:29.200453,2025-09-21 00:09:29.200453,Active,,TB15Y0229,88374,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+372,2025-09-21 00:08:30.635568,2025-09-21 00:08:30.635568,Active,Sonali Paper & Board Mills Ltd.,SONALIPAPR,19503,2020,A,Paper & Printing,Equity,Y,2025-06-30,Active,2020-07-26,NULL,"1.  TK. 4,927,446,858 Revaluation Reserve has been added to Reserve & Surplus."
+373,2025-09-21 00:08:31.665306,2025-09-21 00:08:31.665306,Active,Sonar Bangla Insurance Ltd.,SONARBAINS,25730,2006,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+374,2025-09-21 00:08:32.691708,2025-09-21 00:08:32.691708,Active,Sonargaon Textiles Ltd.,SONARGAON,17430,1995,B,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 329,610,602 Revaluation Reserve has been added to Reserve & Surplus."
+375,2025-09-21 00:08:33.717283,2025-09-21 00:08:33.717283,Active,Southeast Bank PLC,SOUTHEASTB,11117,2000,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,"TK  4,411,809,450 Revaluation Reserve has been added to Reserve & Surplus."
+376,2025-09-21 00:08:34.747558,2025-09-21 00:08:34.747558,Active,Shinepukur Ceramics Limited,SPCERAMICS,24633,2008,B,Ceramics Sector,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 2,966,690,015 Revaluation surplus has been added to Reserve and Surplus."
+377,2025-09-21 00:08:35.77675,2025-09-21 00:08:35.77675,Active,Shahjibazar Power Co. Ltd.,SPCL,15317,2014,A,Fuel & Power,Equity,Y,2025-06-30,Active,2014-07-15,NULL,-
+378,2025-09-21 00:08:36.805554,2025-09-21 00:08:36.805554,Active,Square Textiles PLC.,SQUARETEXT,17446,2002,A,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,-
+379,2025-09-21 00:08:37.83207,2025-09-21 00:08:37.83207,Active,Square Pharmaceuticals PLC.,SQURPHARMA,18473,1995,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,NULL,NULL,-
+380,2025-09-21 00:08:38.861279,2025-09-21 00:08:38.861279,Active,S. S. Steel Limited,SSSTEEL,13245,2019,Z,Engineering,Equity,Y,2025-06-30,Active,2019-01-17,NULL,"Tk. 717,091,156 Revaluation Reserve has been added to reserve and surplus."
+381,2025-09-21 00:08:39.885058,2025-09-21 00:08:39.885058,Active,Standard Ceramic Industries Ltd.,STANCERAM,24626,1996,Z,Ceramics Sector,Equity,Y,2025-06-30,Operation Shutdown,NULL,NULL,"Tk 25,592,345 Revaluation Reserve has been added to Reserve & Surplus."
+382,2025-09-21 00:08:40.912609,2025-09-21 00:08:40.912609,Active,Standard Insurance Limited,STANDARINS,25737,2008,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+383,2025-09-21 00:08:41.939701,2025-09-21 00:08:41.939701,Active,Standard Bank PLC.,STANDBANKL,11125,2003,B,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+384,2025-09-21 00:08:42.974099,2025-09-21 00:08:42.974099,Active,Stylecraft Limited,STYLECRAFT,17408,1983,B,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,-
+385,2025-09-21 00:08:43.998478,2025-09-21 00:08:43.998478,Active,Summit Power Limited,SUMITPOWER,15306,2005,A,Fuel & Power,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 801,008,388 Revaluation Surplus has been added to Reserve."
+386,2025-09-21 00:08:45.026563,2025-09-21 00:08:45.026563,Active,Sunlife Insurance Company Limited,SUNLIFEINS,25746,2013,B,Insurance,Equity,Y,2025-12-31,Active,2013-01-31,NULL,"TK 51,199,848 Revaluation Reserve has been added Reserve & Surplus."
+387,2025-09-21 00:08:46.054891,2025-09-21 00:08:46.054891,Active,Takaful Islami Insurance PLC,TAKAFULINS,25736,2008,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+388,2025-09-21 00:08:47.083681,2025-09-21 00:08:47.083681,Active,Tallu Spinning Mills Ltd.,TALLUSPIN,17417,1990,Z,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,"1. TK. 2,049,344,168 Revaluation Surplus has been added to Reserve & Surplus."
+389,2025-09-21 00:08:48.108807,2025-09-21 00:08:48.108807,Active,Tamijuddin Textile Mills PLC,TAMIJTEX,17419,1992,A,Textile,Equity,Y,2025-06-30,Active,2021-06-13,NULL,"TK 1,732,016,555 Revaluation Reserve has been added to Reserve & Surplus."
+390,2025-09-21 00:08:49.131718,2025-09-21 00:08:49.131718,Active,,TB10Y0126,88240,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+391,2025-09-21 00:08:50.158961,2025-09-21 00:08:50.158961,Active,,TB10Y0127,88323,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+392,2025-09-21 00:08:51.18459,2025-09-21 00:08:51.18459,Active,,TB10Y0130,88396,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+393,2025-09-21 00:08:52.209951,2025-09-21 00:08:52.209951,Active,,TB10Y0132,88431,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+394,2025-09-21 00:08:53.232361,2025-09-21 00:08:53.232361,Active,,TB10Y0135,88527,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-01-28,NULL,
+395,2025-09-21 00:08:54.254488,2025-09-21 00:08:54.254488,Active,,TB10Y0231,88415,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+396,2025-09-21 00:08:55.27834,2025-09-21 00:08:55.27834,Active,,TB10Y0234,88511,0,,G-SEC (T.Bond),Debt,Y,NULL,,2024-03-06,NULL,
+397,2025-09-21 00:08:56.307923,2025-09-21 00:08:56.307923,Active,,TB10Y0333,88502,0,,G-SEC (T.Bond),Debt,Y,NULL,,2023-07-30,NULL,
+398,2025-09-21 00:08:57.327375,2025-09-21 00:08:57.327375,Active,,TB10Y0335,88531,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-03-24,NULL,
+399,2025-09-21 00:08:58.349819,2025-09-21 00:08:58.349819,Active,,TB10Y0429,88377,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+400,2025-09-21 00:08:59.37532,2025-09-21 00:08:59.37532,Active,,TB10Y0434,88515,0,,G-SEC (T.Bond),Debt,Y,NULL,,2024-04-24,NULL,
+401,2025-09-21 00:09:00.401411,2025-09-21 00:09:00.401411,Active,,TB10Y0530,88400,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+402,2025-09-21 00:09:01.426632,2025-09-21 00:09:01.426632,Active,,TB10Y0531,88420,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+403,2025-09-21 00:09:02.450952,2025-09-21 00:09:02.450952,Active,,TB10Y0532,88436,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+404,2025-09-21 00:09:03.482521,2025-09-21 00:09:03.482521,Active,,TB10Y0535,88536,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-05-25,NULL,
+405,2025-09-21 00:09:04.514715,2025-09-21 00:09:04.514715,Active,,TB10Y0628,88356,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+406,2025-09-21 00:09:05.538,2025-09-21 00:09:05.538,Active,,TB10Y0629,88382,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+407,2025-09-21 00:09:06.55708,2025-09-21 00:09:06.55708,Active,,TB10Y0630,88402,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+408,2025-09-21 00:09:07.579289,2025-09-21 00:09:07.579289,Active,,TB10Y0632,88438,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+409,2025-09-21 00:09:08.611139,2025-09-21 00:09:08.611139,Active,,TB10Y0634,88519,0,,G-SEC (T.Bond),Debt,Y,NULL,,2024-06-25,NULL,
+410,2025-09-21 00:09:09.638103,2025-09-21 00:09:09.638103,Active,,TB10Y0726,88315,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+411,2025-09-21 00:09:10.660529,2025-09-21 00:09:10.660529,Active,,TB10Y0730,88404,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+412,2025-09-21 00:09:11.671364,2025-09-21 00:09:11.671364,Active,,TB10Y0731,88423,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+413,2025-09-21 00:09:12.691671,2025-09-21 00:09:12.691671,Active,,TB10Y0735,88541,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-07-28,NULL,
+414,2025-09-21 00:09:13.78912,2025-09-21 00:09:13.78912,Active,,TB10Y0829,88387,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+415,2025-09-21 00:09:14.816083,2025-09-21 00:09:14.816083,Active,,TB10Y0833,88505,0,,G-SEC (T.Bond),Debt,Y,NULL,,2023-10-23,NULL,
+416,2025-09-21 00:09:15.844961,2025-09-21 00:09:15.844961,Active,,TB10Y0932,88490,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+417,2025-09-21 00:09:16.872875,2025-09-21 00:09:16.872875,Active,,TB10Y1027,88339,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+418,2025-09-21 00:09:17.898616,2025-09-21 00:09:17.898616,Active,,TB10Y1030,88410,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+419,2025-09-21 00:09:18.922378,2025-09-21 00:09:18.922378,Active,,TB10Y1031,88427,0,,G-SEC (T.Bond),Unknown,Y,NULL,,2022-10-10,NULL,
+420,2025-09-21 00:09:19.950056,2025-09-21 00:09:19.950056,Active,,TB10Y1128,88366,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+421,2025-09-21 00:09:20.977453,2025-09-21 00:09:20.977453,Active,,TB10Y1229,88394,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+422,2025-09-21 00:09:22.002972,2025-09-21 00:09:22.002972,Active,,TB10Y1232,88494,0,,G-SEC (T.Bond),Debt,Y,NULL,,2023-01-24,NULL,
+423,2025-09-21 00:09:23.026175,2025-09-21 00:09:23.026175,Active,,TB15Y0127,88324,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+424,2025-09-21 00:09:24.052966,2025-09-21 00:09:24.052966,Active,,TB15Y0128,88345,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+425,2025-09-21 00:09:25.085983,2025-09-21 00:09:25.085983,Active,,TB15Y0129,88372,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+426,2025-09-21 00:09:26.120368,2025-09-21 00:09:26.120368,Active,,TB15Y0226,88308,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+430,2025-09-21 00:09:30.233339,2025-09-21 00:09:30.233339,Active,,TB15Y0326,88309,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+431,2025-09-21 00:09:31.255984,2025-09-21 00:09:31.255984,Active,,TB15Y0327,88327,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+432,2025-09-21 00:09:32.288904,2025-09-21 00:09:32.288904,Active,,TB15Y0328,88349,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+433,2025-09-21 00:09:33.32061,2025-09-21 00:09:33.32061,Active,,TB15Y0329,88376,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+434,2025-09-21 00:09:34.350409,2025-09-21 00:09:34.350409,Active,,TB15Y0339,88512,0,,G-SEC (T.Bond),Debt,Y,NULL,,2024-04-08,NULL,
+435,2025-09-21 00:09:35.377237,2025-09-21 00:09:35.377237,Active,,TB15Y0340,88532,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-04-09,NULL,
+436,2025-09-21 00:09:36.406594,2025-09-21 00:09:36.406594,Active,,TB15Y0426,88311,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+437,2025-09-21 00:09:37.431215,2025-09-21 00:09:37.431215,Active,,TB15Y0427,88328,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+438,2025-09-21 00:09:38.459801,2025-09-21 00:09:38.459801,Active,,TB15Y0428,88351,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+439,2025-09-21 00:09:39.485103,2025-09-21 00:09:39.485103,Active,,TB15Y0429,88378,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+440,2025-09-21 00:09:40.509425,2025-09-21 00:09:40.509425,Active,,TB15Y0431,88418,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+441,2025-09-21 00:09:41.538174,2025-09-21 00:09:41.538174,Active,,TB15Y0437,88477,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+442,2025-09-21 00:09:42.563618,2025-09-21 00:09:42.563618,Active,,TB15Y0526,88312,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+443,2025-09-21 00:09:43.589301,2025-09-21 00:09:43.589301,Active,,TB15Y0527,88330,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+444,2025-09-21 00:09:44.617041,2025-09-21 00:09:44.617041,Active,,TB15Y0528,88353,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+445,2025-09-21 00:09:45.646442,2025-09-21 00:09:45.646442,Active,,TB15Y0529,88381,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+446,2025-09-21 00:09:46.675869,2025-09-21 00:09:46.675869,Active,,TB15Y0535,88471,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+447,2025-09-21 00:09:47.70699,2025-09-21 00:09:47.70699,Active,,TB15Y0626,88313,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+448,2025-09-21 00:09:48.736606,2025-09-21 00:09:48.736606,Active,,TB15Y0627,88331,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+449,2025-09-21 00:09:49.759204,2025-09-21 00:09:49.759204,Active,,TB15Y0628,88355,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+450,2025-09-21 00:09:50.816227,2025-09-21 00:09:50.816227,Active,,TB15Y0629,88384,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+451,2025-09-21 00:09:51.851719,2025-09-21 00:09:51.851719,Active,,TB15Y0635,88472,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+452,2025-09-21 00:09:52.884083,2025-09-21 00:09:52.884083,Active,,TB15Y0637,88478,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+453,2025-09-21 00:09:53.910324,2025-09-21 00:09:53.910324,Active,,TB15Y0727,88333,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+454,2025-09-21 00:09:54.93862,2025-09-21 00:09:54.93862,Active,,TB15Y0728,88359,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+455,2025-09-21 00:09:55.961925,2025-09-21 00:09:55.961925,Active,,TB15Y0729,88385,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+456,2025-09-21 00:09:56.993444,2025-09-21 00:09:56.993444,Active,,TB15Y0730,88406,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+457,2025-09-21 00:09:58.01346,2025-09-21 00:09:58.01346,Active,,TB15Y0736,88476,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+458,2025-09-21 00:09:59.038816,2025-09-21 00:09:59.038816,Active,,TB15Y0826,88316,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+459,2025-09-21 00:10:00.06105,2025-09-21 00:10:00.06105,Active,,TB15Y0828,88361,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+460,2025-09-21 00:10:01.085401,2025-09-21 00:10:01.085401,Active,,TB15Y0829,88389,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+461,2025-09-21 00:10:02.109689,2025-09-21 00:10:02.109689,Active,,TB15Y0840,88542,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-08-31,NULL,
+462,2025-09-21 00:10:03.136248,2025-09-21 00:10:03.136248,Active,,TB15Y0926,88318,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+463,2025-09-21 00:10:04.168143,2025-09-21 00:10:04.168143,Active,,TB15Y0927,88336,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+464,2025-09-21 00:10:05.194878,2025-09-21 00:10:05.194878,Active,,TB15Y0928,88363,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+465,2025-09-21 00:10:06.222754,2025-09-21 00:10:06.222754,Active,,TB15Y0929,88390,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+466,2025-09-21 00:10:07.250905,2025-09-21 00:10:07.250905,Active,,TB15Y0930,88408,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+467,2025-09-21 00:10:08.278241,2025-09-21 00:10:08.278241,Active,,TB15Y0933,88455,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+468,2025-09-21 00:10:09.30903,2025-09-21 00:10:09.30903,Active,,TB15Y1025,88302,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+469,2025-09-21 00:10:10.332656,2025-09-21 00:10:10.332656,Active,,TB15Y1026,88319,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+470,2025-09-21 00:10:11.363104,2025-09-21 00:10:11.363104,Active,,TB15Y1027,88338,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+471,2025-09-21 00:10:12.395629,2025-09-21 00:10:12.395629,Active,,TB15Y1028,88364,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+472,2025-09-21 00:10:13.421146,2025-09-21 00:10:13.421146,Active,,TB15Y1029,88392,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+473,2025-09-21 00:10:14.44778,2025-09-21 00:10:14.44778,Active,,TB15Y1125,88304,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+474,2025-09-21 00:10:15.472305,2025-09-21 00:10:15.472305,Active,,TB15Y1126,88321,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+475,2025-09-21 00:10:16.49746,2025-09-21 00:10:16.49746,Active,,TB15Y1127,88341,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+476,2025-09-21 00:10:17.521472,2025-09-21 00:10:17.521472,Active,,TB15Y1128,88368,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+477,2025-09-21 00:10:18.550371,2025-09-21 00:10:18.550371,Active,,TB15Y1129,88393,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+478,2025-09-21 00:10:19.578726,2025-09-21 00:10:19.578726,Active,,TB15Y1133,88458,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+479,2025-09-21 00:10:20.604794,2025-09-21 00:10:20.604794,Active,,TB15Y1225,88306,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+480,2025-09-21 00:10:21.627903,2025-09-21 00:10:21.627903,Active,,TB15Y1226,88322,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+481,2025-09-21 00:10:22.65817,2025-09-21 00:10:22.65817,Active,,TB15Y1227,88343,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+482,2025-09-21 00:10:23.67943,2025-09-21 00:10:23.67943,Active,,TB15Y1228,88370,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+483,2025-09-21 00:10:24.701837,2025-09-21 00:10:24.701837,Active,,TB20Y0128,88346,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+484,2025-09-21 00:10:25.727692,2025-09-21 00:10:25.727692,Active,,TB20Y0129,88371,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+485,2025-09-21 00:10:26.759928,2025-09-21 00:10:26.759928,Active,,TB20Y0131,88414,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+486,2025-09-21 00:10:27.792385,2025-09-21 00:10:27.792385,Active,,TB20Y0132,88432,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+487,2025-09-21 00:10:28.822867,2025-09-21 00:10:28.822867,Active,,TB20Y0133,88446,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+488,2025-09-21 00:10:29.852176,2025-09-21 00:10:29.852176,Active,,TB20Y0134,88460,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+489,2025-09-21 00:10:30.872107,2025-09-21 00:10:30.872107,Active,,TB20Y0143,88499,0,,G-SEC (T.Bond),Debt,Y,NULL,,2023-07-20,NULL,
+490,2025-09-21 00:10:31.893355,2025-09-21 00:10:31.893355,Active,,TB20Y0228,88348,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+491,2025-09-21 00:10:32.923615,2025-09-21 00:10:32.923615,Active,,TB20Y0229,88373,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+492,2025-09-21 00:10:33.953233,2025-09-21 00:10:33.953233,Active,,TB20Y0230,88397,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+493,2025-09-21 00:10:34.977857,2025-09-21 00:10:34.977857,Active,,TB20Y0231,88416,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+494,2025-09-21 00:10:36.000273,2025-09-21 00:10:36.000273,Active,,TB20Y0232,88433,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+495,2025-09-21 00:10:37.0322,2025-09-21 00:10:37.0322,Active,,TB20Y0233,88447,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+496,2025-09-21 00:10:38.062064,2025-09-21 00:10:38.062064,Active,,TB20Y0234,88461,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+497,2025-09-21 00:10:39.08508,2025-09-21 00:10:39.08508,Active,,TB20Y0328,88350,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+498,2025-09-21 00:10:40.11161,2025-09-21 00:10:40.11161,Active,,TB20Y0329,88375,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+499,2025-09-21 00:10:41.14373,2025-09-21 00:10:41.14373,Active,,TB20Y0330,88398,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+500,2025-09-21 00:10:42.170342,2025-09-21 00:10:42.170342,Active,,TB20Y0331,88417,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+501,2025-09-21 00:10:43.204381,2025-09-21 00:10:43.204381,Active,,TB20Y0332,88434,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+502,2025-09-21 00:10:44.237536,2025-09-21 00:10:44.237536,Active,,TB20Y0333,88448,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+503,2025-09-21 00:10:45.260124,2025-09-21 00:10:45.260124,Active,,TB20Y0334,88462,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+504,2025-09-21 00:10:46.286939,2025-09-21 00:10:46.286939,Active,,TB20Y0342,88484,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+505,2025-09-21 00:10:47.314253,2025-09-21 00:10:47.314253,Active,,TB20Y0428,88352,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+506,2025-09-21 00:10:48.335505,2025-09-21 00:10:48.335505,Active,,TB20Y0429,88379,0,,G-SEC (T.Bond),Unknown,Y,NULL,,2022-10-10,NULL,
+507,2025-09-21 00:10:49.366378,2025-09-21 00:10:49.366378,Active,,TB20Y0430,88399,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+508,2025-09-21 00:10:50.389287,2025-09-21 00:10:50.389287,Active,,TB20Y0431,88419,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+509,2025-09-21 00:10:51.416785,2025-09-21 00:10:51.416785,Active,,TB20Y0432,88435,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+510,2025-09-21 00:10:52.446322,2025-09-21 00:10:52.446322,Active,,TB20Y0433,88449,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+511,2025-09-21 00:10:53.475361,2025-09-21 00:10:53.475361,Active,,TB20Y0434,88463,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+512,2025-09-21 00:10:54.499141,2025-09-21 00:10:54.499141,Active,,TB20Y0436,88475,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+513,2025-09-21 00:10:55.524601,2025-09-21 00:10:55.524601,Active,,TB20Y0528,88354,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+514,2025-09-21 00:10:56.545948,2025-09-21 00:10:56.545948,Active,,TB20Y0529,88380,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+515,2025-09-21 00:10:57.565696,2025-09-21 00:10:57.565696,Active,,TB20Y0530,88401,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+516,2025-09-21 00:10:58.595435,2025-09-21 00:10:58.595435,Active,,TB20Y0531,88421,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+517,2025-09-21 00:10:59.622022,2025-09-21 00:10:59.622022,Active,,TB20Y0532,88437,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+518,2025-09-21 00:11:00.644068,2025-09-21 00:11:00.644068,Active,,TB20Y0533,88450,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+519,2025-09-21 00:11:01.673588,2025-09-21 00:11:01.673588,Active,,TB20Y0534,88464,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+520,2025-09-21 00:11:02.694362,2025-09-21 00:11:02.694362,Active,,TB20Y0540,88481,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+521,2025-09-21 00:11:03.723475,2025-09-21 00:11:03.723475,Active,,TB20Y0545,88537,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-06-02,NULL,
+522,2025-09-21 00:11:04.749975,2025-09-21 00:11:04.749975,Active,,TB20Y0628,88357,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+523,2025-09-21 00:11:05.779942,2025-09-21 00:11:05.779942,Active,,TB20Y0629,88383,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+524,2025-09-21 00:11:06.807164,2025-09-21 00:11:06.807164,Active,,TB20Y0630,88403,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+525,2025-09-21 00:11:07.827391,2025-09-21 00:11:07.827391,Active,,TB20Y0631,88422,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+526,2025-09-21 00:11:08.850819,2025-09-21 00:11:08.850819,Active,,TB20Y0632,88439,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+527,2025-09-21 00:11:09.876972,2025-09-21 00:11:09.876972,Active,,TB20Y0633,88451,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+528,2025-09-21 00:11:10.904499,2025-09-21 00:11:10.904499,Active,,TB20Y0634,88465,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+529,2025-09-21 00:11:11.926788,2025-09-21 00:11:11.926788,Active,,TB20Y0639,88480,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+530,2025-09-21 00:11:12.954457,2025-09-21 00:11:12.954457,Active,,TB20Y0640,88482,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+531,2025-09-21 00:11:13.982646,2025-09-21 00:11:13.982646,Active,,TB20Y0641,88483,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+532,2025-09-21 00:11:15.00604,2025-09-21 00:11:15.00604,Active,,TB20Y0642,88485,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+533,2025-09-21 00:11:16.036244,2025-09-21 00:11:16.036244,Active,,TB20Y0727,88334,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+534,2025-09-21 00:11:17.060284,2025-09-21 00:11:17.060284,Active,,TB20Y0728,88358,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+535,2025-09-21 00:11:18.086047,2025-09-21 00:11:18.086047,Active,,TB20Y0729,88386,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+536,2025-09-21 00:11:19.105587,2025-09-21 00:11:19.105587,Active,,TB20Y0730,88405,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+537,2025-09-21 00:11:20.119897,2025-09-21 00:11:20.119897,Active,,TB20Y0731,88424,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+538,2025-09-21 00:11:21.148453,2025-09-21 00:11:21.148453,Active,,TB20Y0732,88440,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+539,2025-09-21 00:11:22.175329,2025-09-21 00:11:22.175329,Active,,TB20Y0733,88452,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+540,2025-09-21 00:11:23.218733,2025-09-21 00:11:23.218733,Active,,TB20Y0734,88466,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+541,2025-09-21 00:11:24.256533,2025-09-21 00:11:24.256533,Active,,TB20Y0735,88473,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+542,2025-09-21 00:11:25.288081,2025-09-21 00:11:25.288081,Active,,TB20Y0744,88520,0,,G-SEC (T.Bond),Debt,Y,NULL,,2024-09-08,NULL,
+543,2025-09-21 00:11:26.315294,2025-09-21 00:11:26.315294,Active,,TB20Y0827,88335,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+544,2025-09-21 00:11:27.334157,2025-09-21 00:11:27.334157,Active,,TB20Y0828,88360,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+545,2025-09-21 00:11:28.359065,2025-09-21 00:11:28.359065,Active,,TB20Y0829,88388,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+546,2025-09-21 00:11:29.388462,2025-09-21 00:11:29.388462,Active,,TB20Y0830,88407,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+547,2025-09-21 00:11:30.412058,2025-09-21 00:11:30.412058,Active,,TB20Y0831,88425,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+548,2025-09-21 00:11:31.43155,2025-09-21 00:11:31.43155,Active,,TB20Y0832,88441,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+549,2025-09-21 00:11:32.449452,2025-09-21 00:11:32.449452,Active,,TB20Y0833,88453,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+550,2025-09-21 00:11:33.466689,2025-09-21 00:11:33.466689,Active,,TB20Y0834,88467,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+551,2025-09-21 00:11:34.494397,2025-09-21 00:11:34.494397,Active,,TB20Y0845,88543,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-08-31,NULL,
+552,2025-09-21 00:11:35.514143,2025-09-21 00:11:35.514143,Active,,TB20Y0927,88337,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+553,2025-09-21 00:11:36.538101,2025-09-21 00:11:36.538101,Active,,TB20Y0928,88362,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+554,2025-09-21 00:11:37.567434,2025-09-21 00:11:37.567434,Active,,TB20Y0930,88409,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+555,2025-09-21 00:11:38.589987,2025-09-21 00:11:38.589987,Active,,TB20Y0931,88426,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+556,2025-09-21 00:11:39.616669,2025-09-21 00:11:39.616669,Active,,TB20Y0932,88442,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+557,2025-09-21 00:11:40.638678,2025-09-21 00:11:40.638678,Active,,TB20Y0933,88454,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+558,2025-09-21 00:11:41.662721,2025-09-21 00:11:41.662721,Active,,TB20Y0934,88468,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+559,2025-09-21 00:11:42.686372,2025-09-21 00:11:42.686372,Active,,TB20Y1027,88340,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+560,2025-09-21 00:11:43.713546,2025-09-21 00:11:43.713546,Active,,TB20Y1028,88365,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+561,2025-09-21 00:11:44.737648,2025-09-21 00:11:44.737648,Active,,TB20Y1029,88391,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+562,2025-09-21 00:11:45.762916,2025-09-21 00:11:45.762916,Active,,TB20Y1030,88411,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+563,2025-09-21 00:11:46.788784,2025-09-21 00:11:46.788784,Active,,TB20Y1031,88428,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+564,2025-09-21 00:11:47.813105,2025-09-21 00:11:47.813105,Active,,TB20Y1032,88443,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+565,2025-09-21 00:11:48.838372,2025-09-21 00:11:48.838372,Active,,TB20Y1033,88456,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+566,2025-09-21 00:11:49.866969,2025-09-21 00:11:49.866969,Active,,TB20Y1034,88469,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+567,2025-09-21 00:11:50.89833,2025-09-21 00:11:50.89833,Active,,TB20Y1127,88342,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+568,2025-09-21 00:11:51.924532,2025-09-21 00:11:51.924532,Active,,TB20Y1128,88367,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+569,2025-09-21 00:11:52.952553,2025-09-21 00:11:52.952553,Active,,TB20Y1130,88412,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+570,2025-09-21 00:11:53.982708,2025-09-21 00:11:53.982708,Active,,TB20Y1131,88429,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+571,2025-09-21 00:11:55.016731,2025-09-21 00:11:55.016731,Active,,TB20Y1132,88444,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+572,2025-09-21 00:11:56.036882,2025-09-21 00:11:56.036882,Active,,TB20Y1133,88457,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+573,2025-09-21 00:11:57.06019,2025-09-21 00:11:57.06019,Active,,TB20Y1134,88470,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+574,2025-09-21 00:11:58.083596,2025-09-21 00:11:58.083596,Active,,TB20Y1135,88474,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+575,2025-09-21 00:11:59.109215,2025-09-21 00:11:59.109215,Active,,TB20Y1138,88479,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+576,2025-09-21 00:12:00.126429,2025-09-21 00:12:00.126429,Active,,TB20Y1227,88344,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+577,2025-09-21 00:12:01.14741,2025-09-21 00:12:01.14741,Active,,TB20Y1228,88369,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+578,2025-09-21 00:12:02.168856,2025-09-21 00:12:02.168856,Active,,TB20Y1229,88395,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+579,2025-09-21 00:12:03.195223,2025-09-21 00:12:03.195223,Active,,TB20Y1230,88413,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+580,2025-09-21 00:12:04.219056,2025-09-21 00:12:04.219056,Active,,TB20Y1231,88430,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+581,2025-09-21 00:12:05.248307,2025-09-21 00:12:05.248307,Active,,TB20Y1232,88445,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+582,2025-09-21 00:12:06.275445,2025-09-21 00:12:06.275445,Active,,TB20Y1233,88459,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+583,2025-09-21 00:12:07.302525,2025-09-21 00:12:07.302525,Active,,TB20Y1242,88495,0,,G-SEC (T.Bond),Debt,Y,NULL,,2023-01-24,NULL,
+584,2025-09-21 00:12:08.33605,2025-09-21 00:12:08.33605,Active,,TB2Y0126,88510,0,,G-SEC (T.Bond),Debt,N,NULL,,2024-01-09,NULL,
+585,2025-09-21 00:12:09.370988,2025-09-21 00:12:09.370988,Active,,TB2Y0127,88526,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-01-14,NULL,
+586,2025-09-21 00:12:10.402453,2025-09-21 00:12:10.402453,Active,,TB2Y0227,88528,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-02-10,NULL,
+587,2025-09-21 00:12:11.433105,2025-09-21 00:12:11.433105,Active,,TB2Y0327,88530,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-03-10,NULL,
+588,2025-09-21 00:12:12.459287,2025-09-21 00:12:12.459287,Active,,TB2Y0426,88513,0,,G-SEC (T.Bond),Debt,Y,NULL,,2024-04-18,NULL,
+589,2025-09-21 00:12:13.484464,2025-09-21 00:12:13.484464,Active,,TB2Y0427,88533,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-04-15,NULL,
+590,2025-09-21 00:12:14.515368,2025-09-21 00:12:14.515368,Active,,TB2Y0526,88516,0,,G-SEC (T.Bond),Debt,Y,NULL,,2024-05-15,NULL,
+591,2025-09-21 00:12:15.537287,2025-09-21 00:12:15.537287,Active,,TB2Y0527,88535,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-05-13,NULL,
+592,2025-09-21 00:12:16.556919,2025-09-21 00:12:16.556919,Active,,TB2Y0626,88518,0,,G-SEC (T.Bond),Debt,Y,NULL,,2024-06-12,NULL,
+593,2025-09-21 00:12:17.586437,2025-09-21 00:12:17.586437,Active,,TB2Y0627,88538,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-06-17,NULL,
+594,2025-09-21 00:12:18.618858,2025-09-21 00:12:18.618858,Active,,TB2Y0727,88540,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-07-14,NULL,
+595,2025-09-21 00:12:19.650247,2025-09-21 00:12:19.650247,Active,,TB2Y0826,88521,0,,G-SEC (T.Bond),Debt,Y,NULL,,2024-09-08,NULL,
+596,2025-09-21 00:12:20.675885,2025-09-21 00:12:20.675885,Active,,TB2Y0927,88544,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-09-08,NULL,
+597,2025-09-21 00:12:21.697674,2025-09-21 00:12:21.697674,Active,,TB2Y1026,88522,0,,G-SEC (T.Bond),Debt,Y,NULL,,2024-10-08,NULL,
+598,2025-09-21 00:12:22.719484,2025-09-21 00:12:22.719484,Active,,TB2Y1125,88506,0,,G-SEC (T.Bond),Debt,N,NULL,,2023-12-27,NULL,
+599,2025-09-21 00:12:23.75016,2025-09-21 00:12:23.75016,Active,,TB2Y1126,88524,0,,G-SEC (T.Bond),Debt,Y,NULL,,2024-11-12,NULL,
+600,2025-09-21 00:12:24.777104,2025-09-21 00:12:24.777104,Active,,TB5Y0128,88493,0,,G-SEC (T.Bond),Debt,Y,NULL,,2023-01-24,NULL,
+601,2025-09-21 00:12:25.809661,2025-09-21 00:12:25.809661,Active,,TB5Y0230,88529,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-02-17,NULL,
+602,2025-09-21 00:12:26.841006,2025-09-21 00:12:26.841006,Active,,TB5Y0326,88310,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+603,2025-09-21 00:12:27.868888,2025-09-21 00:12:27.868888,Active,,TB5Y0327,88326,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+604,2025-09-21 00:12:28.893072,2025-09-21 00:12:28.893072,Active,,TB5Y0428,88500,0,,G-SEC (T.Bond),Debt,Y,NULL,,2023-07-30,NULL,
+605,2025-09-21 00:12:29.924418,2025-09-21 00:12:29.924418,Active,,TB5Y0429,88514,0,,G-SEC (T.Bond),Debt,Y,NULL,,2024-04-24,NULL,
+606,2025-09-21 00:12:30.953193,2025-09-21 00:12:30.953193,Active,,TB5Y0430,88534,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-04-22,NULL,
+607,2025-09-21 00:12:31.977502,2025-09-21 00:12:31.977502,Active,,TB5Y0527,88329,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+608,2025-09-21 00:12:33.006312,2025-09-21 00:12:33.006312,Active,,TB5Y0529,88517,0,,G-SEC (T.Bond),Debt,Y,NULL,,2024-05-23,NULL,
+609,2025-09-21 00:12:34.037884,2025-09-21 00:12:34.037884,Active,,TB5Y0626,88314,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+610,2025-09-21 00:12:35.070286,2025-09-21 00:12:35.070286,Active,,TB5Y0628,88501,0,,G-SEC (T.Bond),Debt,Y,NULL,,2023-07-30,NULL,
+611,2025-09-21 00:12:36.101392,2025-09-21 00:12:36.101392,Active,,TB5Y0630,88539,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-06-23,NULL,
+612,2025-09-21 00:12:37.126587,2025-09-21 00:12:37.126587,Active,,TB5Y0727,88332,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+613,2025-09-21 00:12:38.149868,2025-09-21 00:12:38.149868,Active,,TB5Y0828,88509,0,,G-SEC (T.Bond),Debt,N,NULL,,2023-12-27,NULL,
+614,2025-09-21 00:12:39.161345,2025-09-21 00:12:39.161345,Active,,TB5Y0926,88317,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+615,2025-09-21 00:12:40.193043,2025-09-21 00:12:40.193043,Active,,TB5Y0928,88504,0,,G-SEC (T.Bond),Debt,Y,NULL,,2023-10-18,NULL,
+616,2025-09-21 00:12:41.222565,2025-09-21 00:12:41.222565,Active,,TB5Y0930,88545,0,,G-SEC (T.Bond),Debt,Y,NULL,,2025-09-15,NULL,
+617,2025-09-21 00:12:42.249433,2025-09-21 00:12:42.249433,Active,,TB5Y1025,88303,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+618,2025-09-21 00:12:43.278741,2025-09-21 00:12:43.278741,Active,,TB5Y1029,88523,0,,G-SEC (T.Bond),Debt,Y,NULL,,2024-10-16,NULL,
+619,2025-09-21 00:12:44.308942,2025-09-21 00:12:44.308942,Active,,TB5Y1126,88320,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+620,2025-09-21 00:12:45.335919,2025-09-21 00:12:45.335919,Active,,TB5Y1127,88491,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-12-14,NULL,
+621,2025-09-21 00:12:46.35955,2025-09-21 00:12:46.35955,Active,,TB5Y1128,88507,0,,G-SEC (T.Bond),Debt,N,NULL,,2023-12-27,NULL,
+622,2025-09-21 00:12:47.384774,2025-09-21 00:12:47.384774,Active,,TB5Y1225,88305,0,,G-SEC (T.Bond),Debt,Y,NULL,,2022-10-10,NULL,
+623,2025-09-21 00:12:48.415171,2025-09-21 00:12:48.415171,Active,,TB5Y1228,88508,0,,G-SEC (T.Bond),Debt,N,NULL,,2023-12-27,NULL,
+624,2025-09-21 00:12:49.443691,2025-09-21 00:12:49.443691,Active,,TB5Y1229,88525,0,,G-SEC (T.Bond),Debt,Y,NULL,,2024-12-22,NULL,
+625,2025-09-21 00:12:50.469552,2025-09-21 00:12:50.469552,Active,Techno Drugs Ltd.,TECHNODRUG,18499,2024,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2024-07-14,NULL,-
+626,2025-09-21 00:12:51.503232,2025-09-21 00:12:51.503232,Active,Trust Islami Life Insurance Limited,TILIL,25757,2023,B,Insurance,Equity,Y,2025-12-31,,2023-05-11,NULL,-
+627,2025-09-21 00:12:52.529312,2025-09-21 00:12:52.529312,Active,Titas Gas Transmission and Distribution PLC.,TITASGAS,15311,2008,B,Fuel & Power,Equity,Y,2025-06-30,Active,NULL,NULL,-
+628,2025-09-21 00:12:53.555375,2025-09-21 00:12:53.555375,Active,Tosrifa Industries Limited,TOSRIFA,17468,2015,B,Textile,Equity,Y,2025-06-30,Active,2015-06-17,NULL,"TK. 517,171,749 Revaluation Reserve has been added to Reserve & Surplus."
+629,2025-09-21 00:12:54.589868,2025-09-21 00:12:54.589868,Active,Trust Bank 1st Mutual Fund,TRUSTB1MF,12172,2010,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,-
+630,2025-09-21 00:12:55.616955,2025-09-21 00:12:55.616955,Active,Trust Bank PLC.,TRUSTBANK,11145,2007,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+631,2025-09-21 00:12:56.654129,2025-09-21 00:12:56.654129,Active,Tung Hai Knitting & Dyeing Limited,TUNGHAI,17463,2014,Z,Textile,Equity,Y,2025-06-30,Operation Shutdown,2014-09-01,NULL,"1.TK 25,983,413 Revaluation Reserve has been added to Reserve & Surplus."
+632,2025-09-21 00:12:57.689247,2025-09-21 00:12:57.689247,Active,United Commercial Bank PLC,UCB,11108,1986,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+633,2025-09-21 00:12:58.721056,2025-09-21 00:12:58.721056,Active,UCB 2nd Perpetual Bond,UCB2PBOND,26017,2024,A,Corporate Bond,Corporate Bond,Y,2025-12-31,,2024-02-08,NULL,-
+634,2025-09-21 00:12:59.742427,2025-09-21 00:12:59.742427,Active,Unilever Consumer Care Limited,UNILEVERCL,18454,1976,A,Food & Allied,Equity,Y,2025-12-31,Active,NULL,NULL,-
+635,2025-09-21 00:13:00.767323,2025-09-21 00:13:00.767323,Active,Union Bank PLC.,UNIONBANK,11152,2022,Z,Bank,Equity,Y,2025-12-31,Active,2022-01-26,NULL,-
+636,2025-09-21 00:13:01.799852,2025-09-21 00:13:01.799852,Active,Union Capital Limited,UNIONCAP,11141,2007,Z,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,-
+637,2025-09-21 00:13:02.83472,2025-09-21 00:13:02.83472,Active,Union Insurance Company Limited,UNIONINS,25753,2022,A,Insurance,Equity,Y,2025-12-31,,2022-01-16,NULL,Validation of Company’s shareholding report is pending since June 2024.
+638,2025-09-21 00:13:03.870113,2025-09-21 00:13:03.870113,Active,Unique Hotel & Resorts PLC,UNIQUEHRL,29002,2012,A,Travel & Leisure,Equity,Y,2025-06-30,Active,2012-07-02,NULL,"TK 9,797,745,049 Revaluation Reserve has been added to Reserve & Surplus."
+639,2025-09-21 00:13:04.899407,2025-09-21 00:13:04.899407,Active,United Finance PLC.,UNITEDFIN,11113,1994,A,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,-
+640,2025-09-21 00:13:05.92331,2025-09-21 00:13:05.92331,Active,United Insurance Company Ltd.,UNITEDINS,25703,1990,A,Insurance,Equity,Y,2025-12-31,Active,NULL,NULL,-
+641,2025-09-21 00:13:06.958882,2025-09-21 00:13:06.958882,Active,United Power Generation & Distribution Company Ltd.,UPGDCL,15318,2015,A,Fuel & Power,Equity,Y,2025-06-30,Active,2015-04-05,NULL,"1. TK 54,764,527 Revaluation Reserve has been added to Reserve & Surplus."
+642,2025-09-21 00:13:07.98791,2025-09-21 00:13:07.98791,Active,Usmania Glass Sheet Factory Limited,USMANIAGL,99608,1987,-,Miscellaneous,Unknown,Y,2025-06-30,Operation Shutdown,NULL,NULL,"1. TK 1,752,483,951 Revaluation Reserve has been added to Reserve & Surplus."
+643,2025-09-21 00:13:09.012988,2025-09-21 00:13:09.012988,Active,Uttara Bank PLC.,UTTARABANK,11109,1984,A,Bank,Equity,Y,2025-12-31,Active,NULL,NULL,-
+644,2025-09-21 00:13:10.050207,2025-09-21 00:13:10.050207,Active,Uttara Finance and Investments Limited,UTTARAFIN,11114,1997,Z,Financial Institutions,Equity,Y,2025-12-31,Active,NULL,NULL,-
+645,2025-09-21 00:13:11.08439,2025-09-21 00:13:11.08439,Active,Vanguard AML BD Finance Mutual Fund One,VAMLBDMF1,12197,2016,A,Mutual Funds,Mutual Funds,Y,2025-09-30,Active,2016-01-17,NULL,-
+646,2025-09-21 00:13:12.12107,2025-09-21 00:13:12.12107,Active,Vanguard AML Rupali Bank Balanced Fund,VAMLRBBF,12198,2016,A,Mutual Funds,Mutual Funds,Y,2025-12-31,,2016-12-05,NULL,-
+647,2025-09-21 00:13:13.149978,2025-09-21 00:13:13.149978,Active,VFS Thread Dyeing Limited,VFSTDL,17478,2018,Z,Textile,Equity,Y,2025-06-30,Active,2018-09-09,NULL,-
+648,2025-09-21 00:13:14.184849,2025-09-21 00:13:14.184849,Active,Walton Hi-Tech Industries PLC,WALTONHIL,13248,2020,A,Engineering,Equity,Y,2025-06-30,Active,2020-09-23,NULL,"1. TK 30,730,612,160 Revaluation Reserve has been added to Reserve & Surplus."
+649,2025-09-21 00:13:15.214818,2025-09-21 00:13:15.214818,Active,Wata Chemicals Limited,WATACHEM,18467,1992,A,Pharmaceuticals & Chemicals,Equity,Y,2025-06-30,Active,2014-05-14,NULL,"TK 378,379,820 Revaluation Reserve has been added to Reserve & Surplus."
+650,2025-09-21 00:13:16.249594,2025-09-21 00:13:16.249594,Active,Western Marine Shipyard Limited,WMSHIPYARD,13236,2014,Z,Engineering,Equity,Y,2025-06-30,Active,2014-11-02,NULL,"1.TK 671,492,754 Revaluation Reserve has been added to Reserve & Surplus."
+651,2025-09-21 00:13:17.277554,2025-09-21 00:13:17.277554,Active,Yeakin Polymer Limited,YPL,13241,2016,Z,Engineering,Equity,Y,2025-06-30,Operation Shutdown,2016-09-22,NULL,-
+652,2025-09-21 00:13:18.309879,2025-09-21 00:13:18.309879,Active,Zaheen Spinning PLC.,ZAHEENSPIN,17467,2015,B,Textile,Equity,Y,2025-06-30,Shutdown,2015-03-25,NULL,"TK 132,818,398 Revaluation Reserve has been added to Reserve & Surplus."
+653,2025-09-21 00:13:19.337214,2025-09-21 00:13:19.337214,Active,Zahintex Industries Limited,ZAHINTEX,17452,2011,Z,Textile,Equity,Y,2025-06-30,Active,NULL,NULL,"TK 251,838,350 Revaluation Reserve has been added to Reserve & Surplus."
+654,2025-09-21 00:13:20.36553,2025-09-21 00:13:20.36553,Active,Zeal Bangla Sugar Mills Ltd.,ZEALBANGLA,14266,1988,Z,Food & Allied,Equity,Y,2025-06-30,Active,NULL,NULL,-
+655,2025-09-21 00:13:21.400771,2025-09-21 00:13:21.400771,Active,First Janata Bank Mutual Fund,1JANATAMF,12178,2010,A,Mutual Funds,Mutual Funds,Y,2025-06-30,Active,NULL,NULL,-
+656,2025-09-21 00:13:22.436284,2025-09-21 00:13:22.436284,Active,Prime Finance First Mutual Fund,1STPRIMFMF,12168,2009,A,Mutual Funds,Mutual Funds,Y,2025-12-31,Active,NULL,NULL,-

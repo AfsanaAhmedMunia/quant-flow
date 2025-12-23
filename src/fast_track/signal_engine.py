@@ -103,14 +103,29 @@ class AdaptiveSignalEngine:
         engine = AdaptiveSignalEngine()
         signal = engine.generate_signal('GP')
         print(f"Signal: {signal.signal_type} with {signal.confidence:.2f} confidence")
+
+        # Custom thresholds for more/less sensitive signals
+        engine = AdaptiveSignalEngine(buy_threshold=0.3, sell_threshold=-0.3)
     """
 
-    def __init__(self, weights: dict[str, float] | None = None, session: Session | None = None):
+    # Default thresholds
+    DEFAULT_BUY_THRESHOLD = 0.4
+    DEFAULT_SELL_THRESHOLD = -0.4
+
+    def __init__(
+        self,
+        weights: dict[str, float] | None = None,
+        session: Session | None = None,
+        buy_threshold: float | None = None,
+        sell_threshold: float | None = None,
+    ):
         """Initialize adaptive signal engine.
 
         Args:
             weights: Optional custom scoring weights
             session: Optional database session
+            buy_threshold: Score threshold for BUY signals (default: 0.4)
+            sell_threshold: Score threshold for SELL signals (default: -0.4)
         """
         # Default weights (must sum to 1.0)
         self.weights = weights or {
@@ -123,12 +138,21 @@ class AdaptiveSignalEngine:
             "timeframe_alignment": 0.05,
         }
 
+        # Configurable signal thresholds
+        self.buy_threshold = (
+            buy_threshold if buy_threshold is not None else self.DEFAULT_BUY_THRESHOLD
+        )
+        self.sell_threshold = (
+            sell_threshold if sell_threshold is not None else self.DEFAULT_SELL_THRESHOLD
+        )
+
         self.calibrator = StockCalibrator()
         self.sector_manager = SectorManager()
         self.outcome_tracker = SignalOutcomeTracker(session=session)
         self._session = session
 
-        logger.info("AdaptiveSignalEngine initialized with custom weights")
+        threshold_info = f"thresholds: BUY>={self.buy_threshold}, SELL<={self.sell_threshold}"
+        logger.info(f"AdaptiveSignalEngine initialized ({threshold_info})")
 
     @staticmethod
     def _get_indicator_float(indicators: dict, key: str, default: float) -> float:
@@ -902,15 +926,15 @@ class AdaptiveSignalEngine:
     def _classify_signal(self, total_score: float) -> tuple[str, float]:
         """Convert total score to signal type and confidence.
 
-        Thresholds:
-        - BUY: score >= 0.4 (was 0.6, lowered to generate more actionable signals)
-        - SELL: score <= -0.4 (was -0.6)
-        - HOLD: -0.4 < score < 0.4
+        Uses configurable thresholds set during initialization:
+        - BUY: score >= buy_threshold (default: 0.4)
+        - SELL: score <= sell_threshold (default: -0.4)
+        - HOLD: sell_threshold < score < buy_threshold
         """
-        if total_score >= 0.4:
+        if total_score >= self.buy_threshold:
             signal_type = "BUY"
             confidence = min(1.0, abs(total_score))
-        elif total_score <= -0.4:
+        elif total_score <= self.sell_threshold:
             signal_type = "SELL"
             confidence = min(1.0, abs(total_score))
         else:

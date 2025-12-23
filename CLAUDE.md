@@ -34,3 +34,41 @@ Quant-Flow is a quantitative trading signal analysis system for the Dhaka Stock 
 - **SectorManager** (`src/sectors/manager.py`): Manages sector lookups from external company database
 - **AdaptiveSignalEngine** (`src/fast_track/signal_engine.py`): Generates trading signals
 - **CLI** (`src/cli/main.py`): Command-line interface for analysis
+
+## CLI Commands
+
+### Analyze a Stock
+```bash
+quant-flow analyze GP                    # Analyze single stock
+quant-flow analyze GP --verbose          # With detailed output
+quant-flow analyze GP --date 2025-12-20  # For specific date
+```
+
+### Scan for Signals
+```bash
+quant-flow scan                           # Find BUY signals (default threshold: 0.4)
+quant-flow scan --type SELL               # Find SELL signals
+quant-flow scan --buy-threshold 0.3       # Lower threshold = more signals
+quant-flow scan --sell-threshold -0.3     # Higher threshold = more SELL signals
+quant-flow scan --type all --limit 50     # Show top 50 by absolute score
+quant-flow scan -v --output results.json  # Verbose + save to file
+```
+
+### Signal Thresholds
+
+The system uses configurable thresholds for signal classification:
+- **BUY**: total_score >= buy_threshold (default: 0.4)
+- **SELL**: total_score <= sell_threshold (default: -0.4)
+- **HOLD**: between sell_threshold and buy_threshold
+
+Programmatic usage:
+```python
+from src.fast_track.signal_engine import AdaptiveSignalEngine
+
+# Default thresholds
+engine = AdaptiveSignalEngine()  # BUY >= 0.4, SELL <= -0.4
+
+# Custom thresholds for more sensitive signals
+engine = AdaptiveSignalEngine(buy_threshold=0.3, sell_threshold=-0.3)
+signal = engine.generate_signal('GP')
+```

@@ -223,8 +223,10 @@ def analyze(
         click.echo("DECISION ANALYSIS")
         click.echo("-" * 60)
 
-        # Show score breakdown
-        threshold_note = "(threshold: ±0.4 for BUY/SELL)"
+        # Show score breakdown with threshold info
+        buy_thresh = AdaptiveSignalEngine.DEFAULT_BUY_THRESHOLD
+        sell_thresh = AdaptiveSignalEngine.DEFAULT_SELL_THRESHOLD
+        threshold_note = f"(BUY >= {buy_thresh}, SELL <= {sell_thresh})"
         click.echo(f"Total Score:      {signal.total_score:+.3f} {threshold_note}")
         click.echo("")
 
@@ -879,6 +881,215 @@ def _save_signals_to_file(signals_list, output: str):
         click.echo(f"\n💾 Saved to {output}")
     else:
         click.echo(f"⚠️  Warning: Unknown format for '{output}'. Supported: .json, .csv")
+
+
+@app.command()
+@click.option(
+    "--type",
+    "signal_type",
+    type=click.Choice(["BUY", "SELL", "all"]),
+    default="BUY",
+    help="Signal type to scan for (default: BUY)",
+)
+@click.option(
+    "--buy-threshold",
+    type=float,
+    default=None,
+    help="Score threshold for BUY signals (default: 0.4)",
+)
+@click.option(
+    "--sell-threshold",
+    type=float,
+    default=None,
+    help="Score threshold for SELL signals (default: -0.4)",
+)
+@click.option("--limit", type=int, default=20, help="Maximum results to display (default: 20)")
+@click.option("--min-score", type=float, help="Minimum absolute score to display")
+@click.option("--verbose", "-v", is_flag=True, help="Verbose output with score details")
+@click.option("--output", type=click.Path(), help="Save results to file (JSON or CSV)")
+def scan(
+    signal_type: str,
+    buy_threshold: float | None,
+    sell_threshold: float | None,
+    limit: int,
+    min_score: float | None,
+    verbose: bool,
+    output: str | None,
+):
+    """Scan all stocks for BUY/SELL signals.
+
+    Scans all active stocks in the database and returns those matching
+    the specified signal type. Thresholds are configurable.
+
+    Examples:
+        quant-flow scan                           # Find BUY signals (threshold: 0.4)
+        quant-flow scan --type SELL               # Find SELL signals
+        quant-flow scan --buy-threshold 0.3       # Lower threshold = more signals
+        quant-flow scan --type all --limit 50     # Show top 50 by score
+        quant-flow scan -v --output results.json  # Save detailed results
+    """
+    import json
+
+    from sqlalchemy import distinct
+    from tqdm import tqdm
+
+    from src.database.connection import get_db_context
+    from src.database.models import WsDseDailyPrice
+    from src.fast_track.signal_engine import AdaptiveSignalEngine
+
+    # Set thresholds (use defaults if not specified)
+    actual_buy_threshold = buy_threshold if buy_threshold is not None else 0.4
+    actual_sell_threshold = sell_threshold if sell_threshold is not None else -0.4
+
+    click.echo(f"🔍 Scanning for {signal_type} signals...")
+    click.echo(f"   BUY threshold: >= {actual_buy_threshold}")
+    click.echo(f"   SELL threshold: <= {actual_sell_threshold}")
+
+    # Load all tickers from database
+    try:
+        with get_db_context() as session:
+            result = session.query(distinct(WsDseDailyPrice.txn_scrip)).all()
+            all_tickers = sorted([row[0] for row in result])
+        click.echo(f"   Found {len(all_tickers)} stocks to scan\n")
+    except Exception as e:
+        click.echo(f"❌ Error loading tickers: {str(e)}", err=True)
+        sys.exit(1)
+
+    # Initialize engine with custom thresholds
+    engine = AdaptiveSignalEngine(
+        buy_threshold=actual_buy_threshold,
+        sell_threshold=actual_sell_threshold,
+    )
+
+    # Scan all stocks
+    results = []
+    errors = 0
+
+    pbar = tqdm(all_tickers, desc="Scanning", unit="stock")
+    for ticker in pbar:
+        pbar.set_postfix_str(ticker)
+        try:
+            signal = engine.generate_signal(ticker)
+            # Filter by signal type and min_score
+            type_matches = signal_type == "all" or (signal and signal.signal_type == signal_type)
+            score_matches = min_score is None or (signal and abs(signal.total_score) >= min_score)
+
+            if signal and type_matches and score_matches:
+                results.append(
+                    {
+                        "ticker": ticker,
+                        "signal_type": signal.signal_type,
+                        "total_score": signal.total_score,
+                        "confidence": signal.confidence,
+                        "entry_price": signal.entry_price,
+                        "target_price": signal.target_price,
+                        "stop_loss": signal.stop_loss,
+                        "scores": signal.scores,
+                    }
+                )
+        except Exception:
+            errors += 1
+
+    pbar.close()
+
+    # Sort results by score (descending for BUY, ascending for SELL)
+    if signal_type == "BUY":
+        results.sort(key=lambda x: x["total_score"], reverse=True)
+    elif signal_type == "SELL":
+        results.sort(key=lambda x: x["total_score"])
+    else:
+        results.sort(key=lambda x: abs(x["total_score"]), reverse=True)
+
+    # Limit results
+    results = results[:limit]
+
+    # Display results
+    click.echo(f"\n✓ Scan complete. Found {len(results)} {signal_type} signals\n")
+
+    if not results:
+        click.echo("ℹ️  No signals found matching criteria.")
+        if signal_type == "BUY" and actual_buy_threshold == 0.4:
+            click.echo("   Try lowering the threshold: --buy-threshold 0.3")
+        elif signal_type == "SELL" and actual_sell_threshold == -0.4:
+            click.echo("   Try raising the threshold: --sell-threshold -0.3")
+        return
+
+    # Display table
+    click.echo("-" * 80)
+    if verbose:
+        click.echo(
+            f"{'Ticker':<10} {'Type':<6} {'Score':>8} {'Conf':>6} {'Entry':>10} {'Target':>10} {'Stop':>10}"
+        )
+    else:
+        click.echo(
+            f"{'Ticker':<10} {'Type':<6} {'Score':>8} {'Confidence':>12} {'Entry Price':>12}"
+        )
+    click.echo("-" * 80)
+
+    for r in results:
+        if verbose:
+            click.echo(
+                f"{r['ticker']:<10} {r['signal_type']:<6} {r['total_score']:>+8.3f} "
+                f"{r['confidence']:>5.1%} {r['entry_price']:>10.2f} "
+                f"{r['target_price']:>10.2f} {r['stop_loss']:>10.2f}"
+            )
+        else:
+            click.echo(
+                f"{r['ticker']:<10} {r['signal_type']:<6} {r['total_score']:>+8.3f} "
+                f"{r['confidence']:>11.1%} {r['entry_price']:>12.2f}"
+            )
+
+    click.echo("-" * 80)
+
+    # Show score breakdown for verbose mode
+    if verbose and results:
+        click.echo("\nTop Result Score Breakdown:")
+        top = results[0]
+        click.echo(f"  {top['ticker']} (total: {top['total_score']:+.3f})")
+        for score_name, score_value in top["scores"].items():
+            click.echo(f"    {score_name}: {score_value:+.3f}")
+
+    # Save to file if requested
+    if output:
+        if output.endswith(".json"):
+            with open(output, "w") as f:
+                json.dump(
+                    {
+                        "scan_type": signal_type,
+                        "buy_threshold": actual_buy_threshold,
+                        "sell_threshold": actual_sell_threshold,
+                        "total_found": len(results),
+                        "results": results,
+                    },
+                    f,
+                    indent=2,
+                    default=str,
+                )
+            click.echo(f"\n💾 Results saved to {output}")
+        elif output.endswith(".csv"):
+            import csv
+
+            with open(output, "w", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow(
+                    ["Ticker", "Signal", "Score", "Confidence", "Entry", "Target", "Stop"]
+                )
+                for r in results:
+                    writer.writerow(
+                        [
+                            r["ticker"],
+                            r["signal_type"],
+                            f"{r['total_score']:.3f}",
+                            f"{r['confidence']:.1%}",
+                            f"{r['entry_price']:.2f}",
+                            f"{r['target_price']:.2f}",
+                            f"{r['stop_loss']:.2f}",
+                        ]
+                    )
+            click.echo(f"\n💾 Results saved to {output}")
+
+    if errors > 0:
+        click.echo(f"\n⚠️  {errors} stocks skipped due to errors")
 
 
 @app.command()
