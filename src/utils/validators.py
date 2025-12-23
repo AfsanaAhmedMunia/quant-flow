@@ -33,12 +33,12 @@ def validate_ticker(symbol: str) -> str:
     if len(symbol) > 20:
         raise ValidationError(f"Ticker symbol too long: {len(symbol)} chars (max 20)")
 
-    # Allow alphanumeric, dash, dot only
-    if not re.match(r"^[A-Za-z0-9\-\.]+$", symbol):
+    # Allow alphanumeric, dash, dot, parentheses, ampersand (DSE tickers like "AMCL(PRAN)", "KAY&QUE")
+    if not re.match(r"^[A-Za-z0-9\-\.\(\)&]+$", symbol):
         raise ValidationError(f"Invalid ticker symbol format: {symbol}")
 
-    # Reject SQL keywords
-    sql_keywords = [
+    # Reject exact SQL keyword matches (not substrings, since "ORION" contains "OR")
+    sql_keywords = {
         "SELECT",
         "INSERT",
         "UPDATE",
@@ -49,17 +49,14 @@ def validate_ticker(symbol: str) -> str:
         "UNION",
         "WHERE",
         "FROM",
-        "OR",
-        "AND",
         "EXEC",
         "EXECUTE",
         "SCRIPT",
         "JAVASCRIPT",
-    ]
+    }
     symbol_upper = symbol.upper()
-    for keyword in sql_keywords:
-        if keyword in symbol_upper:
-            raise ValidationError(f"Ticker contains SQL keyword: {keyword}")
+    if symbol_upper in sql_keywords:
+        raise ValidationError(f"Ticker is a SQL keyword: {symbol_upper}")
 
     return symbol.upper()
 
