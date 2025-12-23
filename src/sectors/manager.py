@@ -3,458 +3,26 @@
 This module manages sector definitions, calculates sector performance,
 and provides relative strength analysis for stocks within their sectors.
 
-Sectors covered:
-- Banking (20+ banks)
-- Pharmaceutical (10+ pharma companies)
-- Telecommunication
-- Fuel & Power
-- Engineering
-- Food & Allied
-- Cement
-- Textiles
-- Insurance
-- IT
-- And more...
+Sector data is fetched from the dse_company_info database table which
+contains official DSE sector classifications for all listed companies.
 """
 
 import logging
-from datetime import date, timedelta
+from datetime import date
 
 from sqlalchemy.orm import Session
 
-from src.database.connection import get_db_context
-from src.database.models import WsDseDailyPrice
+from src.database.connection import get_company_info_db_context, get_db_context
+from src.database.models import Company, WsDseDailyPrice
 
 logger = logging.getLogger(__name__)
-
-
-# DSE Sector Definitions
-# Based on Dhaka Stock Exchange sector classifications
-SECTORS = {
-    "Banking": [
-        "ABBANK",
-        "ALARABANK",
-        "BANKASIA",
-        "BRABANK",
-        "CITYBANK",
-        "DBBL",
-        "DUTCHBANGLA",
-        "EBL",
-        "EXIMBANK",
-        "FIRSTBANK",
-        "ICBIBANK",
-        "IFIC",
-        "ISLAMIBANK",
-        "JANATAB",
-        "MBANK",
-        "MEGHNABANK",
-        "MODHUMOTI",
-        "MTBL",
-        "NBL",
-        "NCCBANK",
-        "NLI1STMF",
-        "ONEBANKLTD",
-        "PADMABAN",
-        "PREMIERBAN",
-        "PRIMEBANK",
-        "PUBALIBANK",
-        "RUPALIBANK",
-        "SHAHJALAL",
-        "SIBL",
-        "SOCISLBAN",
-        "SOUTHEASTB",
-        "STANDARDBK",
-        "TRUSTBANK",
-        "UNIONBANK",
-        "UTTARABANK",
-    ],
-    "Pharmaceutical": [
-        "ACI",
-        "ACIFORMULA",
-        "ACMELAB",
-        "ADVENT",
-        "AFGLASS",
-        "AMBEEPHA",
-        "BEACONPHAR",
-        "BEXIMCO",
-        "BXPHARMA",
-        "CENTRALPHL",
-        "GENEXIL",
-        "GQBALLPEN",
-        "IBN",
-        "KDSALPLTD",
-        "KEYACOSMET",
-        "KOHINOOR",
-        "LIBRAINFU",
-        "MARICO",
-        "ORIONINFU",
-        "RENATA",
-        "SALVOCHEM",
-        "SINGERBD",
-        "SKTRIMS",
-        "SQURPHARMA",
-        "UNILEVER",
-    ],
-    "Telecommunication": ["GP", "ROBI"],
-    "Fuel & Power": [
-        "APEXFOODS",
-        "BARKAPOWER",
-        "DESCO",
-        "JAMUNAPO",
-        "KPCL",
-        "MAKSONSPIN",
-        "MEGCONMILK",
-        "NORTHERN",
-        "OLYMPIC",
-        "PADMAOIL",
-        "POWERGRID",
-        "RUPALILIFE",
-        "SAIF",
-        "SAMORITA",
-        "SHURWID",
-        "SUMMITPOWER",
-        "UPGDCL",
-    ],
-    "Engineering": [
-        "ANWARGALV",
-        "APEXSPINN",
-        "ARAMIT",
-        "BDCOM",
-        "BSRMLTD",
-        "BSRMSTEEL",
-        "COPPERTECH",
-        "DESHBANDHU",
-        "HEIDELBGC",
-        "INTRACO",
-        "KAY&QUE",
-        "LEGACYFOOT",
-        "METALINE",
-        "MIRACLEIND",
-        "NAHEEACP",
-        "NPOLYMAR",
-        "PAPERPROC",
-        "RDFOOD",
-        "SHAHJALAL",
-        "SILCOPHLLT",
-        "TALLUSPIN",
-        "TUNGHAI",
-        "WALTONHIL",
-    ],
-    "Food & Allied": [
-        "ATLASBANG",
-        "BATBC",
-        "BERGERPBL",
-        "BSC",
-        "DELTASPINN",
-        "FAMILYTEX",
-        "FEKDIL",
-        "GBBPOWER",
-        "GOLDENSON",
-        "GREENDELT",
-        "GSPFINANCE",
-        "LEGACYFOOT",
-        "MATINSPINN",
-        "METROSPIN",
-        "MITHUNKNIT",
-        "NEWLINE",
-        "NITOLINS",
-        "PARAMOUNT",
-        "POPULAR",
-        "PRAGATIINS",
-        "PRIMELIFE",
-        "QUASEMIND",
-        "RINGSHINE",
-        "SHEPHERD",
-        "SIMTEX",
-        "SONALILIFE",
-        "STYLECRAFT",
-    ],
-    "Cement": [
-        "ARAMITCEM",
-        "CONFIDCEM",
-        "CRACKERBT",
-        "CROWNCEMNT",
-        "GHAIL",
-        "HEIDELBGC",
-        "IMAMBUTTON",
-        "MERCINS",
-        "MEGHNACEM",
-        "MICEMENT",
-        "PREMIERCEM",
-        "RELIANCE1",
-        "SEAPEARL",
-    ],
-    "Textiles": [
-        "AGNISYSL",
-        "ALLTEX",
-        "ANLIMAYARN",
-        "APEXFOOT",
-        "APEXTANRY",
-        "ARGONDENIM",
-        "ASIAINS",
-        "ASTEKS",
-        "AZADTEXT",
-        "BEACHHATCH",
-        "BENGALWTL",
-        "BSEC",
-        "CMCKAMAL",
-        "DACCADYE",
-        "DIGITEX",
-        "DOREENPWR",
-        "EASTERNINS",
-        "ECABLES",
-        "EHL",
-        "ESQUIRENIT",
-        "EVERGREEN",
-        "FAMILYTEX",
-        "FEKDIL",
-        "FORTIS",
-        "GENNEXT",
-        "GQ",
-        "HRTEX",
-        "HWAWELLTEX",
-        "IMAM",
-        "IMPERATEX",
-        "ISLAMIINS",
-        "KARNAPHULI",
-        "KAYKUBES",
-        "KOHINOOR",
-        "LOVELLO",
-        "MATRIXSWTR",
-        "METROSPIN",
-        "NATLIFEINS",
-        "NEWLINE",
-        "NORTHE",
-        "OCEANINS",
-        "PIONEERINS",
-        "POPULARLIF",
-        "PRAGATI",
-        "PARAMOUNT",
-        "PHENIXINS",
-        "QUASEMIND",
-        "RAKCERAMIC",
-        "RELIANCINS",
-        "RINGSHINE",
-        "SADHARAN",
-        "SAFKOSPINN",
-        "SAIHAMCOT",
-        "SAIHAMTEX",
-        "SANDHANINS",
-        "SHEPHERD",
-        "SHYAMPSUG",
-        "SONALIANSH",
-        "SONARBAINS",
-        "SQUARETEXT",
-        "STANDARINS",
-        "STYLECRAFT",
-        "TAJSONS",
-        "USMANIAGL",
-    ],
-    "Insurance": [
-        "AGRANINS",
-        "ASIAINS",
-        "ASIAPACINS",
-        "BXSYNTH",
-        "CENTRALINS",
-        "CONTININS",
-        "DELTALIFE",
-        "DHAKAINS",
-        "EASTERNINS",
-        "EASTLAND",
-        "EASTERNINS",
-        "FEDERALINS",
-        "GHAIL",
-        "GLOBALINS",
-        "GREENDELT",
-        "IDLC",
-        "ISLAMIINS",
-        "KARNAPHULI",
-        "MERCINS",
-        "NATLIFEINS",
-        "NITOLINS",
-        "NORTHRNINS",
-        "OCEANINS",
-        "PADMALIFE",
-        "PHENIXINS",
-        "PIONEERINS",
-        "POPULARLIF",
-        "PRAGATIINS",
-        "PRAGATILIF",
-        "PREMIERINS",
-        "PRIMEINSUR",
-        "PRIMELIFE",
-        "PROVATIINS",
-        "PURABIGEN",
-        "RELIANCE1",
-        "RELIANCINS",
-        "REPUBLIC",
-        "RUPALIINS",
-        "RUPALILIFE",
-        "SANJEEBLIF",
-        "SADHARAN",
-        "SANDHANINS",
-        "SONALIFE",
-        "SONALILIFE",
-        "SONARGAON",
-        "SOUTHRNINS",
-        "STANDARINS",
-        "TAKAFULINS",
-        "UNITEDINS",
-        "VAANGUARD",
-    ],
-    "IT": [
-        "BDSERVICES",
-        "BSCCL",
-        "COMPASSISL",
-        "DAFODILCOM",
-        "DATALINK",
-        "RENAISSANC",
-        "SUMMITCOMM",
-        "TALLUSPIN",
-    ],
-    "Financial Services": [
-        "BDFINANCE",
-        "BPM",
-        "BRACEPL",
-        "CENTRALPHA",
-        "FAREASTFIN",
-        "FAREASTLIF",
-        "FAS",
-        "GSPFINANCE",
-        "IDLC",
-        "IPDC",
-        "LANKABAFIN",
-        "MARINELIF",
-        "NCCBLMF1",
-        "PENINSULA",
-        "PEOPLESINS",
-        "PLFSL",
-        "PREMIERLEA",
-        "PRIMEFIN",
-        "PRIMELIFE",
-        "PROVATIINS",
-        "REPUBLIC",
-        "RSRMSTEEL",
-        "SAIHAMCOT",
-        "SALVOCHEM",
-        "SEBL1STMF",
-        "SHYAMPSUG",
-        "SILVERWTL",
-        "SINOBANGLA",
-        "SONALIPAPR",
-        "UPGDCL",
-        "USMANIAGL",
-        "ZAHEENSPIN",
-        "ZEALBANGLA",
-    ],
-    "Travel & Leisure": ["BDTHAI", "PENINSULA", "REGENTTEX", "SILCOPHLLT", "SINGERBD", "UPGDCL"],
-    "Jute": ["SONALIPAPR", "NORTHERN"],
-    "Ceramics": ["FUWANGCER", "MONNOCERA", "RAKCERAMIC", "SPCERAMICS", "STDCERAMIC"],
-    "Tannery": ["APEXTANRY", "BATASHOE", "LEATHER", "SAMATALETH"],
-    "Services": [
-        "BSRMSTEEL",
-        "DACCADYE",
-        "DGIC",
-        "DOREENPWR",
-        "FORTUNE",
-        "GBBPOWER",
-        "GLOBALINS",
-        "GOLDENSON",
-        "GREENDELT",
-        "JMISMDL",
-        "PENINSULA",
-        "PEOPLESINS",
-        "PRIMEINSUR",
-        "RSRMSTEEL",
-        "SAFKOSPINN",
-        "SILVERWTL",
-        "SINOBANGLA",
-        "SONARGAON",
-        "SUMMIT",
-        "TALLUSPIN",
-        "UNIONCAP",
-        "VAANGUARD",
-        "ZEALBANGLA",
-    ],
-    "Mutual Fund": [
-        "ABB1STMF",
-        "AIBL1STMF",
-        "ATCSLGF",
-        "DBHMF1",
-        "EBL1STMF",
-        "EBLNRBMF1",
-        "FIRSTFIN",
-        "GRAMEENS2",
-        "ICB1STMF",
-        "ICBAMCL2ND",
-        "ICBEPMF1S1",
-        "ICBAMCL3RD",
-        "ICBSONALI1",
-        "LRGLOBMF1",
-        "MBL1STMF",
-        "NCCBLMF1",
-        "NLI1STMF",
-        "PF1STMF",
-        "PHPMF1",
-        "POPULAR1MF",
-        "PRIME1ICBA",
-        "SEBL1STMF",
-        "SEBLDBMF1",
-        "SEMLLECMF",
-        "TRUSTB1MF",
-        "VAMLBDMF1",
-    ],
-    "Miscellaneous": [
-        "ALLTEX",
-        "ANLIMAYARN",
-        "APEXSPINN",
-        "AZADTEXT",
-        "BSC",
-        "BSEC",
-        "BXSYNTH",
-        "CAPITECGR",
-        "DESHBANDHU",
-        "EASTRNLUB",
-        "FAMILYTEX",
-        "FORTUNE",
-        "GQBALLPEN",
-        "HEIDELBGC",
-        "HWAWELLTEX",
-        "IMAMBUTTON",
-        "IMPERATEX",
-        "KAY&QUE",
-        "MARICO",
-        "MIRACLEIND",
-        "NATLIFEINS",
-        "NPOLYMAR",
-        "OLYMPIC",
-        "PAPERPROC",
-        "PHENIXINS",
-        "POWERGRID",
-        "RDFOOD",
-        "REGENTTEX",
-        "RSRMSTEEL",
-        "SAIF",
-        "SAIHAMTEX",
-        "SEMLLECMF",
-        "SHEPHERD",
-        "SHURWID",
-        "SIMTEX",
-        "SAVAREFR",
-        "SQUARETEXT",
-        "STYLECRAFT",
-        "SUMITPOWER",
-        "ZAHINTEX",
-        "ZAHEENSPIN",
-    ],
-}
 
 
 class SectorManager:
     """Manage DSE sectors and calculate sector-relative metrics.
 
     Provides functionality to:
-    - Map stocks to sectors
+    - Map stocks to sectors (fetched from dse_company_info table)
     - Calculate sector performance
     - Compute relative strength
     - Detect sector rotation
@@ -463,21 +31,54 @@ class SectorManager:
         manager = SectorManager()
         sector = manager.get_sector('GP')  # Returns 'Telecommunication'
         performance = manager.get_sector_performance(date.today())
-        # {'Banking': 0.023, 'Pharmaceutical': -0.015, ...}
+        # {'Bank': 0.023, 'Pharmaceuticals & Chemicals': -0.015, ...}
     """
 
     def __init__(self):
-        """Initialize sector manager with DSE sector definitions."""
-        # Create reverse mapping: ticker -> sector
-        self._ticker_to_sector = {}
-        for sector, tickers in SECTORS.items():
-            for ticker in tickers:
-                self._ticker_to_sector[ticker] = sector
+        """Initialize sector manager by loading sector data from database."""
+        self._ticker_to_sector: dict[str, str] = {}
+        self._sector_to_tickers: dict[str, list[str]] = {}
+        self._loaded = False
 
-        logger.info(
-            f"SectorManager initialized with {len(SECTORS)} sectors, "
-            f"{len(self._ticker_to_sector)} stocks"
-        )
+    def _ensure_loaded(self) -> None:
+        """Lazy load sector data from database on first use."""
+        if self._loaded:
+            return
+
+        try:
+            # Use separate database connection for company info
+            with get_company_info_db_context() as session:
+                # Fetch all company info with sector data
+                companies = (
+                    session.query(Company)
+                    .filter(
+                        Company.sector.isnot(None),
+                        Company.trading_code.isnot(None),
+                    )
+                    .all()
+                )
+
+                for company in companies:
+                    ticker = company.trading_code.upper()
+                    sector = company.sector
+
+                    # Build ticker -> sector mapping
+                    self._ticker_to_sector[ticker] = sector
+
+                    # Build sector -> tickers mapping
+                    if sector not in self._sector_to_tickers:
+                        self._sector_to_tickers[sector] = []
+                    self._sector_to_tickers[sector].append(ticker)
+
+                self._loaded = True
+                logger.info(
+                    f"SectorManager loaded {len(self._sector_to_tickers)} sectors, "
+                    f"{len(self._ticker_to_sector)} stocks from database"
+                )
+
+        except Exception as e:
+            logger.error(f"Failed to load sector data from database: {e}")
+            self._loaded = True  # Mark as loaded to avoid repeated failures
 
     def get_sector(self, ticker: str) -> str | None:
         """Get sector name for a ticker.
@@ -488,18 +89,20 @@ class SectorManager:
         Returns:
             Sector name or None if ticker not found
         """
+        self._ensure_loaded()
         return self._ticker_to_sector.get(ticker.upper())
 
     def get_sector_tickers(self, sector: str) -> list[str]:
         """Get list of tickers in a sector.
 
         Args:
-            sector: Sector name (e.g., 'Banking', 'Pharmaceutical')
+            sector: Sector name (e.g., 'Bank', 'Pharmaceuticals & Chemicals')
 
         Returns:
             List of ticker symbols in the sector
         """
-        return SECTORS.get(sector, [])
+        self._ensure_loaded()
+        return self._sector_to_tickers.get(sector, [])
 
     def get_all_sectors(self) -> list[str]:
         """Get list of all sector names.
@@ -507,7 +110,8 @@ class SectorManager:
         Returns:
             List of sector names
         """
-        return list(SECTORS.keys())
+        self._ensure_loaded()
+        return list(self._sector_to_tickers.keys())
 
     def get_sector_performance(
         self, target_date: date, session: Session | None = None
@@ -557,11 +161,11 @@ class SectorManager:
         Returns:
             Dict of sector performances
         """
-        target_date - timedelta(days=7)  # Get data from week before
+        self._ensure_loaded()
 
         sector_returns = {}
 
-        for sector, tickers in SECTORS.items():
+        for sector, tickers in self._sector_to_tickers.items():
             if not tickers:
                 continue
 

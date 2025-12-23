@@ -1,13 +1,16 @@
 """Tests for SectorManager.
 
 Test Coverage:
-- Sector definitions complete
+- Sector definitions loaded from database
 - get_sector() returns correct sector
 - get_sector_tickers() returns ticker list
 - get_peers() excludes self and returns correct count
 - Performance calculation
 - Relative strength calculation
 - Sector rotation detection
+
+Note: Sector data is now loaded from the dse_company_info database table.
+Sector names match official DSE classifications (e.g., "Bank", "Pharmaceuticals & Chemicals").
 """
 
 from datetime import date
@@ -16,45 +19,7 @@ from unittest.mock import MagicMock, Mock, patch
 
 import pytest
 
-from src.sectors.manager import SECTORS, SectorManager
-
-
-@pytest.mark.unit
-class TestSectorDefinitions:
-    """Tests for sector definitions."""
-
-    def test_sectors_defined(self):
-        """Test that sectors are defined."""
-        assert len(SECTORS) > 0
-        assert "Banking" in SECTORS
-        assert "Pharmaceutical" in SECTORS
-        assert "Telecommunication" in SECTORS
-
-    def test_sector_has_tickers(self):
-        """Test each sector has ticker list."""
-        for _sector, tickers in SECTORS.items():
-            assert isinstance(tickers, list)
-            assert len(tickers) > 0
-
-    def test_banking_sector_stocks(self):
-        """Test Banking sector has expected stocks."""
-        banking = SECTORS["Banking"]
-        assert "DBBL" in banking
-        assert "EBL" in banking
-        assert "DUTCHBANGLA" in banking
-
-    def test_pharma_sector_stocks(self):
-        """Test Pharmaceutical sector has expected stocks."""
-        pharma = SECTORS["Pharmaceutical"]
-        assert "SQURPHARMA" in pharma
-        assert "RENATA" in pharma
-        assert "BEXIMCO" in pharma
-
-    def test_telecom_sector_stocks(self):
-        """Test Telecommunication sector has GP and ROBI."""
-        telecom = SECTORS["Telecommunication"]
-        assert "GP" in telecom
-        assert "ROBI" in telecom
+from src.sectors.manager import SectorManager
 
 
 @pytest.mark.unit
@@ -70,16 +35,17 @@ class TestSectorManager:
         """Test get_sector returns correct sector."""
         manager = SectorManager()
 
+        # Note: Sector names match DSE official classifications
         assert manager.get_sector("GP") == "Telecommunication"
-        assert manager.get_sector("SQURPHARMA") == "Pharmaceutical"
-        assert manager.get_sector("DBBL") == "Banking"
+        assert manager.get_sector("SQURPHARMA") == "Pharmaceuticals & Chemicals"
+        assert manager.get_sector("DUTCHBANGL") == "Bank"
 
     def test_get_sector_case_insensitive(self):
         """Test get_sector works with lowercase."""
         manager = SectorManager()
 
         assert manager.get_sector("gp") == "Telecommunication"
-        assert manager.get_sector("SqUrPhArMa") == "Pharmaceutical"
+        assert manager.get_sector("SqUrPhArMa") == "Pharmaceuticals & Chemicals"
 
     def test_get_sector_invalid_ticker(self):
         """Test get_sector returns None for unknown ticker."""
@@ -110,8 +76,8 @@ class TestSectorManager:
 
         sectors = manager.get_all_sectors()
         assert isinstance(sectors, list)
-        assert "Banking" in sectors
-        assert "Pharmaceutical" in sectors
+        assert "Bank" in sectors
+        assert "Pharmaceuticals & Chemicals" in sectors
         assert len(sectors) > 10
 
     def test_get_peers_valid_ticker(self):
@@ -128,10 +94,10 @@ class TestSectorManager:
         """Test get_peers respects max_peers limit."""
         manager = SectorManager()
 
-        # Banking has many stocks
-        peers = manager.get_peers("DBBL", max_peers=3)
+        # Bank sector has many stocks
+        peers = manager.get_peers("DUTCHBANGL", max_peers=3)
         assert len(peers) <= 3
-        assert "DBBL" not in peers
+        assert "DUTCHBANGL" not in peers
 
     def test_get_peers_invalid_ticker(self):
         """Test get_peers returns empty for unknown ticker."""

@@ -183,6 +183,40 @@ class SignalHistory(Base):
         return f"<SignalHistory(ticker='{self.ticker}', date={self.signal_date}, type='{self.signal_type}')>"
 
 
+class Company(Base):
+    """DSE company information including sector classification.
+
+    Read-only model for 'company' table in ws_gibd_dse_company_info database.
+    Contains official DSE sector classifications for all listed companies.
+
+    Note: This table is in a separate database (ws_gibd_dse_company_info),
+    so use get_company_info_db_context() instead of get_db_context().
+    """
+
+    __tablename__ = "company"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    created_at = Column(DateTime(timezone=False))
+    last_updated_at = Column(DateTime(timezone=False))
+    record_status = Column(Text, nullable=True)
+    company_name = Column(Text, nullable=True)
+    trading_code = Column(Text, nullable=False, unique=True, index=True)
+    scrip_code = Column(Text, nullable=True)
+    listing_year = Column(Integer, nullable=True)
+    market_category = Column(Text, nullable=True)  # A, B, Z, N
+    sector = Column(Text, nullable=True, index=True)
+    instrument_category = Column(Text, nullable=True)  # Equity, Mutual Funds, etc.
+    electronic_share = Column(Text, nullable=True)
+    fiscal_year_end = Column(Date, nullable=True)
+    operational_state = Column(Text, nullable=True)
+    debut_trading_date = Column(Date, nullable=True)
+    otc_delisting_relisting = Column(Text, nullable=True)
+    remarks = Column(Text, nullable=True)
+
+    def __repr__(self) -> str:
+        return f"<Company(trading_code='{self.trading_code}', sector='{self.sector}')>"
+
+
 class MarketRegime(Base):
     """Daily market regime classification.
 

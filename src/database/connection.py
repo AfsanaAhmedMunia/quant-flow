@@ -29,6 +29,22 @@ def get_database_url() -> str:
     return os.getenv("DATABASE_URL", "postgresql://localhost/quant_flow")
 
 
+def get_company_info_database_url() -> str:
+    """Get database URL for DSE company info database.
+
+    Returns:
+        str: Database URL for ws_gibd_dse_company_info database
+
+    Uses same credentials as main database but different database name.
+    """
+    main_url = get_database_url()
+    # Replace database name in the URL (same credentials, different database)
+    if "ws_gibd_dse_daily_trades" in main_url:
+        return main_url.replace("ws_gibd_dse_daily_trades", "ws_gibd_dse_company_info")
+    # Fallback: use environment variable if set
+    return os.getenv("COMPANY_INFO_DATABASE_URL", main_url)
+
+
 class SessionManager:
     """Database session manager with lifecycle management.
 
@@ -301,3 +317,63 @@ def get_db_context() -> Generator[Session, None, None]:
     finally:
         session.close()
         logger.debug("Session closed")
+
+
+# Company Info Database Connection (separate database)
+_company_info_engine = None
+_company_info_session_factory = None
+
+
+def _get_company_info_engine():
+    """Get or create engine for company info database."""
+    global _company_info_engine
+    if _company_info_engine is None:
+        db_url = get_company_info_database_url()
+        logger.info(f"Creating company info database engine: {db_url[:40]}...")
+        _company_info_engine = create_engine(
+            db_url,
+            poolclass=pool.QueuePool,
+            pool_size=3,
+            max_overflow=5,
+            pool_timeout=30,
+            pool_recycle=3600,
+            pool_pre_ping=True,
+            echo=os.getenv("DEBUG", "false").lower() == "true",
+        )
+    return _company_info_engine
+
+
+def _get_company_info_session_factory():
+    """Get or create session factory for company info database."""
+    global _company_info_session_factory
+    if _company_info_session_factory is None:
+        _company_info_session_factory = sessionmaker(bind=_get_company_info_engine())
+    return _company_info_session_factory
+
+
+@contextmanager
+def get_company_info_db_context() -> Generator[Session, None, None]:
+    """Context manager for company info database sessions.
+
+    Connects to the ws_gibd_dse_company_info database which contains
+    DSE company information including sector classifications.
+
+    Example:
+        with get_company_info_db_context() as session:
+            companies = session.query(Company).all()
+
+    Yields:
+        SQLAlchemy Session instance for company info database
+    """
+    session = _get_company_info_session_factory()()
+    try:
+        yield session
+        session.commit()
+        logger.debug("Company info session committed successfully")
+    except Exception as e:
+        session.rollback()
+        logger.warning(f"Company info session rolled back due to error: {e}")
+        raise
+    finally:
+        session.close()
+        logger.debug("Company info session closed")
