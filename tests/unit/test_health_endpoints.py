@@ -47,7 +47,7 @@ class TestHealthEndpoint:
         data = response.json()
 
         assert "timestamp" in data
-        assert isinstance(data["timestamp"], (int, float))
+        assert isinstance(data["timestamp"], int | float)
 
 
 class TestReadinessEndpoint:

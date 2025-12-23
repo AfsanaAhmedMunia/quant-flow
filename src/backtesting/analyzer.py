@@ -13,7 +13,7 @@ Classes:
 import json
 import logging
 from datetime import date
-from typing import Any, Optional
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -39,7 +39,7 @@ class BacktestAnalyzer:
     - Performance by market regime
     """
 
-    def __init__(self, session: Optional[Session] = None):
+    def __init__(self, session: Session | None = None):
         """Initialize analyzer with optional database session.
 
         Args:

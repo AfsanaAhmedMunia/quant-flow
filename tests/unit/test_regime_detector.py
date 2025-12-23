@@ -9,12 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.regime.detector import (
-    MarketRegimeDetector,
-    RegimeType,
-    TrendDirection,
-    VolatilityLevel,
-)
+from src.regime.detector import MarketRegimeDetector, RegimeType, TrendDirection, VolatilityLevel
 
 
 @pytest.fixture

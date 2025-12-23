@@ -186,11 +186,11 @@ class IncrementalCalculator:
                 raise ValueError(f"new_day_data missing required key: {key}")
 
         new_date = new_day_data["date"]
-        new_open = float(new_day_data["open"])
+        float(new_day_data["open"])
         new_high = float(new_day_data["high"])
         new_low = float(new_day_data["low"])
         new_close = float(new_day_data["close"])
-        new_volume = int(new_day_data["volume"])
+        int(new_day_data["volume"])
 
         # Check for cached state
         state = self._state_cache.get(ticker)
@@ -747,7 +747,7 @@ def validate_incremental_accuracy(
     full_ema_12 = talib.EMA(closes, timeperiod=12)
 
     # Initialize
-    first_result = calculator.update_indicators(
+    calculator.update_indicators(
         ticker=ticker,
         new_day_data={
             "date": init_data["date"].iloc[-1] if "date" in init_data.columns else date.today(),
@@ -765,7 +765,7 @@ def validate_incremental_accuracy(
     max_sma_diff = 0.0
     max_ema_diff = 0.0
 
-    for i, (idx, row) in enumerate(test_data.iterrows()):
+    for i, (_idx, row) in enumerate(test_data.iterrows()):
         result = calculator.update_indicators(
             ticker=ticker,
             new_day_data={

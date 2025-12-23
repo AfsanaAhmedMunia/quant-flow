@@ -13,7 +13,6 @@ Example usage:
 
 import logging
 from datetime import date
-from typing import Optional
 
 from sqlalchemy.orm import Session
 
@@ -37,7 +36,7 @@ class GIBDIndicatorReader:
         """
         self.session = session
 
-    def get_indicators(self, ticker: str, trading_date: date) -> Optional[dict]:
+    def get_indicators(self, ticker: str, trading_date: date) -> dict | None:
         """Fetch computed indicators for a ticker on a specific date.
 
         Args:
@@ -110,7 +109,7 @@ class GIBDIndicatorReader:
 
     def get_indicator_value(
         self, ticker: str, trading_date: date, indicator_name: str
-    ) -> Optional[float]:
+    ) -> float | None:
         """Get a single indicator value.
 
         Args:
@@ -137,12 +136,10 @@ class GIBDIndicatorReader:
         try:
             return float(value)
         except (ValueError, TypeError):
-            logger.warning(
-                f"Could not convert {indicator_name} value to float: {value}"
-            )
+            logger.warning(f"Could not convert {indicator_name} value to float: {value}")
             return None
 
-    def get_latest_indicators_date(self, ticker: str) -> Optional[date]:
+    def get_latest_indicators_date(self, ticker: str) -> date | None:
         """Get the most recent date for which indicators are available.
 
         Args:

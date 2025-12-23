@@ -137,8 +137,8 @@ def check_missing_indicators(lookback_days: int = 7) -> dict:
             )
 
             # Convert to sets for comparison
-            price_set = set((row[0], row[1]) for row in price_data)
-            indicator_set = set((row[0], row[1]) for row in indicator_data)
+            price_set = {(row[0], row[1]) for row in price_data}
+            indicator_set = {(row[0], row[1]) for row in indicator_data}
 
             # Find missing indicators
             missing = price_set - indicator_set

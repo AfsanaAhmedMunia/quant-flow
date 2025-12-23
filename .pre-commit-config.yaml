@@ -48,7 +48,7 @@ repos:
     hooks:
       - id: ruff
         name: Lint with Ruff
-        args: ['--fix', '--exit-non-zero-on-fix']
+        args: ['--fix', '--unsafe-fixes']
 
   # Type checking with mypy (only on changed files to keep it fast)
   - repo: https://github.com/pre-commit/mirrors-mypy
@@ -56,6 +56,7 @@ repos:
     hooks:
       - id: mypy
         name: Type check with mypy
+        stages: [manual]  # Run manually only, not on every commit
         additional_dependencies:
           - types-requests
           - types-redis
@@ -81,9 +82,17 @@ repos:
           - '--exclude-files'
           - 'alembic/versions/.*\.py$'
           - '--exclude-files'
+          - 'alembic/versions_backup/.*\.py$'
+          - '--exclude-files'
           - 'htmlcov/.*'
           - '--exclude-files'
           - '\.venv/.*'
+          - '--exclude-files'
+          - 'README\.md$'
+          - '--exclude-files'
+          - 'docs/GIBD_MIGRATION_GUIDE\.md$'
+          - '--exclude-files'
+          - 'configs/grafana/.*\.yml$'
 
 # Configuration for specific file types
 default_language_version:

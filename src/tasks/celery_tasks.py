@@ -70,7 +70,7 @@ def analyze_single_stock(self, ticker: str) -> dict[str, Any]:
 
         # Retry up to 3 times with exponential backoff
         if self.request.retries < self.max_retries:
-            raise self.retry(exc=e, countdown=300 * (self.request.retries + 1))
+            raise self.retry(exc=e, countdown=300 * (self.request.retries + 1)) from e
         else:
             return {
                 "ticker": ticker,
@@ -183,7 +183,7 @@ def update_signal_outcomes(self) -> dict[str, Any]:
         logger.error(f"Error in update_signal_outcomes: {str(e)}", exc_info=True)
 
         if self.request.retries < self.max_retries:
-            raise self.retry(exc=e, countdown=300)
+            raise self.retry(exc=e, countdown=300) from e
         else:
             return {
                 "status": "error",
@@ -260,7 +260,7 @@ def generate_backtest_report(self) -> dict[str, Any]:
         start_date = end_date - timedelta(days=7)
 
         analyzer = BacktestAnalyzer()
-        report = analyzer.generate_report(start_date, end_date, format_type="markdown")
+        analyzer.generate_report(start_date, end_date, format_type="markdown")
 
         logger.info("Backtest report generated successfully")
 
@@ -435,7 +435,7 @@ def track_market_regime(self) -> dict[str, Any]:
         logger.error(f"Error in track_market_regime: {str(e)}", exc_info=True)
 
         if self.request.retries < self.max_retries:
-            raise self.retry(exc=e, countdown=300)
+            raise self.retry(exc=e, countdown=300) from e
         else:
             return {
                 "status": "error",

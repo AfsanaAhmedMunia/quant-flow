@@ -21,7 +21,6 @@ import argparse
 import logging
 import sys
 from datetime import datetime
-from typing import Optional
 
 from sqlalchemy.orm import Session
 
@@ -111,7 +110,7 @@ def get_tickers_to_calibrate(
     session: Session,
     all_stocks: bool = False,
     updated_only: bool = False,
-    ticker_list: Optional[list[str]] = None,
+    ticker_list: list[str] | None = None,
 ) -> list[str]:
     """Get list of tickers to calibrate.
 
@@ -152,7 +151,7 @@ def get_tickers_to_calibrate(
             .outerjoin(StockProfile)
             .filter(Scrip.is_active == 1)
             .filter(
-                (StockProfile.id == None)
+                (StockProfile.id is None)
                 | (StockProfile.last_calibrated_at == None)  # noqa: E711
                 | (StockProfile.last_calibrated_at < cutoff_date)  # noqa: E711
             )

@@ -16,7 +16,6 @@ The calibration process:
 
 import logging
 from datetime import datetime, timedelta
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -52,9 +51,7 @@ class StockCalibrator:
         self.lookback_days = lookback_days
         logger.info(f"StockCalibrator initialized with {lookback_days} day lookback")
 
-    def calibrate_stock(
-        self, ticker: str, session: Optional[Session] = None
-    ) -> Optional[StockProfile]:
+    def calibrate_stock(self, ticker: str, session: Session | None = None) -> StockProfile | None:
         """Calibrate stock-specific thresholds from historical data.
 
         Complete workflow:
@@ -90,7 +87,7 @@ class StockCalibrator:
             logger.error(f"Calibration failed for {ticker}: {e}")
             return None
 
-    def _calibrate_with_session(self, ticker: str, session: Session) -> Optional[StockProfile]:
+    def _calibrate_with_session(self, ticker: str, session: Session) -> StockProfile | None:
         """Internal calibration implementation with provided session.
 
         Args:
@@ -337,10 +334,7 @@ class StockCalibrator:
         percentile_90 = int(recent_volume.quantile(0.9))
 
         # Spike threshold is ratio of 90th percentile to median
-        if median_vol > 0:
-            spike_threshold = percentile_90 / median_vol
-        else:
-            spike_threshold = 2.0  # Default
+        spike_threshold = percentile_90 / median_vol if median_vol > 0 else 2.0
 
         logger.debug(
             f"Volume metrics: median={median_vol:,}, "
@@ -386,10 +380,7 @@ class StockCalibrator:
         recent_atr = atr.tail(90).mean()
         recent_price = close.tail(90).mean()
 
-        if recent_price > 0:
-            atr_ratio = recent_atr / recent_price
-        else:
-            atr_ratio = 0.03  # Default to medium
+        atr_ratio = recent_atr / recent_price if recent_price > 0 else 0.03
 
         # Categorize
         if atr_ratio < 0.02:
@@ -441,14 +432,14 @@ class StockCalibrator:
             return {"support": [], "resistance": []}
 
         # Prepare data for clustering
-        X = np.array(reversal_prices).reshape(-1, 1)
+        x = np.array(reversal_prices).reshape(-1, 1)
 
         # DBSCAN clustering
         # eps is 2% of average price
         avg_price = np.mean(reversal_prices)
         eps = eps_pct * avg_price
 
-        clustering = DBSCAN(eps=eps, min_samples=2).fit(X)
+        clustering = DBSCAN(eps=eps, min_samples=2).fit(x)
         labels = clustering.labels_
 
         # Find cluster centers
@@ -458,7 +449,7 @@ class StockCalibrator:
 
         cluster_centers = []
         for label in unique_labels:
-            cluster_points = X[labels == label]
+            cluster_points = x[labels == label]
             center = float(np.mean(cluster_points))
             cluster_centers.append(center)
 

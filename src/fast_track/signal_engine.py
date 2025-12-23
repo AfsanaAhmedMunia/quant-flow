@@ -17,7 +17,6 @@ Signal Types:
 import logging
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from typing import Optional
 from uuid import uuid4
 
 import numpy as np
@@ -106,9 +105,7 @@ class AdaptiveSignalEngine:
         print(f"Signal: {signal.signal_type} with {signal.confidence:.2f} confidence")
     """
 
-    def __init__(
-        self, weights: Optional[dict[str, float]] = None, session: Optional[Session] = None
-    ):
+    def __init__(self, weights: dict[str, float] | None = None, session: Session | None = None):
         """Initialize adaptive signal engine.
 
         Args:
@@ -139,7 +136,247 @@ class AdaptiveSignalEngine:
         value = indicators.get(key, default)
         return float(value) if value is not None else default
 
-    def generate_signal(self, ticker: str, target_date: Optional[date] = None) -> Optional[Signal]:
+    def _calculate_rsi_from_prices(self, prices: pd.Series, period: int = 14) -> float | None:
+        """Calculate RSI from price series using pure pandas.
+
+        Uses the same algorithm as StockCalibrator._calculate_rsi().
+        RSI = 100 - (100 / (1 + RS)) where RS = Average Gain / Average Loss
+
+        Args:
+            prices: Close price series
+            period: RSI period (default: 14)
+
+        Returns:
+            Latest RSI value (0-100) or None if insufficient data
+        """
+        if len(prices) < period + 1:
+            return None
+
+        delta = prices.diff()
+        gain = delta.where(delta > 0, 0).rolling(window=period).mean()
+        loss = (-delta.where(delta < 0, 0)).rolling(window=period).mean()
+
+        # Get the last values
+        last_gain = gain.iloc[-1]
+        last_loss = abs(loss.iloc[-1])  # Ensure positive
+
+        # Handle edge cases
+        if pd.isna(last_gain) or pd.isna(last_loss):
+            return None
+
+        if last_loss == 0:
+            # All gains, no losses = RSI of 100 (extremely overbought)
+            return 100.0 if last_gain > 0 else 50.0
+
+        if last_gain == 0:
+            # All losses, no gains = RSI of 0 (extremely oversold)
+            return 0.0
+
+        rs = last_gain / last_loss
+        rsi = 100 - (100 / (1 + rs))
+
+        return float(rsi)
+
+    def _calculate_macd_histogram_from_prices(
+        self, prices: pd.Series, fast: int = 12, slow: int = 26, signal: int = 9
+    ) -> float | None:
+        """Calculate MACD histogram from price series using pure pandas.
+
+        MACD = EMA(fast) - EMA(slow)
+        Signal = EMA(MACD, signal)
+        Histogram = MACD - Signal
+
+        Args:
+            prices: Close price series
+            fast: Fast EMA period (default: 12)
+            slow: Slow EMA period (default: 26)
+            signal: Signal line period (default: 9)
+
+        Returns:
+            Latest MACD histogram value or None if insufficient data
+        """
+        min_required = slow + signal
+        if len(prices) < min_required:
+            return None
+
+        # Calculate EMAs
+        ema_fast = prices.ewm(span=fast, adjust=False).mean()
+        ema_slow = prices.ewm(span=slow, adjust=False).mean()
+
+        # MACD line
+        macd_line = ema_fast - ema_slow
+
+        # Signal line
+        signal_line = macd_line.ewm(span=signal, adjust=False).mean()
+
+        # Histogram
+        histogram = macd_line - signal_line
+
+        valid_histogram = histogram.dropna()
+        return float(valid_histogram.iloc[-1]) if len(valid_histogram) > 0 else None
+
+    def _calculate_sma_from_prices(self, prices: pd.Series, period: int) -> float | None:
+        """Calculate Simple Moving Average from price series.
+
+        Args:
+            prices: Close price series
+            period: SMA period
+
+        Returns:
+            Latest SMA value or None if insufficient data
+        """
+        if len(prices) < period:
+            return None
+
+        sma = prices.rolling(window=period).mean()
+        valid_sma = sma.dropna()
+        return float(valid_sma.iloc[-1]) if len(valid_sma) > 0 else None
+
+    def _calculate_adx_from_prices(self, df: pd.DataFrame, period: int = 14) -> float | None:
+        """Calculate ADX (Average Directional Index) from OHLC data.
+
+        ADX measures trend strength regardless of direction.
+
+        Args:
+            df: DataFrame with 'high', 'low', 'close' columns
+            period: ADX period (default: 14)
+
+        Returns:
+            Latest ADX value (0-100) or None if insufficient data
+        """
+        if len(df) < period * 2:
+            return None
+
+        high = df["high"]
+        low = df["low"]
+        close = df["close"]
+
+        # Calculate True Range
+        tr1 = high - low
+        tr2 = (high - close.shift(1)).abs()
+        tr3 = (low - close.shift(1)).abs()
+        tr = pd.concat([tr1, tr2, tr3], axis=1).max(axis=1)
+
+        # Calculate +DM and -DM
+        up_move = high - high.shift(1)
+        down_move = low.shift(1) - low
+
+        plus_dm = up_move.where((up_move > down_move) & (up_move > 0), 0)
+        minus_dm = down_move.where((down_move > up_move) & (down_move > 0), 0)
+
+        # Smoothed values using Wilder's smoothing (rolling mean)
+        atr = tr.rolling(window=period).mean()
+        plus_di = 100 * (plus_dm.rolling(window=period).mean() / atr)
+        minus_di = 100 * (minus_dm.rolling(window=period).mean() / atr)
+
+        # DX and ADX
+        di_sum = plus_di + minus_di
+        dx = 100 * ((plus_di - minus_di).abs() / di_sum.replace(0, np.nan))
+        adx = dx.rolling(window=period).mean()
+
+        valid_adx = adx.dropna()
+        return float(valid_adx.iloc[-1]) if len(valid_adx) > 0 else None
+
+    def _calculate_atr_from_prices(self, df: pd.DataFrame, period: int = 14) -> float | None:
+        """Calculate ATR (Average True Range) from OHLC data.
+
+        Args:
+            df: DataFrame with 'high', 'low', 'close' columns
+            period: ATR period (default: 14)
+
+        Returns:
+            Latest ATR value or None if insufficient data
+        """
+        if len(df) < period + 1:
+            return None
+
+        high = df["high"]
+        low = df["low"]
+        close = df["close"]
+
+        tr1 = high - low
+        tr2 = (high - close.shift(1)).abs()
+        tr3 = (low - close.shift(1)).abs()
+
+        tr = pd.concat([tr1, tr2, tr3], axis=1).max(axis=1)
+        atr = tr.rolling(window=period).mean()
+
+        valid_atr = atr.dropna()
+        return float(valid_atr.iloc[-1]) if len(valid_atr) > 0 else None
+
+    def _enrich_indicators(self, indicators: dict, df: pd.DataFrame) -> dict:
+        """Enrich indicators dict with calculated values if missing.
+
+        Calculates RSI, MACD, SMA, ADX, ATR from price data when not in database.
+        This ensures both scoring methods and decision tree use the same values.
+
+        Args:
+            indicators: Indicator dict from database (may be empty)
+            df: Price DataFrame with OHLCV data
+
+        Returns:
+            Enriched indicators dict with calculated values
+        """
+        enriched = dict(indicators)  # Copy to avoid mutating original
+
+        # RSI
+        if enriched.get("rsi") is None or (
+            isinstance(enriched.get("rsi"), float) and np.isnan(enriched["rsi"])
+        ):
+            rsi = self._calculate_rsi_from_prices(df["close"])
+            if rsi is not None:
+                enriched["rsi"] = rsi
+                logger.debug(f"Enriched RSI from prices: {rsi:.2f}")
+
+        # MACD histogram
+        if enriched.get("macd_histogram") is None or (
+            isinstance(enriched.get("macd_histogram"), float)
+            and np.isnan(enriched["macd_histogram"])
+        ):
+            macd_hist = self._calculate_macd_histogram_from_prices(df["close"])
+            if macd_hist is not None:
+                enriched["macd_histogram"] = macd_hist
+                logger.debug(f"Enriched MACD histogram from prices: {macd_hist:.4f}")
+
+        # SMA 20
+        if enriched.get("sma_20") is None or (
+            isinstance(enriched.get("sma_20"), float) and np.isnan(enriched["sma_20"])
+        ):
+            sma_20 = self._calculate_sma_from_prices(df["close"], 20)
+            if sma_20 is not None:
+                enriched["sma_20"] = sma_20
+                logger.debug(f"Enriched SMA 20 from prices: {sma_20:.2f}")
+
+        # SMA 50
+        if enriched.get("sma_50") is None or (
+            isinstance(enriched.get("sma_50"), float) and np.isnan(enriched["sma_50"])
+        ):
+            sma_50 = self._calculate_sma_from_prices(df["close"], 50)
+            if sma_50 is not None:
+                enriched["sma_50"] = sma_50
+                logger.debug(f"Enriched SMA 50 from prices: {sma_50:.2f}")
+
+        # ADX
+        if enriched.get("adx") is None or (
+            isinstance(enriched.get("adx"), float) and np.isnan(enriched["adx"])
+        ):
+            adx = self._calculate_adx_from_prices(df)
+            if adx is not None:
+                enriched["adx"] = adx
+                logger.debug(f"Enriched ADX from prices: {adx:.2f}")
+
+        # ATR
+        if enriched.get("atr") is None or (
+            isinstance(enriched.get("atr"), float) and np.isnan(enriched["atr"])
+        ):
+            atr = self._calculate_atr_from_prices(df)
+            if atr is not None:
+                enriched["atr"] = atr
+                logger.debug(f"Enriched ATR from prices: {atr:.2f}")
+
+        return enriched
+
+    def generate_signal(self, ticker: str, target_date: date | None = None) -> Signal | None:
         """Generate trading signal for a stock.
 
         Complete workflow:
@@ -184,7 +421,7 @@ class AdaptiveSignalEngine:
 
     def _generate_with_session(
         self, ticker: str, target_date: date, session: Session
-    ) -> Optional[Signal]:
+    ) -> Signal | None:
         """Internal signal generation implementation.
 
         Args:
@@ -231,6 +468,10 @@ class AdaptiveSignalEngine:
         # Fetch indicators for target date from GIBD
         indicators = self._fetch_indicators(ticker, target_date, session)
 
+        # Enrich indicators with calculated values if missing
+        # This ensures both scoring and decision tree use the same values
+        indicators = self._enrich_indicators(indicators, df)
+
         # 3. Calculate scores
         scores = {}
 
@@ -261,12 +502,29 @@ class AdaptiveSignalEngine:
         # 8. Signal classification
         signal_type, confidence = self._classify_signal(total_score)
 
-        # 9. Calculate targets
-        atr = self._get_indicator_float(indicators, "atr", 10.0)
+        # 9. Calculate targets - ATR with fallback calculation
+        atr = indicators.get("atr")
+        if atr is None or (isinstance(atr, float) and np.isnan(atr)):
+            atr = self._calculate_atr_from_prices(df)
+            if atr is not None:
+                logger.debug(f"ATR calculated from prices: {atr:.2f}")
+        if atr is None:
+            # Fallback: estimate ATR as 2% of current price
+            atr = float(df.iloc[-1]["close"]) * 0.02
+            logger.warning("Using estimated ATR (2% of price)")
+        else:
+            atr = float(atr)
+
         targets = self._calculate_targets(current_price, signal_type, atr, profile)
 
-        # 10. Swing trading enhancements
-        adx = self._get_indicator_float(indicators, "adx", 25.0)
+        # 10. Swing trading enhancements - ADX with fallback calculation
+        adx = indicators.get("adx")
+        if adx is None or (isinstance(adx, float) and np.isnan(adx)):
+            adx = self._calculate_adx_from_prices(df)
+            if adx is not None:
+                logger.debug(f"ADX calculated from prices for hold period: {adx:.2f}")
+        adx = 25.0 if adx is None else float(adx)
+
         hold_period = self._calculate_hold_period(profile.volatility_category, adx, atr)
 
         # Chandelier stop
@@ -399,17 +657,29 @@ class AdaptiveSignalEngine:
         """Score momentum using adaptive RSI thresholds.
 
         Uses stock-specific thresholds from profile.
-        Different stocks produce different scores for same RSI.
+        Falls back to calculating indicators from price data if not in database.
 
         Args:
-            indicators: Indicator snapshot
+            indicators: Indicator snapshot from database
             profile: Stock profile with adaptive thresholds
-            df: Price DataFrame
+            df: Price DataFrame with OHLCV data
 
         Returns:
             Score from -1.0 to +1.0
         """
-        rsi = self._get_indicator_float(indicators, "rsi", 50.0)
+        # Get RSI - try database first, then calculate from prices
+        rsi = indicators.get("rsi")
+        if rsi is None or (isinstance(rsi, float) and np.isnan(rsi)):
+            rsi = self._calculate_rsi_from_prices(df["close"])
+            if rsi is not None:
+                logger.debug(f"RSI calculated from prices: {rsi:.2f}")
+
+        # If still None (insufficient data), use neutral fallback with warning
+        if rsi is None:
+            logger.warning("Insufficient data to calculate RSI, using neutral value")
+            rsi = 50.0
+        else:
+            rsi = float(rsi)
 
         # Use adaptive thresholds (convert Decimal to float)
         overbought = float(profile.rsi_overbought)
@@ -432,8 +702,15 @@ class AdaptiveSignalEngine:
                 # Approaching oversold
                 score = 0.6 * ((mid - rsi) / (mid - oversold))
 
-        # MACD contribution
-        macd_hist = self._get_indicator_float(indicators, "macd_histogram", 0.0)
+        # MACD contribution - try database first, then calculate
+        macd_hist = indicators.get("macd_histogram")
+        if macd_hist is None or (isinstance(macd_hist, float) and np.isnan(macd_hist)):
+            macd_hist = self._calculate_macd_histogram_from_prices(df["close"])
+            if macd_hist is not None:
+                logger.debug(f"MACD histogram calculated from prices: {macd_hist:.4f}")
+
+        macd_hist = 0.0 if macd_hist is None else float(macd_hist)
+
         if macd_hist > 0:
             score = min(1.0, score + 0.2)  # Bullish MACD
         elif macd_hist < 0:
@@ -447,22 +724,59 @@ class AdaptiveSignalEngine:
         """Score trend strength and quality.
 
         Factors:
-        - SMA alignment (price vs SMA 20/50/200)
-        - Trend quality (R² score)
+        - SMA alignment (price vs SMA 20/50)
         - ADX strength
 
+        Falls back to calculating indicators from price data if not in database.
+
         Args:
-            indicators: Indicator snapshot
+            indicators: Indicator snapshot from database
             profile: Stock profile
-            df: Price DataFrame
+            df: Price DataFrame with OHLCV data
 
         Returns:
             Score from -1.0 to +1.0
         """
         price = float(df.iloc[-1]["close"])
-        sma_20 = self._get_indicator_float(indicators, "sma_20", price)
-        sma_50 = self._get_indicator_float(indicators, "sma_50", price)
-        adx = self._get_indicator_float(indicators, "adx", 20.0)
+
+        # Get SMA 20 - try database first, then calculate
+        sma_20 = indicators.get("sma_20")
+        if sma_20 is None or (isinstance(sma_20, float) and np.isnan(sma_20)):
+            sma_20 = self._calculate_sma_from_prices(df["close"], 20)
+            if sma_20 is not None:
+                logger.debug(f"SMA 20 calculated from prices: {sma_20:.2f}")
+
+        if sma_20 is None:
+            sma_20 = price  # Neutral fallback
+            logger.warning("Insufficient data for SMA 20")
+        else:
+            sma_20 = float(sma_20)
+
+        # Get SMA 50 - try database first, then calculate
+        sma_50 = indicators.get("sma_50")
+        if sma_50 is None or (isinstance(sma_50, float) and np.isnan(sma_50)):
+            sma_50 = self._calculate_sma_from_prices(df["close"], 50)
+            if sma_50 is not None:
+                logger.debug(f"SMA 50 calculated from prices: {sma_50:.2f}")
+
+        if sma_50 is None:
+            sma_50 = price  # Neutral fallback
+            logger.warning("Insufficient data for SMA 50")
+        else:
+            sma_50 = float(sma_50)
+
+        # Get ADX - try database first, then calculate
+        adx = indicators.get("adx")
+        if adx is None or (isinstance(adx, float) and np.isnan(adx)):
+            adx = self._calculate_adx_from_prices(df)
+            if adx is not None:
+                logger.debug(f"ADX calculated from prices: {adx:.2f}")
+
+        if adx is None:
+            adx = 25.0  # Moderate default (between weak 20 and strong 30)
+            logger.warning("Insufficient data for ADX, using moderate default")
+        else:
+            adx = float(adx)
 
         score = 0.0
 
@@ -515,7 +829,7 @@ class AdaptiveSignalEngine:
             return 0.0
 
     def _get_sector_adjustment(
-        self, ticker: str, sector: Optional[str], target_date: date, session: Session
+        self, ticker: str, sector: str | None, target_date: date, session: Session
     ) -> float:
         """Adjust signal based on sector performance."""
         if not sector:
@@ -578,14 +892,12 @@ class AdaptiveSignalEngine:
         # In production, would use actual multi-timeframe analysis from Phase 2
         weekly_trend = indicators.get("weekly_trend", "neutral")
 
-        if weekly_trend == "strong_oversold":
-            return 0.8
-        elif weekly_trend == "strong_overbought":
-            return -0.8
-        elif weekly_trend == "short_term_overbought":
-            return -0.3
-        else:
-            return 0.0
+        trend_map = {
+            "strong_oversold": 0.8,
+            "strong_overbought": -0.8,
+            "short_term_overbought": -0.3,
+        }
+        return trend_map.get(weekly_trend, 0.0)
 
     def _classify_signal(self, total_score: float) -> tuple[str, float]:
         """Convert total score to signal type and confidence.
@@ -614,20 +926,14 @@ class AdaptiveSignalEngine:
         if signal_type == "BUY":
             # Use nearest resistance or ATR-based target
             resistance = profile.resistance_levels or []
-            if resistance:
-                target = float(min(resistance))  # Nearest resistance (convert from Decimal)
-            else:
-                target = current_price + (4 * atr)  # 4 ATR target
+            target = float(min(resistance)) if resistance else current_price + (4 * atr)
 
             stop_loss = current_price - (2 * atr)
 
         elif signal_type == "SELL":
             # Use nearest support or ATR-based target
             support = profile.support_levels or []
-            if support:
-                target = float(max(support))  # Nearest support (convert from Decimal)
-            else:
-                target = current_price - (4 * atr)  # 4 ATR target
+            target = float(max(support)) if support else current_price - (4 * atr)
 
             stop_loss = current_price + (2 * atr)
 
@@ -686,7 +992,7 @@ class AdaptiveSignalEngine:
         return stop
 
     def _check_earnings_overlap(
-        self, hold_period: tuple[int, int], next_earnings_date: Optional[date]
+        self, hold_period: tuple[int, int], next_earnings_date: date | None
     ) -> bool:
         """Check if hold period overlaps with earnings."""
         if not next_earnings_date:
@@ -699,7 +1005,7 @@ class AdaptiveSignalEngine:
         return expected_exit >= next_earnings_date
 
     def _check_peer_correlation(
-        self, ticker: str, signal_type: str, sector: Optional[str], session: Session
+        self, ticker: str, signal_type: str, sector: str | None, session: Session
     ) -> dict:
         """Check if peer stocks confirm signal direction."""
         if not sector:

@@ -32,7 +32,7 @@ class TestSectorDefinitions:
 
     def test_sector_has_tickers(self):
         """Test each sector has ticker list."""
-        for sector, tickers in SECTORS.items():
+        for _sector, tickers in SECTORS.items():
             assert isinstance(tickers, list)
             assert len(tickers) > 0
 

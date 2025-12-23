@@ -10,7 +10,6 @@ Endpoints:
 
 import logging
 from datetime import date, timedelta
-from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -32,7 +31,7 @@ def get_session() -> Session:
 
 @router.get("/exit-signals")
 async def get_exit_signals(
-    signal_date: Optional[date] = Query(None, description="Signal date (default: today)"),
+    signal_date: date | None = Query(None, description="Signal date (default: today)"),
     session: Session = Depends(get_session),
 ) -> dict:
     """Get exit signals for a specific date.
@@ -88,14 +87,14 @@ async def get_exit_signals(
 
     except Exception as e:
         logger.error(f"Error fetching exit signals: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @router.get("/signals")
 async def get_signals(
-    start_date: Optional[date] = Query(None),
-    end_date: Optional[date] = Query(None),
-    signal_type: Optional[str] = Query(None),
+    start_date: date | None = Query(None),
+    end_date: date | None = Query(None),
+    signal_type: str | None = Query(None),
     limit: int = Query(100, le=1000),
     session: Session = Depends(get_session),
 ) -> dict:
@@ -148,7 +147,7 @@ async def get_signals(
 
     except Exception as e:
         logger.error(f"Error fetching signals: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @router.get("/signals/{ticker}")
@@ -203,13 +202,13 @@ async def get_ticker_signals(
         raise
     except Exception as e:
         logger.error(f"Error fetching signals for {ticker}: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @router.get("/backtest")
 async def get_backtest_metrics(
-    start_date: Optional[date] = Query(None),
-    end_date: Optional[date] = Query(None),
+    start_date: date | None = Query(None),
+    end_date: date | None = Query(None),
 ) -> dict:
     """Get backtesting performance metrics.
 
@@ -234,13 +233,13 @@ async def get_backtest_metrics(
 
     except Exception as e:
         logger.error(f"Error getting backtest metrics: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @router.post("/backtest/report")
 async def generate_backtest_report(
-    start_date: Optional[date] = Query(None),
-    end_date: Optional[date] = Query(None),
+    start_date: date | None = Query(None),
+    end_date: date | None = Query(None),
     format_type: str = Query("json", regex="^(json|markdown|csv)$"),
 ) -> dict:
     """Generate backtest report in specified format.
@@ -272,7 +271,7 @@ async def generate_backtest_report(
 
     except Exception as e:
         logger.error(f"Error generating backtest report: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @router.get("/signals/performance/{ticker}")
@@ -326,4 +325,4 @@ async def get_ticker_performance(
         raise
     except Exception as e:
         logger.error(f"Error getting performance for {ticker}: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e

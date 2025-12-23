@@ -33,7 +33,7 @@ def check_connectivity():
     try:
         with get_db_context() as session:
             # Simple query to test connection
-            result = session.execute(text("SELECT 1"))
+            session.execute(text("SELECT 1"))
             print("✅ Database connection successful")
             return True
     except Exception as e:
@@ -54,24 +54,16 @@ def check_gibd_tables():
             print(f"✅ ws_dse_daily_prices: {price_count:,} records")
 
             # Check unique tickers
-            ticker_count = (
-                session.query(func.count(distinct(WsDseDailyPrice.txn_scrip))).scalar()
-            )
+            ticker_count = session.query(func.count(distinct(WsDseDailyPrice.txn_scrip))).scalar()
             print(f"✅ Unique tickers: {ticker_count}")
 
             # Get sample tickers
-            sample_tickers = (
-                session.query(distinct(WsDseDailyPrice.txn_scrip))
-                .limit(5)
-                .all()
-            )
+            sample_tickers = session.query(distinct(WsDseDailyPrice.txn_scrip)).limit(5).all()
             ticker_list = [row[0] for row in sample_tickers]
             print(f"✅ Sample tickers: {ticker_list}")
 
             # Check latest date
-            latest_date = (
-                session.query(func.max(WsDseDailyPrice.txn_date)).scalar()
-            )
+            latest_date = session.query(func.max(WsDseDailyPrice.txn_date)).scalar()
             if latest_date:
                 days_old = (date.today() - latest_date).days
                 print(f"✅ Latest price data: {latest_date} ({days_old} days old)")
@@ -151,9 +143,7 @@ def check_data_freshness():
     try:
         with get_db_context() as session:
             # Latest trading date
-            latest_date = (
-                session.query(func.max(WsDseDailyPrice.txn_date)).scalar()
-            )
+            latest_date = session.query(func.max(WsDseDailyPrice.txn_date)).scalar()
 
             if not latest_date:
                 print("❌ No trading data found")
@@ -209,10 +199,10 @@ def check_data_freshness():
                 .count()
             )
 
-            coverage_pct = (
-                (indicator_records / price_records * 100) if price_records > 0 else 0
+            coverage_pct = (indicator_records / price_records * 100) if price_records > 0 else 0
+            print(
+                f"✅ Last 7 days coverage: {coverage_pct:.1f}% ({indicator_records}/{price_records})"
             )
-            print(f"✅ Last 7 days coverage: {coverage_pct:.1f}% ({indicator_records}/{price_records})")
 
             return days_old <= 3
 
@@ -264,8 +254,9 @@ def check_cli():
 
     try:
         # Test CLI analyze command
-        from src.cli.main import app
         from click.testing import CliRunner
+
+        from src.cli.main import app
 
         runner = CliRunner()
         result = runner.invoke(app, ["analyze", "GP"])

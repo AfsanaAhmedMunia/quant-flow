@@ -448,7 +448,7 @@ class TestFullCalibration:
             None,  # Second call for profile (doesn't exist)
         ]
 
-        result = calibrator.calibrate_stock("GP", session=mock_session)
+        calibrator.calibrate_stock("GP", session=mock_session)
 
         # Calibration creates a profile even if result is None due to edge cases
         # The key is that it doesn't raise an exception
@@ -481,7 +481,7 @@ class TestEdgeCases:
         rsi = calibrator._calculate_rsi(prices)
 
         # RSI should be NaN or 50 (neutral) for no change
-        valid_rsi = rsi.dropna()
+        rsi.dropna()
         # With constant price, RS is undefined, RSI becomes NaN
         # This is expected behavior
 

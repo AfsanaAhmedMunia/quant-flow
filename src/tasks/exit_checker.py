@@ -16,7 +16,7 @@ Classes:
 
 import logging
 from datetime import date, datetime
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -41,7 +41,7 @@ class ExitSignalChecker:
     8. Chandelier stop: Trailing stop hit
     """
 
-    def __init__(self, session: Optional[Session] = None):
+    def __init__(self, session: Session | None = None):
         """Initialize exit checker.
 
         Args:
@@ -141,7 +141,7 @@ class ExitSignalChecker:
 
     def _check_exit_conditions(
         self, signal: SignalHistory, session: Session
-    ) -> Optional[dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         """Check all exit conditions for a signal.
 
         Args:
@@ -284,7 +284,7 @@ class ExitSignalChecker:
             rsi_values = []
             for ind in recent_indicators[-3:]:
                 # Look for RSI in the indicators JSONB dict (e.g., "RSI_14")
-                rsi_key = next((k for k in ind.indicators.keys() if k.startswith("RSI")), None)
+                rsi_key = next((k for k in ind.indicators if k.startswith("RSI")), None)
                 if rsi_key:
                     rsi_values.append(float(ind.indicators[rsi_key]))
 

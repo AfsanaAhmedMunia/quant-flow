@@ -6,7 +6,7 @@ Provides detailed explanations for trading signals.
 
 import logging
 from datetime import date
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -33,7 +33,7 @@ def get_session() -> Session:
 @router.get("/signal/{ticker}")
 async def explain_signal(
     ticker: str,
-    signal_date: Optional[date] = Query(None, description="Signal date (default: latest)"),
+    signal_date: date | None = Query(None, description="Signal date (default: latest)"),
     session: Session = Depends(get_session),
 ) -> dict[str, Any]:
     """Get detailed explanation for a trading signal.
@@ -82,13 +82,13 @@ async def explain_signal(
         raise
     except Exception as e:
         logger.error(f"Error explaining signal for {ticker}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @router.get("/signal/{ticker}/factors")
 async def get_signal_factors(
     ticker: str,
-    signal_date: Optional[date] = Query(None),
+    signal_date: date | None = Query(None),
     session: Session = Depends(get_session),
 ) -> dict[str, Any]:
     """Get contributing factors for a signal.
@@ -133,7 +133,7 @@ async def get_signal_factors(
         raise
     except Exception as e:
         logger.error(f"Error getting factors for {ticker}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @router.get("/signal/{ticker}/history")
@@ -220,12 +220,12 @@ async def get_signal_history_comparison(
 
     except Exception as e:
         logger.error(f"Error getting signal history for {ticker}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @router.get("/market-context")
 async def get_market_context(
-    signal_date: Optional[date] = Query(None),
+    signal_date: date | None = Query(None),
     session: Session = Depends(get_session),
 ) -> dict[str, Any]:
     """Get market context for signal interpretation.
@@ -284,7 +284,7 @@ async def get_market_context(
 
     except Exception as e:
         logger.error(f"Error getting market context: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 # =============================================================================
@@ -462,7 +462,7 @@ def _get_indicator_analysis(signal: SignalHistory) -> list[dict[str, Any]]:
     return indicators
 
 
-def _calculate_risk_reward(signal: SignalHistory) -> Optional[float]:
+def _calculate_risk_reward(signal: SignalHistory) -> float | None:
     """Calculate risk-reward ratio for a signal.
 
     Args:
@@ -621,7 +621,7 @@ def _extract_signal_factors(signal: SignalHistory) -> list[dict[str, Any]]:
     return factors
 
 
-def _get_dominant_factor(factors: list[dict[str, Any]]) -> Optional[dict[str, Any]]:
+def _get_dominant_factor(factors: list[dict[str, Any]]) -> dict[str, Any] | None:
     """Get the dominant contributing factor.
 
     Args:
@@ -646,7 +646,7 @@ def _get_dominant_factor(factors: list[dict[str, Any]]) -> Optional[dict[str, An
     }
 
 
-def _calculate_signal_stats(signals: list[SignalHistory]) -> Optional[dict[str, Any]]:
+def _calculate_signal_stats(signals: list[SignalHistory]) -> dict[str, Any] | None:
     """Calculate statistics for a list of signals.
 
     Args:
@@ -685,7 +685,7 @@ def _get_similar_confidence_performance(
     ticker: str,
     confidence_range: tuple[float, float],
     signal_type: str,
-) -> Optional[dict[str, Any]]:
+) -> dict[str, Any] | None:
     """Get performance of signals with similar confidence.
 
     Args:
@@ -768,7 +768,7 @@ def _interpret_regime(regime) -> str:
 
 
 def _generate_context_summary(
-    regime_info: Optional[dict],
+    regime_info: dict | None,
     signal_distribution: dict,
 ) -> str:
     """Generate market context summary.

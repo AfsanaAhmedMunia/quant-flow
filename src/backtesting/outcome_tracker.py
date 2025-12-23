@@ -9,7 +9,7 @@ Classes:
 
 import logging
 from datetime import date, datetime, timedelta
-from typing import Any, Optional
+from typing import Any
 
 import pandas as pd
 from sqlalchemy.orm import Session
@@ -30,7 +30,7 @@ class SignalOutcomeTracker:
     - Batch updating outcomes for pending signals
     """
 
-    def __init__(self, session: Optional[Session] = None):
+    def __init__(self, session: Session | None = None):
         """Initialize tracker with optional database session.
 
         Args:
@@ -55,11 +55,11 @@ class SignalOutcomeTracker:
         signal_type: str,
         confidence: float,
         entry_price: float,
-        target_price: Optional[float] = None,
-        stop_loss: Optional[float] = None,
-        decision_tree: Optional[dict] = None,
-        indicators_snapshot: Optional[dict] = None,
-        market_regime: Optional[str] = None,
+        target_price: float | None = None,
+        stop_loss: float | None = None,
+        decision_tree: dict | None = None,
+        indicators_snapshot: dict | None = None,
+        market_regime: str | None = None,
     ) -> bool:
         """Store signal details for future validation.
 

@@ -203,10 +203,7 @@ class PositionSizer:
         )
 
         # Combined approach: take minimum (conservative)
-        if self.use_kelly:
-            final_shares = min(shares_by_risk, kelly_shares)
-        else:
-            final_shares = shares_by_risk
+        final_shares = min(shares_by_risk, kelly_shares) if self.use_kelly else shares_by_risk
 
         # Ensure at least LOT_SIZE shares
         final_shares = max(final_shares, self.LOT_SIZE)

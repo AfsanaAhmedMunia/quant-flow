@@ -19,7 +19,6 @@ Sectors covered:
 
 import logging
 from datetime import date, timedelta
-from typing import Optional
 
 from sqlalchemy.orm import Session
 
@@ -480,7 +479,7 @@ class SectorManager:
             f"{len(self._ticker_to_sector)} stocks"
         )
 
-    def get_sector(self, ticker: str) -> Optional[str]:
+    def get_sector(self, ticker: str) -> str | None:
         """Get sector name for a ticker.
 
         Args:
@@ -511,7 +510,7 @@ class SectorManager:
         return list(SECTORS.keys())
 
     def get_sector_performance(
-        self, target_date: date, session: Optional[Session] = None
+        self, target_date: date, session: Session | None = None
     ) -> dict[str, float]:
         """Calculate daily performance for each sector.
 
@@ -558,7 +557,7 @@ class SectorManager:
         Returns:
             Dict of sector performances
         """
-        previous_date = target_date - timedelta(days=7)  # Get data from week before
+        target_date - timedelta(days=7)  # Get data from week before
 
         sector_returns = {}
 
@@ -613,9 +612,9 @@ class SectorManager:
     def get_relative_strength(
         self,
         ticker: str,
-        sector: Optional[str] = None,
-        target_date: Optional[date] = None,
-        session: Optional[Session] = None,
+        sector: str | None = None,
+        target_date: date | None = None,
+        session: Session | None = None,
     ) -> float:
         """Calculate stock performance relative to its sector.
 
@@ -729,7 +728,7 @@ class SectorManager:
         return rs
 
     def detect_sector_rotation(
-        self, target_date: date, session: Optional[Session] = None
+        self, target_date: date, session: Session | None = None
     ) -> dict[str, list[str]]:
         """Identify which sectors are strong/weak.
 
