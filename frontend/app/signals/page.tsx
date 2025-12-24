@@ -29,7 +29,8 @@ export const dynamic = "force-dynamic";
 export default async function SignalsPage() {
   // Fetch signals from the backend API
   // This runs on the SERVER, not in the browser!
-  const response = await getSignals({ limit: 100 });
+  // Fetch all signals (use high limit to get everything)
+  const response = await getSignals({ limit: 500 });
   const signals = response.signals;
 
   return (

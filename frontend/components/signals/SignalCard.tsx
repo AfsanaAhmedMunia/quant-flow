@@ -77,12 +77,16 @@ export function SignalCard({ signal }: SignalCardProps) {
 
         {/* Price Info */}
         <div className="space-y-2 text-sm">
+          {/* Entry Price - Always show prominently */}
           <div className="flex justify-between">
             <span className="text-gray-600">Entry Price</span>
-            <span className="font-medium">{formatCurrency(signal.entry_price)}</span>
+            <span className="font-semibold text-gray-900">
+              {signal.entry_price ? formatCurrency(signal.entry_price) : "N/A"}
+            </span>
           </div>
 
-          {signal.target_price && (
+          {/* Target Price - Hide if same as entry */}
+          {signal.target_price != null && signal.target_price !== signal.entry_price && (
             <div className="flex justify-between">
               <span className="text-gray-600">Target</span>
               <span className="text-buy-dark font-medium">
@@ -91,7 +95,8 @@ export function SignalCard({ signal }: SignalCardProps) {
             </div>
           )}
 
-          {signal.stop_loss && (
+          {/* Stop Loss - Hide if same as entry */}
+          {signal.stop_loss != null && signal.stop_loss !== signal.entry_price && (
             <div className="flex justify-between">
               <span className="text-gray-600">Stop Loss</span>
               <span className="text-sell-dark font-medium">
@@ -100,7 +105,8 @@ export function SignalCard({ signal }: SignalCardProps) {
             </div>
           )}
 
-          {signal.risk_reward_ratio && (
+          {/* Risk/Reward Ratio */}
+          {signal.risk_reward_ratio != null && signal.risk_reward_ratio > 0 && (
             <div className="flex justify-between">
               <span className="text-gray-600">Risk/Reward</span>
               <span className="font-medium">1:{signal.risk_reward_ratio.toFixed(2)}</span>
