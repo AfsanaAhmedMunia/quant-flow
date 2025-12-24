@@ -45,7 +45,9 @@ export function SignalCard({ signal }: SignalCardProps) {
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           {/* Ticker Symbol - Bold and prominent */}
-          <CardTitle className="text-xl font-bold">{signal.ticker}</CardTitle>
+          <CardTitle className="text-2xl font-bold text-gray-900">
+            {signal.ticker || "N/A"}
+          </CardTitle>
           {/* Signal Type Badge */}
           <SignalBadge type={signal.signal_type} />
         </div>
