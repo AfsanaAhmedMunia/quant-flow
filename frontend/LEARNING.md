@@ -16,8 +16,8 @@ This guide teaches you Next.js, React, Vercel AI SDK, and LangChain by building 
 ## Table of Contents
 
 - [Module 1: Hello Next.js](#module-1-hello-nextjs---project-setup) ✅
-- [Module 2: Components 101](#module-2-components-101---react--tailwind) ✅ Current
-- [Module 3: Data Fetching](#module-3-data-fetching---server-components) 🔜
+- [Module 2: Components 101](#module-2-components-101---react--tailwind) ✅
+- [Module 3: Data Fetching](#module-3-data-fetching---server-components) ✅ Current
 - [Module 4: Interactive Components](#module-4-interactive-components---client-state) 🔜
 - [Module 5: Charts & Visualization](#module-5-charts--visualization) 🔜
 - [Module 6: LangChain Basics](#module-6-langchain-basics---llm-connection) 🔜
@@ -623,7 +623,320 @@ In **Module 3**, you'll learn:
 
 # Module 3: Data Fetching - Server Components
 
-*Coming in the next update...*
+## What You'll Learn
+
+- React Server Components vs Client Components
+- Fetching data in async Server Components
+- TypeScript interfaces matching Python models
+- Special files: `loading.tsx` and `error.tsx`
+- API client pattern with error handling
+
+## Why It Matters
+
+Server Components let you fetch data directly on the server:
+- **No loading spinners needed** - Data arrives with the HTML
+- **No client-side JavaScript** - Smaller bundle size
+- **Better SEO** - Search engines see actual content
+- **Direct data access** - Can query databases directly
+
+---
+
+## Concept: Server vs Client Components
+
+| Feature | Server Component | Client Component |
+|---------|-----------------|------------------|
+| Runs on | Server only | Browser |
+| Can use | async/await, direct DB | useState, useEffect |
+| Bundle size | Zero JS | Adds to bundle |
+| Interactivity | None | Full |
+| Default in App Router | ✅ Yes | Need "use client" |
+
+**Rule of thumb:**
+- Start with Server Components (default)
+- Add `"use client"` only when you need hooks or event handlers
+
+---
+
+## Concept: Async Server Components
+
+In Next.js App Router, page components can be async:
+
+```tsx
+// This is a Server Component (no "use client")
+export default async function SignalsPage() {
+  // This fetch runs on the SERVER, not in browser!
+  const response = await fetch('http://backend/api/signals');
+  const signals = await response.json();
+
+  return (
+    <div>
+      {signals.map(signal => (
+        <SignalCard key={signal.id} signal={signal} />
+      ))}
+    </div>
+  );
+}
+```
+
+**Key insight:** The `await` happens on the server. The browser receives ready-to-display HTML.
+
+---
+
+## Code Walkthrough
+
+### File: `lib/types.ts` - TypeScript Interfaces
+
+These match your Python models from `src/database/models.py`:
+
+```tsx
+// Matches SignalHistory model
+export interface Signal {
+  id: number;
+  ticker: string;
+  signal_date: string;        // ISO string
+  signal_type: "BUY" | "SELL" | "HOLD";
+  confidence: number;         // 0.0 to 1.0
+  entry_price: number;
+  target_price: number | null;
+  stop_loss: number | null;
+  // ... more fields
+}
+
+// Matches API response shape
+export interface SignalsResponse {
+  signals: Signal[];
+  total: number;
+  page: number;
+  limit: number;
+}
+```
+
+**Benefits:**
+- IDE autocomplete for all fields
+- Type errors caught at build time
+- Documentation of data shapes
+
+### File: `lib/api.ts` - API Client
+
+```tsx
+const API_BASE = "/backend";  // Proxied to localhost:5000
+
+async function fetchAPI<T>(endpoint: string): Promise<T> {
+  const response = await fetch(`${API_BASE}${endpoint}`);
+
+  if (!response.ok) {
+    throw new Error(`API Error: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+export async function getSignals(params = {}): Promise<SignalsResponse> {
+  const queryString = buildQueryString(params);
+  return fetchAPI<SignalsResponse>(`/signals${queryString}`);
+}
+```
+
+**Key patterns:**
+- Generic `<T>` for type-safe responses
+- Error handling with descriptive messages
+- Query string builder for filters
+
+### File: `app/signals/loading.tsx` - Loading State
+
+```tsx
+// This file is SPECIAL in App Router
+// Next.js shows this automatically while page.tsx loads
+
+export default function SignalsLoading() {
+  return (
+    <div className="animate-pulse">
+      {/* Skeleton UI */}
+      <div className="h-8 w-48 bg-gray-200 rounded" />
+    </div>
+  );
+}
+```
+
+**No useState needed!** Next.js handles the loading state automatically.
+
+### File: `app/signals/error.tsx` - Error Boundary
+
+```tsx
+"use client";  // Error boundaries must be Client Components
+
+export default function SignalsError({
+  error,
+  reset,  // Function to retry
+}: {
+  error: Error;
+  reset: () => void;
+}) {
+  return (
+    <div>
+      <h1>Error: {error.message}</h1>
+      <button onClick={reset}>Try Again</button>
+    </div>
+  );
+}
+```
+
+**Key points:**
+- Must be a Client Component (`"use client"`)
+- `reset` function provided by Next.js to retry
+- Catches errors from the page and children
+
+### File: `app/signals/page.tsx` - The Page
+
+```tsx
+import { getSignals } from "@/lib/api";
+
+// Force dynamic rendering (always fetch fresh)
+export const dynamic = "force-dynamic";
+
+export default async function SignalsPage() {
+  // SERVER-SIDE FETCH - runs before sending HTML
+  const response = await getSignals({ limit: 50 });
+
+  return (
+    <div>
+      {response.signals.map(signal => (
+        <SignalCard key={signal.id} signal={signal} />
+      ))}
+    </div>
+  );
+}
+```
+
+**Flow:**
+1. User navigates to `/signals`
+2. Next.js shows `loading.tsx`
+3. Server calls `getSignals()` via FastAPI
+4. Server renders HTML with data
+5. User sees complete page instantly
+
+---
+
+## Files Created in Module 3
+
+| File | Purpose |
+|------|---------|
+| `lib/types.ts` | TypeScript interfaces for API data |
+| `lib/api.ts` | API client with typed methods |
+| `app/signals/page.tsx` | Server Component with data fetching |
+| `app/signals/loading.tsx` | Automatic loading skeleton |
+| `app/signals/error.tsx` | Error boundary with retry |
+
+---
+
+## Key Takeaways
+
+1. **Server Components can be async** - Use `await` directly
+2. **Data fetches on the server** - No useEffect needed
+3. **`loading.tsx`** - Automatic loading state, no useState
+4. **`error.tsx`** - Automatic error boundary, must be "use client"
+5. **TypeScript interfaces** - Match your Python models
+6. **API proxy** - `/backend/*` avoids CORS issues
+
+---
+
+## Exercise
+
+Create a `/signals/[ticker]` dynamic route that shows signals for a specific stock.
+
+1. Create `app/signals/[ticker]/page.tsx`
+2. Use `params.ticker` to get the ticker from the URL
+3. Call `getSignalsByTicker(params.ticker)`
+4. Display the signals
+
+<details>
+<summary>Solution</summary>
+
+```tsx
+// app/signals/[ticker]/page.tsx
+import { getSignalsByTicker } from "@/lib/api";
+import { SignalBadge } from "@/components/ui/badge";
+
+interface PageProps {
+  params: { ticker: string };
+}
+
+export default async function TickerSignalsPage({ params }: PageProps) {
+  const signals = await getSignalsByTicker(params.ticker);
+
+  return (
+    <div className="container mx-auto p-8">
+      <h1 className="text-3xl font-bold mb-8">
+        Signals for {params.ticker}
+      </h1>
+
+      {signals.length === 0 ? (
+        <p>No signals found for {params.ticker}</p>
+      ) : (
+        <div className="space-y-4">
+          {signals.map(signal => (
+            <div key={signal.id} className="p-4 border rounded">
+              <SignalBadge type={signal.signal_type} />
+              <p>Date: {signal.signal_date}</p>
+              <p>Confidence: {signal.confidence}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+```
+
+</details>
+
+---
+
+## Quiz
+
+1. **What directive makes a component render in the browser?**
+   - A) "use server"
+   - B) "use client"
+   - C) "use browser"
+   - D) No directive needed
+
+2. **Where does data fetching happen in an async Server Component?**
+   - A) In the browser
+   - B) On the server
+   - C) Both
+   - D) Neither
+
+3. **What file shows automatically while a page is loading?**
+   - A) loading.tsx
+   - B) waiting.tsx
+   - C) spinner.tsx
+   - D) suspense.tsx
+
+4. **Why must error.tsx be a Client Component?**
+   - A) It uses fetch
+   - B) It uses useState for error state
+   - C) React error boundaries require client-side JavaScript
+   - D) It's faster
+
+<details>
+<summary>Answers</summary>
+
+1. **B** - "use client" makes it a Client Component
+2. **B** - On the server, before HTML is sent
+3. **A** - loading.tsx is the special file name
+4. **C** - Error boundaries are a React feature that needs JS
+
+</details>
+
+---
+
+## What's Next?
+
+In **Module 4**, you'll learn:
+- Adding interactivity with Client Components
+- useState and useEffect hooks
+- Event handlers (onClick, onChange)
+- Building filter and search functionality
 
 ---
 
