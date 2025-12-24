@@ -36,6 +36,16 @@ export default async function SignalsPage() {
   ]);
   const signals = response.signals;
 
+  // Debug: log first few signals to see sector/category
+  console.log(
+    "Server: First 3 signals:",
+    signals.slice(0, 3).map((s) => ({
+      ticker: s.ticker,
+      sector: s.sector,
+      category: s.category,
+    }))
+  );
+
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Page Header */}

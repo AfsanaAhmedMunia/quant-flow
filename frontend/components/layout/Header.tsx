@@ -47,6 +47,12 @@ export function Header() {
             Signals
           </Link>
           <Link
+            href="/charts"
+            className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
+          >
+            Charts
+          </Link>
+          <Link
             href="/dashboard"
             className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
           >

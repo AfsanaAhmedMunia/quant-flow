@@ -86,8 +86,8 @@ export function SignalsList({
   // Filter state - these are "controlled" by React
   const [signalType, setSignalType] = useState<SignalType>("all");
   const [tickerSearch, setTickerSearch] = useState("");
-  const [selectedSector, setSelectedSector] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedSectors, setSelectedSectors] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
   // Threshold state
   const [buyThreshold, setBuyThreshold] = useState(DEFAULT_BUY_THRESHOLD);
@@ -121,13 +121,13 @@ export function SignalsList({
           }
         }
 
-        // Filter by sector
-        if (selectedSector && signal.sector !== selectedSector) {
+        // Filter by sectors (if any selected, signal must match one of them)
+        if (selectedSectors.length > 0 && !selectedSectors.includes(signal.sector || "")) {
           return false;
         }
 
-        // Filter by category
-        if (selectedCategory && signal.category !== selectedCategory) {
+        // Filter by categories (if any selected, signal must match one of them)
+        if (selectedCategories.length > 0 && !selectedCategories.includes(signal.category || "")) {
           return false;
         }
 
@@ -139,8 +139,8 @@ export function SignalsList({
     debouncedSearch,
     buyThreshold,
     sellThreshold,
-    selectedSector,
-    selectedCategory,
+    selectedSectors,
+    selectedCategories,
   ]);
 
   // Count signals by type after reclassification
@@ -168,11 +168,11 @@ export function SignalsList({
         sellThreshold={sellThreshold}
         onSellThresholdChange={setSellThreshold}
         sectors={sectors}
-        selectedSector={selectedSector}
-        onSectorChange={setSelectedSector}
+        selectedSectors={selectedSectors}
+        onSectorsChange={setSelectedSectors}
         categories={categories}
-        selectedCategory={selectedCategory}
-        onCategoryChange={setSelectedCategory}
+        selectedCategories={selectedCategories}
+        onCategoriesChange={setSelectedCategories}
       />
 
       {/* Results Count */}
@@ -186,11 +186,15 @@ export function SignalsList({
         {debouncedSearch && (
           <span className="text-gray-400">matching "{debouncedSearch}"</span>
         )}
-        {selectedSector && (
-          <span className="text-gray-400">in {selectedSector}</span>
+        {selectedSectors.length > 0 && (
+          <span className="text-gray-400">
+            in {selectedSectors.length === 1 ? selectedSectors[0] : `${selectedSectors.length} sectors`}
+          </span>
         )}
-        {selectedCategory && (
-          <span className="text-gray-400">Cat. {selectedCategory}</span>
+        {selectedCategories.length > 0 && (
+          <span className="text-gray-400">
+            Cat. {selectedCategories.length === 1 ? selectedCategories[0] : selectedCategories.join(", ")}
+          </span>
         )}
 
         {/* Signal counts */}

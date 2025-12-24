@@ -49,16 +49,113 @@ interface SignalFilterProps {
   onSellThresholdChange: (threshold: number) => void;
   /** Available sectors for filtering */
   sectors: string[];
-  /** Current sector filter */
-  selectedSector: string;
-  /** Callback when sector changes */
-  onSectorChange: (sector: string) => void;
+  /** Currently selected sectors (multi-select) */
+  selectedSectors: string[];
+  /** Callback when sectors change */
+  onSectorsChange: (sectors: string[]) => void;
   /** Available categories for filtering */
   categories: string[];
-  /** Current category filter */
-  selectedCategory: string;
-  /** Callback when category changes */
-  onCategoryChange: (category: string) => void;
+  /** Currently selected categories (multi-select) */
+  selectedCategories: string[];
+  /** Callback when categories change */
+  onCategoriesChange: (categories: string[]) => void;
+}
+
+/**
+ * Multi-select dropdown component
+ */
+function MultiSelect({
+  options,
+  selected,
+  onChange,
+  placeholder,
+  formatOption,
+}: {
+  options: string[];
+  selected: string[];
+  onChange: (selected: string[]) => void;
+  placeholder: string;
+  formatOption?: (option: string) => string;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const toggleOption = (option: string) => {
+    if (selected.includes(option)) {
+      onChange(selected.filter((s) => s !== option));
+    } else {
+      onChange([...selected, option]);
+    }
+  };
+
+  const clearAll = () => {
+    onChange([]);
+    setIsOpen(false);
+  };
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        className="h-10 min-w-[160px] rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center justify-between gap-2"
+      >
+        <span className="truncate">
+          {selected.length === 0
+            ? placeholder
+            : selected.length === 1
+              ? formatOption
+                ? formatOption(selected[0])
+                : selected[0]
+              : `${selected.length} selected`}
+        </span>
+        <svg
+          className={`h-4 w-4 text-gray-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      {isOpen && (
+        <>
+          {/* Backdrop to close on outside click */}
+          <div
+            className="fixed inset-0 z-10"
+            onClick={() => setIsOpen(false)}
+          />
+          <div className="absolute z-20 mt-1 w-full min-w-[200px] max-h-60 overflow-auto rounded-md border border-gray-200 bg-white shadow-lg">
+            {selected.length > 0 && (
+              <button
+                type="button"
+                onClick={clearAll}
+                className="w-full px-3 py-2 text-left text-sm text-blue-600 hover:bg-gray-50 border-b border-gray-100"
+              >
+                Clear all ({selected.length})
+              </button>
+            )}
+            {options.map((option) => (
+              <label
+                key={option}
+                className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 cursor-pointer"
+              >
+                <input
+                  type="checkbox"
+                  checked={selected.includes(option)}
+                  onChange={() => toggleOption(option)}
+                  className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                />
+                <span className="text-sm text-gray-700">
+                  {formatOption ? formatOption(option) : option}
+                </span>
+              </label>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
 }
 
 /**
@@ -79,11 +176,11 @@ export function SignalFilter({
   sellThreshold,
   onSellThresholdChange,
   sectors,
-  selectedSector,
-  onSectorChange,
+  selectedSectors,
+  onSectorsChange,
   categories,
-  selectedCategory,
-  onCategoryChange,
+  selectedCategories,
+  onCategoriesChange,
 }: SignalFilterProps) {
   const [showThresholds, setShowThresholds] = useState(false);
 
@@ -141,33 +238,22 @@ export function SignalFilter({
           )}
         </div>
 
-        {/* Sector Filter */}
-        <select
-          value={selectedSector}
-          onChange={(e) => onSectorChange(e.target.value)}
-          className="h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="">All Sectors</option>
-          {sectors.map((sector) => (
-            <option key={sector} value={sector}>
-              {sector}
-            </option>
-          ))}
-        </select>
+        {/* Sector Filter (Multi-select) */}
+        <MultiSelect
+          options={sectors}
+          selected={selectedSectors}
+          onChange={onSectorsChange}
+          placeholder="All Sectors"
+        />
 
-        {/* Category Filter */}
-        <select
-          value={selectedCategory}
-          onChange={(e) => onCategoryChange(e.target.value)}
-          className="h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="">All Categories</option>
-          {categories.filter((c) => c !== "-").map((category) => (
-            <option key={category} value={category}>
-              Category {category}
-            </option>
-          ))}
-        </select>
+        {/* Category Filter (Multi-select) */}
+        <MultiSelect
+          options={categories.filter((c) => c !== "-")}
+          selected={selectedCategories}
+          onChange={onCategoriesChange}
+          placeholder="All Categories"
+          formatOption={(cat) => `Category ${cat}`}
+        />
 
         {/* Signal Type Filter Buttons */}
         <div className="flex gap-2">
