@@ -1,0 +1,137 @@
+/**
+ * Signal Card Component
+ *
+ * LEARNING MODULE 4:
+ * -----------------
+ * A reusable component that displays a single trading signal.
+ *
+ * Key concepts:
+ * 1. **Props interface** - TypeScript defines what props are expected
+ * 2. **Composition** - Uses Card, Badge components we created
+ * 3. **Conditional rendering** - Shows optional fields only if present
+ *
+ * File path: frontend/components/signals/SignalCard.tsx
+ * See: frontend/LEARNING.md#module-4-component-composition
+ */
+
+import { Signal } from "@/lib/types";
+import { SignalBadge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { formatCurrency, formatDate, formatPercent } from "@/lib/utils";
+
+interface SignalCardProps {
+  signal: Signal;
+}
+
+/**
+ * Helper function to safely get confidence as a number
+ */
+function getConfidenceValue(confidence: number | string): number {
+  return typeof confidence === "string" ? parseFloat(confidence) : confidence;
+}
+
+export function SignalCard({ signal }: SignalCardProps) {
+  const confidenceValue = getConfidenceValue(signal.confidence);
+  const confidencePercent = confidenceValue * 100;
+
+  return (
+    <Card className="hover:shadow-md transition-shadow">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          {/* Ticker Symbol - Bold and prominent */}
+          <CardTitle className="text-xl font-bold">{signal.ticker}</CardTitle>
+          {/* Signal Type Badge */}
+          <SignalBadge type={signal.signal_type} />
+        </div>
+        <CardDescription>{formatDate(signal.signal_date)}</CardDescription>
+      </CardHeader>
+
+      <CardContent>
+        {/* Confidence Bar */}
+        <div className="mb-4">
+          <div className="flex justify-between text-sm mb-1">
+            <span className="text-gray-600">Confidence</span>
+            <span className="font-medium">{formatPercent(confidencePercent)}</span>
+          </div>
+          <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div
+              className={`h-full rounded-full ${
+                signal.signal_type === "BUY"
+                  ? "bg-buy"
+                  : signal.signal_type === "SELL"
+                    ? "bg-sell"
+                    : "bg-hold"
+              }`}
+              style={{ width: `${confidencePercent}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Price Info */}
+        <div className="space-y-2 text-sm">
+          <div className="flex justify-between">
+            <span className="text-gray-600">Entry Price</span>
+            <span className="font-medium">{formatCurrency(signal.entry_price)}</span>
+          </div>
+
+          {signal.target_price && (
+            <div className="flex justify-between">
+              <span className="text-gray-600">Target</span>
+              <span className="text-buy-dark font-medium">
+                {formatCurrency(signal.target_price)}
+              </span>
+            </div>
+          )}
+
+          {signal.stop_loss && (
+            <div className="flex justify-between">
+              <span className="text-gray-600">Stop Loss</span>
+              <span className="text-sell-dark font-medium">
+                {formatCurrency(signal.stop_loss)}
+              </span>
+            </div>
+          )}
+
+          {signal.risk_reward_ratio && (
+            <div className="flex justify-between">
+              <span className="text-gray-600">Risk/Reward</span>
+              <span className="font-medium">1:{signal.risk_reward_ratio.toFixed(2)}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Outcome (if closed) */}
+        {signal.outcome_result && (
+          <div className="mt-4 pt-3 border-t">
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-gray-600">Outcome</span>
+              <span
+                className={`text-sm font-medium ${
+                  signal.return_pct && signal.return_pct > 0
+                    ? "text-buy-dark"
+                    : "text-sell-dark"
+                }`}
+              >
+                {signal.outcome_result.replace("_", " ")}
+                {signal.return_pct !== null && <> ({formatPercent(signal.return_pct)})</>}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Warnings */}
+        {signal.warnings && signal.warnings.length > 0 && (
+          <div className="mt-4 pt-3 border-t">
+            <div className="text-xs text-amber-600">{signal.warnings[0]}</div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
