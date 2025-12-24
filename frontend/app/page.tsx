@@ -1,89 +1,152 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@/components/ui/card";
+import { Badge, SignalBadge } from "@/components/ui/badge";
+
 /**
  * Home Page - The main landing page of Quant-Flow
  *
- * LEARNING MODULE 1:
+ * LEARNING MODULE 2:
  * -----------------
- * In Next.js App Router, page.tsx files define the actual page content.
- * The file path determines the URL route:
- *   - app/page.tsx         -> / (home)
- *   - app/signals/page.tsx -> /signals
- *   - app/chat/page.tsx    -> /chat
+ * This page demonstrates using the components we created:
+ * - Button with different variants
+ * - Card with compound components
+ * - Badge and SignalBadge for status indicators
+ * - Link from next/link for navigation
  *
- * Key concepts:
- * 1. This is a React Server Component (RSC) by default
- * 2. RSCs run on the server and send HTML to the client
- * 3. No JavaScript is sent to the browser for this component
+ * Notice how we import components using the `@/` path alias:
+ * - `@/components/ui/button` instead of `../../components/ui/button`
+ * - This is configured in tsconfig.json
  *
  * File path: frontend/app/page.tsx
- * See: frontend/LEARNING.md#module-1-pages
+ * See: frontend/LEARNING.md#module-2-home-page
  */
 
 export default function HomePage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-8">
+    <div className="container mx-auto px-4 py-12">
       {/* Hero Section */}
-      <div className="text-center max-w-3xl">
-        {/* Logo/Title */}
+      <section className="text-center max-w-3xl mx-auto mb-16">
         <h1 className="text-5xl font-bold text-gray-900 mb-4">
-          Quant-Flow
+          AI-Powered Trading Signals
         </h1>
-
-        {/* Subtitle */}
         <p className="text-xl text-gray-600 mb-8">
-          Quantitative Trading Signal Analysis for Dhaka Stock Exchange
+          Quantitative analysis for Dhaka Stock Exchange with Generative UI
         </p>
 
-        {/* Signal Type Badges - Preview of what we'll build */}
-        <div className="flex justify-center gap-4 mb-12">
-          <span className="px-4 py-2 rounded-full bg-buy-light text-buy-dark font-semibold">
-            BUY Signals
-          </span>
-          <span className="px-4 py-2 rounded-full bg-hold-light text-hold-dark font-semibold">
-            HOLD Signals
-          </span>
-          <span className="px-4 py-2 rounded-full bg-sell-light text-sell-dark font-semibold">
-            SELL Signals
-          </span>
+        {/* Signal Type Badges */}
+        <div className="flex justify-center gap-4 mb-8">
+          <SignalBadge type="BUY" />
+          <SignalBadge type="HOLD" />
+          <SignalBadge type="SELL" />
         </div>
 
-        {/* Navigation Cards - Will become real links in Module 2 */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Signals Card */}
-          <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">
+        {/* CTA Buttons */}
+        <div className="flex justify-center gap-4">
+          <Link href="/signals">
+            <Button size="lg">View Signals</Button>
+          </Link>
+          <Link href="/chat">
+            <Button variant="outline" size="lg">
+              Try AI Chat
+            </Button>
+          </Link>
+        </div>
+      </section>
+
+      {/* Feature Cards */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        {/* Signals Card */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
               📊 Signals
-            </h2>
-            <p className="text-gray-600 text-sm">
-              View latest trading signals from the analysis engine
+              <Badge variant="outline">Live</Badge>
+            </CardTitle>
+            <CardDescription>
+              Real-time trading signals from the analysis engine
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-gray-600 mb-4">
+              View BUY, SELL, and HOLD signals with confidence scores,
+              entry prices, and target levels.
             </p>
-          </div>
+            <Link href="/signals">
+              <Button variant="outline" size="sm" className="w-full">
+                View Signals →
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
 
-          {/* Dashboard Card */}
-          <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">
+        {/* Dashboard Card */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
               📈 Dashboard
-            </h2>
-            <p className="text-gray-600 text-sm">
-              Charts, metrics, and sector performance overview
+              <Badge variant="outline">Charts</Badge>
+            </CardTitle>
+            <CardDescription>
+              Performance metrics and sector analysis
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-gray-600 mb-4">
+              Interactive charts showing signal performance, sector heatmaps,
+              and backtesting results.
             </p>
-          </div>
+            <Link href="/dashboard">
+              <Button variant="outline" size="sm" className="w-full">
+                Open Dashboard →
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
 
-          {/* Chat Card */}
-          <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">
+        {/* AI Chat Card */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
               💬 AI Chat
-            </h2>
-            <p className="text-gray-600 text-sm">
-              Ask questions about stocks and get AI-powered insights
+              <Badge>Generative UI</Badge>
+            </CardTitle>
+            <CardDescription>
+              Ask questions, get visual answers
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-gray-600 mb-4">
+              Chat with AI that responds with interactive components -
+              signal cards, charts, and tables.
             </p>
-          </div>
-        </div>
+            <Link href="/chat">
+              <Button variant="outline" size="sm" className="w-full">
+                Start Chatting →
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </section>
 
-        {/* Tech Stack Info */}
-        <p className="mt-12 text-sm text-gray-500">
-          Built with Next.js 14 • Vercel AI SDK • LangChain • Ollama
-        </p>
-      </div>
-    </main>
+      {/* Tech Stack Section */}
+      <section className="mt-16 text-center">
+        <h2 className="text-sm font-medium text-gray-500 mb-4">BUILT WITH</h2>
+        <div className="flex justify-center flex-wrap gap-3">
+          <Badge variant="outline">Next.js 14</Badge>
+          <Badge variant="outline">Vercel AI SDK</Badge>
+          <Badge variant="outline">LangChain</Badge>
+          <Badge variant="outline">Ollama</Badge>
+          <Badge variant="outline">Tailwind CSS</Badge>
+          <Badge variant="outline">TypeScript</Badge>
+        </div>
+      </section>
+    </div>
   );
 }

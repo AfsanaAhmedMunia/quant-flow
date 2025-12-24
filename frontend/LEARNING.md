@@ -15,8 +15,8 @@ This guide teaches you Next.js, React, Vercel AI SDK, and LangChain by building 
 
 ## Table of Contents
 
-- [Module 1: Hello Next.js](#module-1-hello-nextjs---project-setup) ✅ Current
-- [Module 2: Components 101](#module-2-components-101---react--tailwind) 🔜
+- [Module 1: Hello Next.js](#module-1-hello-nextjs---project-setup) ✅
+- [Module 2: Components 101](#module-2-components-101---react--tailwind) ✅ Current
 - [Module 3: Data Fetching](#module-3-data-fetching---server-components) 🔜
 - [Module 4: Interactive Components](#module-4-interactive-components---client-state) 🔜
 - [Module 5: Charts & Visualization](#module-5-charts--visualization) 🔜
@@ -273,7 +273,351 @@ In **Module 2**, you'll learn:
 
 # Module 2: Components 101 - React + Tailwind
 
-*Coming in the next update...*
+## What You'll Learn
+
+- Creating reusable React components
+- TypeScript interfaces for component props
+- Tailwind CSS utility classes
+- The `cn()` utility for class merging
+- Compound component pattern
+
+## Why It Matters
+
+Components are the building blocks of React applications. Well-designed components:
+- **Reduce code duplication** - Write once, use everywhere
+- **Improve consistency** - Same styling across the app
+- **Make testing easier** - Isolated, predictable behavior
+- **Enable composition** - Build complex UIs from simple parts
+
+---
+
+## Concept: What is a React Component?
+
+A React component is a **JavaScript function that returns JSX** (HTML-like syntax):
+
+```tsx
+// Simple component
+function Greeting() {
+  return <h1>Hello, World!</h1>;
+}
+
+// Component with props (parameters)
+function Greeting({ name }: { name: string }) {
+  return <h1>Hello, {name}!</h1>;
+}
+
+// Usage
+<Greeting name="Quant-Flow" />
+```
+
+### Props (Properties)
+
+Props are how you pass data to components:
+
+```tsx
+interface ButtonProps {
+  variant: "primary" | "secondary";
+  size: "sm" | "md" | "lg";
+  children: React.ReactNode;  // The content inside the button
+}
+
+function Button({ variant, size, children }: ButtonProps) {
+  return <button className={`btn-${variant} btn-${size}`}>{children}</button>;
+}
+```
+
+---
+
+## Concept: Tailwind CSS
+
+Tailwind is a **utility-first** CSS framework. Instead of writing CSS classes:
+
+```css
+/* Traditional CSS */
+.card {
+  padding: 1rem;
+  background: white;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+```
+
+You use utility classes directly in HTML:
+
+```tsx
+{/* Tailwind */}
+<div className="p-4 bg-white rounded-lg shadow-sm">
+  Card content
+</div>
+```
+
+### Common Tailwind Classes
+
+| Class | CSS Equivalent |
+|-------|----------------|
+| `p-4` | `padding: 1rem` |
+| `m-2` | `margin: 0.5rem` |
+| `bg-white` | `background: white` |
+| `text-gray-600` | `color: #4b5563` |
+| `rounded-lg` | `border-radius: 0.5rem` |
+| `shadow-sm` | `box-shadow: 0 1px 2px...` |
+| `flex` | `display: flex` |
+| `items-center` | `align-items: center` |
+| `gap-4` | `gap: 1rem` |
+
+---
+
+## Code Walkthrough
+
+### File: `lib/utils.ts` - The cn() Helper
+
+```tsx
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+```
+
+**Why we need this:**
+- `clsx`: Conditionally join class names
+- `twMerge`: Resolve Tailwind class conflicts
+
+```tsx
+// Example: Later classes override earlier ones
+cn("px-2 py-1", "px-4")  // Result: "py-1 px-4" (px-4 wins)
+
+// Conditional classes
+cn("base-class", isActive && "bg-blue-500")
+```
+
+### File: `components/ui/button.tsx`
+
+```tsx
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: "default" | "outline" | "buy" | "sell";
+  size?: "sm" | "md" | "lg";
+}
+
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant = "default", size = "md", ...props }, ref) => {
+    return (
+      <button
+        className={cn(
+          // Base styles (always applied)
+          "inline-flex items-center justify-center rounded-md font-medium",
+
+          // Variant styles (one of these)
+          { default: "bg-gray-900 text-white", /*...*/ }[variant],
+
+          // Size styles (one of these)
+          { sm: "h-8 px-3 text-sm", /*...*/ }[size],
+
+          // Custom className from props (allows overrides)
+          className
+        )}
+        ref={ref}
+        {...props}  // Spread remaining props (onClick, disabled, etc.)
+      />
+    );
+  }
+);
+```
+
+**Key Patterns:**
+1. **`React.forwardRef`** - Allows refs to be passed through
+2. **`extends React.ButtonHTMLAttributes`** - Inherits all native button props
+3. **`...props`** - Passes through onClick, disabled, type, etc.
+4. **`cn()`** - Merges all class strings with conflict resolution
+
+### File: `components/ui/card.tsx` - Compound Components
+
+```tsx
+// Multiple related components exported together
+const Card = ({ className, ...props }) => (
+  <div className={cn("rounded-xl border bg-white shadow-sm", className)} {...props} />
+);
+
+const CardHeader = ({ className, ...props }) => (
+  <div className={cn("flex flex-col space-y-1.5 p-6", className)} {...props} />
+);
+
+const CardTitle = ({ className, ...props }) => (
+  <h3 className={cn("text-xl font-semibold", className)} {...props} />
+);
+
+// Usage - components work together
+<Card>
+  <CardHeader>
+    <CardTitle>GP Stock</CardTitle>
+  </CardHeader>
+  <CardContent>Price: 450 BDT</CardContent>
+</Card>
+```
+
+### File: `components/ui/badge.tsx` - SignalBadge
+
+```tsx
+function SignalBadge({ type }: { type: "BUY" | "SELL" | "HOLD" }) {
+  const variant = type.toLowerCase() as "buy" | "sell" | "hold";
+  return <Badge variant={variant}>{type}</Badge>;
+}
+
+// Usage - automatically styled based on signal type
+<SignalBadge type="BUY" />   // Green
+<SignalBadge type="SELL" />  // Red
+<SignalBadge type="HOLD" />  // Amber
+```
+
+### File: `components/layout/Header.tsx`
+
+```tsx
+import Link from "next/link";
+
+export function Header() {
+  return (
+    <header className="sticky top-0 z-50 border-b bg-white/95 backdrop-blur">
+      {/* Logo */}
+      <Link href="/">Quant-Flow</Link>
+
+      {/* Navigation */}
+      <nav className="hidden md:flex gap-6">
+        <Link href="/signals">Signals</Link>
+        <Link href="/dashboard">Dashboard</Link>
+        <Link href="/chat">AI Chat</Link>
+      </nav>
+    </header>
+  );
+}
+```
+
+**Key Concepts:**
+- `Link` from `next/link` - Client-side navigation (no page reload)
+- `hidden md:flex` - Hide on mobile, show on medium screens+
+- `sticky top-0` - Stick to top when scrolling
+- `backdrop-blur` - Frosted glass effect
+
+---
+
+## Files Created in Module 2
+
+| File | Purpose |
+|------|---------|
+| `lib/utils.ts` | `cn()` helper and formatters |
+| `components/ui/button.tsx` | Reusable button with variants |
+| `components/ui/card.tsx` | Card compound components |
+| `components/ui/badge.tsx` | Badge and SignalBadge |
+| `components/ui/input.tsx` | Text input field |
+| `components/layout/Header.tsx` | Navigation header |
+| `components/layout/Footer.tsx` | Page footer |
+
+---
+
+## Key Takeaways
+
+1. **Components are functions** that return JSX
+2. **Props** pass data into components (like function parameters)
+3. **Tailwind** uses utility classes instead of custom CSS
+4. **`cn()`** merges class names and resolves conflicts
+5. **Compound components** (Card, CardHeader, etc.) work together
+6. **`forwardRef`** allows passing refs through components
+7. **`...props` spread** passes through native HTML attributes
+
+---
+
+## Exercise
+
+Create a `<ConfidenceBar>` component that shows a colored progress bar:
+
+```tsx
+// Usage
+<ConfidenceBar value={0.75} />  // 75% filled, green
+<ConfidenceBar value={0.3} />   // 30% filled, red
+```
+
+Requirements:
+1. Accept a `value` prop (0 to 1)
+2. Show percentage as width
+3. Color: green if > 0.5, red if <= 0.5
+
+<details>
+<summary>Solution</summary>
+
+```tsx
+// components/ui/confidence-bar.tsx
+interface ConfidenceBarProps {
+  value: number;  // 0 to 1
+  className?: string;
+}
+
+export function ConfidenceBar({ value, className }: ConfidenceBarProps) {
+  const percentage = Math.round(value * 100);
+  const isHigh = value > 0.5;
+
+  return (
+    <div className={cn("h-2 w-full bg-gray-200 rounded-full overflow-hidden", className)}>
+      <div
+        className={cn(
+          "h-full rounded-full transition-all",
+          isHigh ? "bg-buy" : "bg-sell"
+        )}
+        style={{ width: `${percentage}%` }}
+      />
+    </div>
+  );
+}
+```
+
+</details>
+
+---
+
+## Quiz
+
+1. **What does `...props` do in a component?**
+   - A) Creates a new object
+   - B) Spreads remaining props to the underlying element
+   - C) Copies the component
+   - D) Validates props
+
+2. **What is the purpose of `cn()` utility?**
+   - A) Create new components
+   - B) Merge class names and resolve Tailwind conflicts
+   - C) Navigate between pages
+   - D) Fetch data from API
+
+3. **What does `hidden md:flex` mean in Tailwind?**
+   - A) Always hidden
+   - B) Always flex
+   - C) Hidden on mobile, flex on medium screens and up
+   - D) Flex on mobile, hidden on medium screens
+
+4. **Why use `React.forwardRef`?**
+   - A) To forward props
+   - B) To allow refs to be passed through the component
+   - C) To forward state
+   - D) To forward events
+
+<details>
+<summary>Answers</summary>
+
+1. **B** - Spreads remaining props to the underlying element
+2. **B** - Merge class names and resolve Tailwind conflicts
+3. **C** - Hidden on mobile, flex on medium screens and up
+4. **B** - To allow refs to be passed through the component
+
+</details>
+
+---
+
+## What's Next?
+
+In **Module 3**, you'll learn:
+- React Server Components vs Client Components
+- Fetching data from the FastAPI backend
+- TypeScript interfaces matching Python models
+- Loading states and error handling
 
 ---
 
