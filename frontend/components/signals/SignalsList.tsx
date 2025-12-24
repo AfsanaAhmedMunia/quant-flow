@@ -27,7 +27,11 @@
 import { useState, useMemo } from "react";
 import { Signal, SignalType } from "@/lib/types";
 import { SignalCard } from "./SignalCard";
-import { SignalFilter } from "./SignalFilter";
+import {
+  SignalFilter,
+  DEFAULT_BUY_THRESHOLD,
+  DEFAULT_SELL_THRESHOLD,
+} from "./SignalFilter";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -38,41 +42,89 @@ interface SignalsListProps {
   total: number;
 }
 
+/**
+ * Reclassify a signal based on custom thresholds
+ * Uses total_score if available, otherwise keeps original classification
+ */
+function reclassifySignal(
+  signal: Signal,
+  buyThreshold: number,
+  sellThreshold: number
+): Signal {
+  // If no total_score, return as-is
+  if (signal.total_score === undefined || signal.total_score === null) {
+    return signal;
+  }
+
+  // Reclassify based on thresholds
+  let newType: "BUY" | "SELL" | "HOLD";
+  if (signal.total_score >= buyThreshold) {
+    newType = "BUY";
+  } else if (signal.total_score <= sellThreshold) {
+    newType = "SELL";
+  } else {
+    newType = "HOLD";
+  }
+
+  // Return signal with potentially updated type
+  return {
+    ...signal,
+    signal_type: newType,
+  };
+}
+
 export function SignalsList({ signals, total }: SignalsListProps) {
   // Filter state - these are "controlled" by React
   const [signalType, setSignalType] = useState<SignalType>("all");
   const [tickerSearch, setTickerSearch] = useState("");
 
+  // Threshold state
+  const [buyThreshold, setBuyThreshold] = useState(DEFAULT_BUY_THRESHOLD);
+  const [sellThreshold, setSellThreshold] = useState(DEFAULT_SELL_THRESHOLD);
+
   // Debounce the search to avoid filtering on every keystroke
-  // This waits 300ms after user stops typing before filtering
   const debouncedSearch = useDebounce(tickerSearch, 300);
 
+  // Check if thresholds are non-default (for showing reclassification info)
+  const isCustomThresholds =
+    buyThreshold !== DEFAULT_BUY_THRESHOLD ||
+    sellThreshold !== DEFAULT_SELL_THRESHOLD;
+
   /**
-   * Filter signals based on current filter state
-   *
-   * LEARNING NOTE: useMemo
-   * useMemo caches the result of this filtering operation.
-   * It only re-runs when signalType or debouncedSearch changes.
-   * This prevents unnecessary filtering on every render.
+   * Reclassify and filter signals based on current state
    */
   const filteredSignals = useMemo(() => {
-    return signals.filter((signal) => {
-      // Filter by signal type
-      if (signalType !== "all" && signal.signal_type !== signalType) {
-        return false;
-      }
-
-      // Filter by ticker search (case-insensitive)
-      if (debouncedSearch) {
-        const searchLower = debouncedSearch.toLowerCase();
-        if (!signal.ticker.toLowerCase().includes(searchLower)) {
+    return signals
+      .map((signal) => reclassifySignal(signal, buyThreshold, sellThreshold))
+      .filter((signal) => {
+        // Filter by signal type
+        if (signalType !== "all" && signal.signal_type !== signalType) {
           return false;
         }
-      }
 
-      return true;
-    });
-  }, [signals, signalType, debouncedSearch]);
+        // Filter by ticker search (case-insensitive)
+        if (debouncedSearch) {
+          const searchLower = debouncedSearch.toLowerCase();
+          if (!signal.ticker.toLowerCase().includes(searchLower)) {
+            return false;
+          }
+        }
+
+        return true;
+      });
+  }, [signals, signalType, debouncedSearch, buyThreshold, sellThreshold]);
+
+  // Count signals by type after reclassification
+  const signalCounts = useMemo(() => {
+    const reclassified = signals.map((s) =>
+      reclassifySignal(s, buyThreshold, sellThreshold)
+    );
+    return {
+      BUY: reclassified.filter((s) => s.signal_type === "BUY").length,
+      SELL: reclassified.filter((s) => s.signal_type === "SELL").length,
+      HOLD: reclassified.filter((s) => s.signal_type === "HOLD").length,
+    };
+  }, [signals, buyThreshold, sellThreshold]);
 
   return (
     <div>
@@ -82,14 +134,45 @@ export function SignalsList({ signals, total }: SignalsListProps) {
         onSignalTypeChange={setSignalType}
         tickerSearch={tickerSearch}
         onTickerSearchChange={setTickerSearch}
+        buyThreshold={buyThreshold}
+        onBuyThresholdChange={setBuyThreshold}
+        sellThreshold={sellThreshold}
+        onSellThresholdChange={setSellThreshold}
       />
 
       {/* Results Count */}
-      <p className="text-sm text-gray-500 mb-4">
-        Showing {filteredSignals.length} of {total} signals
-        {signalType !== "all" && ` (${signalType} only)`}
-        {debouncedSearch && ` matching "${debouncedSearch}"`}
-      </p>
+      <div className="flex flex-wrap items-center gap-2 text-sm text-gray-500 mb-4">
+        <span>
+          Showing {filteredSignals.length} of {total} signals
+        </span>
+        {signalType !== "all" && (
+          <span className="text-gray-400">({signalType} only)</span>
+        )}
+        {debouncedSearch && (
+          <span className="text-gray-400">matching "{debouncedSearch}"</span>
+        )}
+
+        {/* Signal counts */}
+        <span className="ml-auto flex gap-2">
+          <span className="px-2 py-0.5 bg-buy/10 text-buy-dark rounded text-xs font-medium">
+            {signalCounts.BUY} BUY
+          </span>
+          <span className="px-2 py-0.5 bg-hold/10 text-hold-dark rounded text-xs font-medium">
+            {signalCounts.HOLD} HOLD
+          </span>
+          <span className="px-2 py-0.5 bg-sell/10 text-sell-dark rounded text-xs font-medium">
+            {signalCounts.SELL} SELL
+          </span>
+        </span>
+      </div>
+
+      {/* Reclassification notice */}
+      {isCustomThresholds && (
+        <div className="mb-4 p-2 bg-amber-50 border border-amber-200 rounded text-xs text-amber-700">
+          Signals reclassified with custom thresholds (BUY &ge; {buyThreshold},
+          SELL &le; {sellThreshold}). Original data unchanged.
+        </div>
+      )}
 
       {/* Signals Grid */}
       {filteredSignals.length === 0 ? (
@@ -97,7 +180,7 @@ export function SignalsList({ signals, total }: SignalsListProps) {
           <CardContent className="py-12 text-center">
             <p className="text-gray-500">No signals match your filters</p>
             <p className="text-sm text-gray-400 mt-2">
-              Try adjusting your search or filter settings
+              Try adjusting your search or threshold settings
             </p>
           </CardContent>
         </Card>
