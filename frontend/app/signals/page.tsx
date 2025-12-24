@@ -1,4 +1,4 @@
-import { getSignals } from "@/lib/api";
+import { getSignals, getSectors, getCategories } from "@/lib/api";
 import { SignalsList } from "@/components/signals/SignalsList";
 
 /**
@@ -27,10 +27,13 @@ import { SignalsList } from "@/components/signals/SignalsList";
 export const dynamic = "force-dynamic";
 
 export default async function SignalsPage() {
-  // Fetch signals from the backend API
+  // Fetch signals, sectors, and categories from the backend API in parallel
   // This runs on the SERVER, not in the browser!
-  // Fetch all signals (use high limit to get everything)
-  const response = await getSignals({ limit: 500 });
+  const [response, sectors, categories] = await Promise.all([
+    getSignals({ limit: 500 }),
+    getSectors(),
+    getCategories(),
+  ]);
   const signals = response.signals;
 
   return (
@@ -44,7 +47,12 @@ export default async function SignalsPage() {
       </div>
 
       {/* Interactive Signals List (Client Component) */}
-      <SignalsList signals={signals} total={response.total} />
+      <SignalsList
+        signals={signals}
+        total={response.total}
+        sectors={sectors}
+        categories={categories}
+      />
     </div>
   );
 }

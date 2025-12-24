@@ -51,7 +51,19 @@ export function SignalCard({ signal }: SignalCardProps) {
           {/* Signal Type Badge */}
           <SignalBadge type={signal.signal_type} />
         </div>
-        <CardDescription>{formatDate(signal.signal_date)}</CardDescription>
+        <CardDescription>
+          <span>{formatDate(signal.signal_date)}</span>
+          {signal.sector && (
+            <span className="ml-2 text-xs px-1.5 py-0.5 bg-gray-100 rounded">
+              {signal.sector}
+            </span>
+          )}
+          {signal.category && (
+            <span className="ml-1 text-xs px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded">
+              {signal.category}
+            </span>
+          )}
+        </CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -127,7 +139,7 @@ export function SignalCard({ signal }: SignalCardProps) {
                 }`}
               >
                 {signal.outcome_result.replace("_", " ")}
-                {signal.return_pct !== null && <> ({formatPercent(signal.return_pct)})</>}
+                {signal.return_pct != null && <> ({formatPercent(signal.return_pct)})</>}
               </span>
             </div>
           </div>

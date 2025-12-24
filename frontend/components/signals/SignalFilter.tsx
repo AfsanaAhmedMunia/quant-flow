@@ -47,6 +47,18 @@ interface SignalFilterProps {
   sellThreshold: number;
   /** Callback when sell threshold changes */
   onSellThresholdChange: (threshold: number) => void;
+  /** Available sectors for filtering */
+  sectors: string[];
+  /** Current sector filter */
+  selectedSector: string;
+  /** Callback when sector changes */
+  onSectorChange: (sector: string) => void;
+  /** Available categories for filtering */
+  categories: string[];
+  /** Current category filter */
+  selectedCategory: string;
+  /** Callback when category changes */
+  onCategoryChange: (category: string) => void;
 }
 
 /**
@@ -66,6 +78,12 @@ export function SignalFilter({
   onBuyThresholdChange,
   sellThreshold,
   onSellThresholdChange,
+  sectors,
+  selectedSector,
+  onSectorChange,
+  categories,
+  selectedCategory,
+  onCategoryChange,
 }: SignalFilterProps) {
   const [showThresholds, setShowThresholds] = useState(false);
 
@@ -122,6 +140,34 @@ export function SignalFilter({
             </button>
           )}
         </div>
+
+        {/* Sector Filter */}
+        <select
+          value={selectedSector}
+          onChange={(e) => onSectorChange(e.target.value)}
+          className="h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">All Sectors</option>
+          {sectors.map((sector) => (
+            <option key={sector} value={sector}>
+              {sector}
+            </option>
+          ))}
+        </select>
+
+        {/* Category Filter */}
+        <select
+          value={selectedCategory}
+          onChange={(e) => onCategoryChange(e.target.value)}
+          className="h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">All Categories</option>
+          {categories.filter((c) => c !== "-").map((category) => (
+            <option key={category} value={category}>
+              Category {category}
+            </option>
+          ))}
+        </select>
 
         {/* Signal Type Filter Buttons */}
         <div className="flex gap-2">

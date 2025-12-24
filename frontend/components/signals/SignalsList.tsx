@@ -24,7 +24,7 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Signal, SignalType } from "@/lib/types";
 import { SignalCard } from "./SignalCard";
 import {
@@ -40,6 +40,10 @@ interface SignalsListProps {
   signals: Signal[];
   /** Total count from API */
   total: number;
+  /** Available sectors for filtering */
+  sectors?: string[];
+  /** Available categories for filtering */
+  categories?: string[];
 }
 
 /**
@@ -73,10 +77,17 @@ function reclassifySignal(
   };
 }
 
-export function SignalsList({ signals, total }: SignalsListProps) {
+export function SignalsList({
+  signals,
+  total,
+  sectors = [],
+  categories = [],
+}: SignalsListProps) {
   // Filter state - these are "controlled" by React
   const [signalType, setSignalType] = useState<SignalType>("all");
   const [tickerSearch, setTickerSearch] = useState("");
+  const [selectedSector, setSelectedSector] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
 
   // Threshold state
   const [buyThreshold, setBuyThreshold] = useState(DEFAULT_BUY_THRESHOLD);
@@ -110,9 +121,27 @@ export function SignalsList({ signals, total }: SignalsListProps) {
           }
         }
 
+        // Filter by sector
+        if (selectedSector && signal.sector !== selectedSector) {
+          return false;
+        }
+
+        // Filter by category
+        if (selectedCategory && signal.category !== selectedCategory) {
+          return false;
+        }
+
         return true;
       });
-  }, [signals, signalType, debouncedSearch, buyThreshold, sellThreshold]);
+  }, [
+    signals,
+    signalType,
+    debouncedSearch,
+    buyThreshold,
+    sellThreshold,
+    selectedSector,
+    selectedCategory,
+  ]);
 
   // Count signals by type after reclassification
   const signalCounts = useMemo(() => {
@@ -138,6 +167,12 @@ export function SignalsList({ signals, total }: SignalsListProps) {
         onBuyThresholdChange={setBuyThreshold}
         sellThreshold={sellThreshold}
         onSellThresholdChange={setSellThreshold}
+        sectors={sectors}
+        selectedSector={selectedSector}
+        onSectorChange={setSelectedSector}
+        categories={categories}
+        selectedCategory={selectedCategory}
+        onCategoryChange={setSelectedCategory}
       />
 
       {/* Results Count */}
@@ -150,6 +185,12 @@ export function SignalsList({ signals, total }: SignalsListProps) {
         )}
         {debouncedSearch && (
           <span className="text-gray-400">matching "{debouncedSearch}"</span>
+        )}
+        {selectedSector && (
+          <span className="text-gray-400">in {selectedSector}</span>
+        )}
+        {selectedCategory && (
+          <span className="text-gray-400">Cat. {selectedCategory}</span>
         )}
 
         {/* Signal counts */}
