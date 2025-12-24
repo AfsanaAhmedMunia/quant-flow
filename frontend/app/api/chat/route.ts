@@ -80,10 +80,40 @@ const STOCK_QUERY_PATTERNS = [
 ];
 
 /**
+ * Patterns that indicate a single stock analysis query
+ * Returns the ticker symbol if matched
+ */
+const ANALYZE_PATTERNS = [
+  /^analyze\s+([A-Z0-9]+)$/i,                           // "analyze GP"
+  /^analyze\s+([A-Z0-9]+)\s+stock$/i,                   // "analyze GP stock"
+  /^signal\s+for\s+([A-Z0-9]+)$/i,                      // "signal for GP"
+  /^what(?:'s|\s+is)\s+([A-Z0-9]+)(?:'s)?\s+signal\??$/i,  // "what is GP's signal?" or "what's GP signal"
+  /^([A-Z0-9]+)\s+signal\??$/i,                         // "GP signal?"
+  /^([A-Z0-9]+)\s+analysis$/i,                          // "GP analysis"
+  /^give\s+me\s+(?:analysis|signal)\s+(?:for\s+)?([A-Z0-9]+)$/i,  // "give me analysis for GP"
+  /^how\s+is\s+([A-Z0-9]+)\s+(?:doing|looking)\??$/i,   // "how is GP doing?"
+];
+
+/**
  * Check if a message is a stock data query
  */
 function isStockQuery(message: string): boolean {
   return STOCK_QUERY_PATTERNS.some((pattern) => pattern.test(message));
+}
+
+/**
+ * Check if a message is a single stock analysis query
+ * Returns the ticker symbol if matched, null otherwise
+ */
+function extractAnalyzeTicker(message: string): string | null {
+  const trimmed = message.trim();
+  for (const pattern of ANALYZE_PATTERNS) {
+    const match = trimmed.match(pattern);
+    if (match && match[1]) {
+      return match[1].toUpperCase();
+    }
+  }
+  return null;
 }
 
 /**
@@ -121,6 +151,128 @@ interface NLQResponse {
   results: Array<Record<string, unknown>>;
   count: number;
   error: string | null;
+}
+
+interface AnalyzeResponse {
+  success: boolean;
+  ticker: string;
+  sector: string | null;
+  signal_date: string;
+  signal: {
+    type: string;
+    confidence: number;
+    total_score: number;
+  };
+  prices: {
+    entry: number;
+    target: number;
+    stop_loss: number;
+    risk_reward: number;
+  };
+  hold_period: {
+    min_days: number;
+    max_days: number;
+  };
+  trailing_stop: number;
+  scores: Record<string, number>;
+  weights: Record<string, number>;
+  warnings: string[];
+}
+
+/**
+ * Call the backend analyze endpoint for single stock analysis
+ */
+async function executeAnalyzeQuery(
+  ticker: string
+): Promise<{ success: boolean; data?: AnalyzeResponse; error?: string }> {
+  try {
+    const response = await fetch(`${BACKEND_URL}/api/v1/analyze/${ticker}`, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      return {
+        success: false,
+        error: errorData.detail || `Backend error: ${response.status}`,
+      };
+    }
+
+    const data = await response.json();
+    return { success: data.success, data, error: undefined };
+  } catch (error) {
+    console.error("Analyze query error:", error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Backend unavailable",
+    };
+  }
+}
+
+/**
+ * Format analyze results as a readable response
+ */
+function formatAnalyzeResponse(data: AnalyzeResponse): string {
+  const signalEmoji =
+    data.signal.type === "BUY"
+      ? "🟢"
+      : data.signal.type === "SELL"
+        ? "🔴"
+        : "🟡";
+
+  let response = `## ${signalEmoji} ${data.ticker} Analysis\n\n`;
+
+  // Basic info
+  if (data.sector) {
+    response += `**Sector:** ${data.sector}\n`;
+  }
+  response += `**Date:** ${data.signal_date}\n\n`;
+
+  // Signal summary
+  response += `### Signal: ${data.signal.type}\n`;
+  response += `| Metric | Value |\n`;
+  response += `|--------|-------|\n`;
+  response += `| Confidence | ${(data.signal.confidence * 100).toFixed(0)}% |\n`;
+  response += `| Total Score | ${data.signal.total_score.toFixed(3)} |\n\n`;
+
+  // Price targets
+  response += `### Price Targets\n`;
+  response += `| | Price (৳) |\n`;
+  response += `|-------|----------|\n`;
+  response += `| Entry | ${data.prices.entry.toFixed(2)} |\n`;
+  response += `| Target | ${data.prices.target.toFixed(2)} |\n`;
+  response += `| Stop Loss | ${data.prices.stop_loss.toFixed(2)} |\n`;
+  response += `| **Risk/Reward** | **${data.prices.risk_reward.toFixed(2)}** |\n\n`;
+
+  // Hold period
+  response += `### Recommended Hold Period\n`;
+  response += `${data.hold_period.min_days} - ${data.hold_period.max_days} days\n\n`;
+
+  // Score breakdown
+  response += `### Score Breakdown\n`;
+  response += `| Component | Score | Weight |\n`;
+  response += `|-----------|-------|--------|\n`;
+
+  const scoreKeys = Object.keys(data.scores);
+  for (const key of scoreKeys) {
+    const score = data.scores[key];
+    const weight = data.weights[key] || 0;
+    const label = key.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+    response += `| ${label} | ${score.toFixed(3)} | ${(weight * 100).toFixed(0)}% |\n`;
+  }
+
+  // Warnings
+  if (data.warnings && data.warnings.length > 0) {
+    response += `\n### ⚠️ Warnings\n`;
+    for (const warning of data.warnings) {
+      response += `- ${warning}\n`;
+    }
+  }
+
+  response += `\n*Note: This analysis is for informational purposes only, not financial advice.*`;
+
+  return response;
 }
 
 /**
@@ -196,6 +348,27 @@ function formatNLQResponse(data: NLQResponse): string {
 }
 
 /**
+ * Helper to create a streaming response for formatted text
+ */
+function createTextStreamResponse(text: string): Response {
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream({
+    start(controller) {
+      // Send formatted response as AI SDK data stream format
+      const dataLine = `0:${JSON.stringify(text)}\n`;
+      controller.enqueue(encoder.encode(dataLine));
+      controller.close();
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+    },
+  });
+}
+
+/**
  * POST handler for chat messages
  */
 export async function POST(req: Request) {
@@ -206,7 +379,24 @@ export async function POST(req: Request) {
     const lastMessage = messages[messages.length - 1];
     const userQuery = lastMessage?.content || "";
 
-    // Check if this is a stock data query
+    // Check if this is a single stock analysis query (e.g., "analyze GP")
+    const analyzeTicker = extractAnalyzeTicker(userQuery);
+    if (analyzeTicker) {
+      const analyzeResult = await executeAnalyzeQuery(analyzeTicker);
+
+      if (analyzeResult.success && analyzeResult.data) {
+        const formattedResponse = formatAnalyzeResponse(analyzeResult.data);
+        return createTextStreamResponse(formattedResponse);
+      }
+
+      // If analyze failed, return error message
+      if (analyzeResult.error) {
+        const errorResponse = `I couldn't analyze **${analyzeTicker}**. ${analyzeResult.error}\n\nMake sure the ticker symbol is correct and the stock has sufficient trading data.`;
+        return createTextStreamResponse(errorResponse);
+      }
+    }
+
+    // Check if this is a stock data query (multiple stocks)
     if (isStockQuery(userQuery)) {
       // Try NLQ endpoint first
       const nlqResult = await executeNLQQuery(userQuery);
@@ -214,23 +404,7 @@ export async function POST(req: Request) {
       if (nlqResult.success && nlqResult.data) {
         // Return formatted stock data as a stream
         const formattedResponse = formatNLQResponse(nlqResult.data);
-
-        // Create a simple text stream response
-        const encoder = new TextEncoder();
-        const stream = new ReadableStream({
-          start(controller) {
-            // Send formatted response as AI SDK data stream format
-            const dataLine = `0:${JSON.stringify(formattedResponse)}\n`;
-            controller.enqueue(encoder.encode(dataLine));
-            controller.close();
-          },
-        });
-
-        return new Response(stream, {
-          headers: {
-            "Content-Type": "text/plain; charset=utf-8",
-          },
-        });
+        return createTextStreamResponse(formattedResponse);
       }
 
       // If NLQ failed, continue to AI response with context about the error

@@ -80,10 +80,10 @@ export function Chat() {
 
   // Default suggested questions - mix of queries and explanations
   const questions = [
+    "Analyze GP",
     "Show all bank stocks",
     "Top 10 stocks by volume",
     "Stocks with RSI above 70",
-    "What does RSI tell us?",
   ];
 
   return (
