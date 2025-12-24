@@ -6,7 +6,8 @@ const nextConfig = {
     return [
       {
         source: "/backend/:path*",
-        destination: "http://localhost:5000/api/v1/:path*",
+        // NOTE: Using port 8000 because macOS AirPlay uses port 5000
+        destination: "http://localhost:8000/api/v1/:path*",
       },
     ];
   },
