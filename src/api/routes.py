@@ -4,6 +4,7 @@ Endpoints:
 - GET /api/v1/exit-signals: List exit signals for date
 - GET /api/v1/signals: List all signals
 - GET /api/v1/signals/{ticker}: Signals for specific ticker
+- GET /api/v1/analyze/{ticker}: Generate real-time signal analysis
 - GET /api/v1/backtest: Backtest performance metrics
 - POST /api/v1/backtest/report: Generate backtest report
 """
@@ -15,8 +16,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from src.backtesting.analyzer import BacktestAnalyzer
-from src.database.connection import get_db_context
-from src.database.models import SignalHistory
+from src.database.connection import get_company_info_db_context, get_db_context
+from src.database.models import Company, SignalHistory
+from src.fast_track.signal_engine import AdaptiveSignalEngine
 
 logger = logging.getLogger(__name__)
 
@@ -95,6 +97,8 @@ async def get_signals(
     start_date: date | None = Query(None),
     end_date: date | None = Query(None),
     signal_type: str | None = Query(None),
+    sector: str | None = Query(None, description="Filter by sector"),
+    category: str | None = Query(None, description="Filter by market category (A, B, Z, N)"),
     limit: int = Query(100, le=1000),
     session: Session = Depends(get_session),
 ) -> dict:
@@ -104,6 +108,8 @@ async def get_signals(
         start_date: Filter signals from start date
         end_date: Filter signals until end date
         signal_type: Filter by signal type (BUY, SELL, HOLD)
+        sector: Filter by sector name
+        category: Filter by market category (A, B, Z, N)
         limit: Maximum number of results
         session: Database session
 
@@ -124,19 +130,50 @@ async def get_signals(
 
         signals = query.order_by(SignalHistory.signal_date.desc()).limit(limit).all()
 
+        # Get company info (sector, category) from separate database
+        tickers = [s.ticker for s in signals]
+        company_info = {}
+        if tickers:
+            with get_company_info_db_context() as company_session:
+                companies = (
+                    company_session.query(Company).filter(Company.trading_code.in_(tickers)).all()
+                )
+                company_info = {
+                    c.trading_code: {"sector": c.sector, "category": c.market_category}
+                    for c in companies
+                }
+
         signal_data = []
         for signal in signals:
+            info = company_info.get(signal.ticker, {})
+            signal_sector = info.get("sector")
+            signal_category = info.get("category")
+
+            # Apply sector/category filters (post-query since different database)
+            if sector and signal_sector != sector:
+                continue
+            if category and signal_category != category:
+                continue
+
+            # Extract total_score from decision_tree JSON if available
+            total_score = None
+            if signal.decision_tree and isinstance(signal.decision_tree, dict):
+                total_score = signal.decision_tree.get("total_score")
+
             signal_data.append(
                 {
                     "ticker": signal.ticker,
                     "signal_date": str(signal.signal_date),
                     "signal_type": signal.signal_type,
                     "confidence": signal.confidence,
+                    "total_score": float(total_score) if total_score is not None else None,
                     "entry_price": float(signal.entry_price),
                     "target_price": float(signal.target_price) if signal.target_price else None,
                     "stop_loss": float(signal.stop_loss) if signal.stop_loss else None,
                     "outcome_result": signal.outcome_result,
                     "return_pct": signal.return_pct,
+                    "sector": signal_sector,
+                    "category": signal_category,
                 }
             )
 
@@ -202,6 +239,85 @@ async def get_ticker_signals(
         raise
     except Exception as e:
         logger.error(f"Error fetching signals for {ticker}: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e)) from e
+
+
+@router.get("/analyze/{ticker}")
+async def analyze_ticker(
+    ticker: str,
+    target_date: date | None = Query(None, description="Analysis date (default: today)"),
+    session: Session = Depends(get_session),
+) -> dict:
+    """Generate real-time signal analysis for a ticker.
+
+    Returns comprehensive signal with:
+    - Signal type (BUY/SELL/HOLD)
+    - Confidence score
+    - Entry, target, and stop loss prices
+    - Risk/reward ratio
+    - Score breakdown (7 components)
+    - Decision tree reasoning
+
+    Args:
+        ticker: Stock symbol (e.g., GP, BATBC)
+        target_date: Date to analyze (default: today)
+        session: Database session
+
+    Returns:
+        Dict with complete signal analysis
+    """
+    try:
+        ticker = ticker.upper()
+
+        # Get company info for sector
+        sector = None
+        with get_company_info_db_context() as company_session:
+            company = company_session.query(Company).filter(Company.trading_code == ticker).first()
+            if company:
+                sector = company.sector
+
+        # Generate signal
+        engine = AdaptiveSignalEngine(session=session)
+        signal = engine.generate_signal(ticker, target_date)
+
+        if not signal:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Could not generate signal for {ticker}. Check if ticker exists and has sufficient data.",
+            )
+
+        # Build response
+        return {
+            "success": True,
+            "ticker": ticker,
+            "sector": sector,
+            "signal_date": str(signal.signal_date),
+            "signal": {
+                "type": signal.signal_type,
+                "confidence": round(signal.confidence, 2),
+                "total_score": round(signal.total_score, 3),
+            },
+            "prices": {
+                "entry": round(signal.entry_price, 2),
+                "target": round(signal.target_price, 2),
+                "stop_loss": round(signal.stop_loss, 2),
+                "risk_reward": round(signal.risk_reward, 2),
+            },
+            "hold_period": {
+                "min_days": signal.recommended_hold_period[0],
+                "max_days": signal.recommended_hold_period[1],
+            },
+            "trailing_stop": round(signal.trailing_stop, 2),
+            "scores": {k: round(v, 3) for k, v in signal.scores.items()},
+            "weights": signal.weights,
+            "decision_tree": signal.decision_tree,
+            "warnings": signal.warnings,
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error analyzing {ticker}: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
@@ -325,4 +441,48 @@ async def get_ticker_performance(
         raise
     except Exception as e:
         logger.error(f"Error getting performance for {ticker}: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e)) from e
+
+
+@router.get("/filters/sectors")
+async def get_sectors() -> dict:
+    """Get list of all available sectors.
+
+    Returns:
+        Dict with list of sector names
+    """
+    try:
+        with get_company_info_db_context() as session:
+            sectors = (
+                session.query(Company.sector)
+                .filter(Company.sector.isnot(None))
+                .distinct()
+                .order_by(Company.sector)
+                .all()
+            )
+            return {"sectors": [s[0] for s in sectors if s[0]]}
+    except Exception as e:
+        logger.error(f"Error fetching sectors: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e)) from e
+
+
+@router.get("/filters/categories")
+async def get_categories() -> dict:
+    """Get list of all available market categories.
+
+    Returns:
+        Dict with list of category codes (A, B, Z, N)
+    """
+    try:
+        with get_company_info_db_context() as session:
+            categories = (
+                session.query(Company.market_category)
+                .filter(Company.market_category.isnot(None))
+                .distinct()
+                .order_by(Company.market_category)
+                .all()
+            )
+            return {"categories": [c[0] for c in categories if c[0]]}
+    except Exception as e:
+        logger.error(f"Error fetching categories: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e)) from e
