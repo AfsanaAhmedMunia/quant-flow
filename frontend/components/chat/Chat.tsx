@@ -78,12 +78,12 @@ export function Chat() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Default suggested questions shown in the empty state
+  // Default suggested questions - mix of queries and explanations
   const questions = [
-    "What does RSI indicator tell us?",
-    "How are BUY signals generated?",
-    "Explain the confidence score",
-    "What is MACD crossover?",
+    "Show all bank stocks",
+    "Top 10 stocks by volume",
+    "Stocks with RSI above 70",
+    "What does RSI tell us?",
   ];
 
   return (
@@ -124,7 +124,7 @@ export function Chat() {
                     Assistant
                   </div>
                   <div className="text-sm whitespace-pre-wrap">
-                    Hello! I&apos;m your Quant-Flow assistant. I can help you understand trading signals, technical indicators, and analysis methodology. What would you like to know?
+                    Hello! I&apos;m your DSE stock assistant. You can ask me about stocks, signals, and indicators. Try queries like &quot;show all bank stocks&quot; or &quot;top 10 by volume&quot;.
                   </div>
                 </div>
               </div>

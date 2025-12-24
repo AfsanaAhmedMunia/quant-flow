@@ -183,7 +183,7 @@ export function ScoreHistogramChart({
            * Tooltip shows details on hover
            */}
           <Tooltip
-            formatter={(value: number) => [`${value} signals`, "Count"]}
+            formatter={(value) => [`${value} signals`, "Count"]}
             labelFormatter={(label) => `Score: ${label} to ${(parseFloat(label) + 0.2).toFixed(1)}`}
             contentStyle={{
               backgroundColor: "white",

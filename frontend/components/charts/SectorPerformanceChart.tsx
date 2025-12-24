@@ -175,10 +175,14 @@ export function SectorPerformanceChart({
            * Custom tooltip with sector details
            */}
           <Tooltip
-            formatter={(value: number, _name: string, props: { payload: SectorData }) => [
-              `Avg Score: ${value.toFixed(2)} (${props.payload.count} stocks)`,
-              props.payload.sector,
-            ]}
+            formatter={(value, _name, props) => {
+              const payload = props?.payload as SectorData | undefined;
+              const numValue = typeof value === "number" ? value : 0;
+              return [
+                `Avg Score: ${numValue.toFixed(2)} (${payload?.count ?? 0} stocks)`,
+                payload?.sector ?? "",
+              ];
+            }}
             contentStyle={{
               backgroundColor: "white",
               border: "1px solid #e5e7eb",

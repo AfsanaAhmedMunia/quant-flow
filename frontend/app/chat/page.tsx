@@ -31,9 +31,9 @@ export default function ChatPage() {
           <span className="mx-2">/</span>
           <span className="text-gray-900">AI Chat</span>
         </nav>
-        <h1 className="text-3xl font-bold text-gray-900">AI Trading Assistant</h1>
+        <h1 className="text-3xl font-bold text-gray-900">DSE Stock Assistant</h1>
         <p className="text-gray-600 mt-1">
-          Ask questions about trading signals, technical indicators, and analysis methodology
+          Query stocks using natural language - try &quot;show all bank stocks&quot; or &quot;top 10 by volume&quot;
         </p>
       </div>
 
@@ -53,11 +53,11 @@ export default function ChatPage() {
             </h2>
             <div className="space-y-2">
               {[
-                "What does RSI indicator tell us?",
-                "How are BUY signals generated?",
-                "Explain the confidence score",
-                "What is MACD crossover?",
-                "How do I interpret sector performance?",
+                "Show all bank stocks",
+                "Top 10 stocks by volume",
+                "Stocks with RSI above 70",
+                "Overbought stocks",
+                "What does RSI tell us?",
               ].map((question, index) => (
                 <button
                   key={index}
@@ -75,32 +75,32 @@ export default function ChatPage() {
               About the Assistant
             </h2>
             <p className="text-sm text-gray-600 mb-4">
-              This AI assistant is trained to help you understand:
+              Query DSE stocks using natural language:
             </p>
             <ul className="text-sm text-gray-600 space-y-2">
               <li className="flex items-start gap-2">
                 <svg className="h-5 w-5 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
-                Trading signal methodology
+                Sector queries (bank, pharma, telecom)
               </li>
               <li className="flex items-start gap-2">
                 <svg className="h-5 w-5 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
-                Technical indicators (RSI, MACD, SMA)
+                Indicator filters (RSI above 70)
               </li>
               <li className="flex items-start gap-2">
                 <svg className="h-5 w-5 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
-                Score and confidence interpretation
+                Rankings (top 10 by volume)
               </li>
               <li className="flex items-start gap-2">
                 <svg className="h-5 w-5 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
-                Sector analysis
+                Indicator explanations
               </li>
             </ul>
           </div>

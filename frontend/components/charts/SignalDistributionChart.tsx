@@ -132,7 +132,7 @@ export function SignalDistributionChart({
             paddingAngle={2}
             dataKey="value"
             label={({ name, percent }) =>
-              `${name} ${(percent * 100).toFixed(0)}%`
+              `${name} ${((percent ?? 0) * 100).toFixed(0)}%`
             }
             labelLine={true}
           >
@@ -158,9 +158,9 @@ export function SignalDistributionChart({
            * formatter customizes what's displayed
            */}
           <Tooltip
-            formatter={(value: number, name: string) => [
+            formatter={(value, name) => [
               `${value} signals`,
-              name,
+              String(name),
             ]}
             contentStyle={{
               backgroundColor: "white",
